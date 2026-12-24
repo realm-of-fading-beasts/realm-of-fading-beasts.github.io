@@ -131,7 +131,8 @@ class Exam:
             for k, r in box.items():
                 e = want["boxes"].get(k)
                 if not r or not e: continue
-                off = max(abs(r[0] - e[0]) / w, abs(r[2] - e[2]) / w, abs(r[1] - e[1]) / h, abs(r[3] - e[3]) / h)
+                # 場景裡的話：各家瀏覽器換行會差一個字，所以不比寬度，只比位置和高度（高度＝有幾行）
+                off = max(abs(r[0] - e[0]) / w, 0 if k == "話" else abs(r[2] - e[2]) / w, abs(r[1] - e[1]) / h, abs(r[3] - e[3]) / h)
                 if off > SPOT: self.bad.append(f"{page}：{k} 跟標準答案差 {off:.1%}　{[round(x) for x in r[:4]]} 應該是 {[round(x) for x in e[:4]]}")
 
     def game_picture(self, tag):
@@ -147,9 +148,27 @@ class Exam:
         w, h = self.b.run("[innerWidth, innerHeight]"); k = min(w / 1920, h / 1080)
         self.b.point((w - 1920 * k) / 2 + (282 + (n - 1) * 458) * k, (h - 1080 * k) / 2 + 917 * k)
 
+    def visit(self, zone, name):
+        """走進一個地方：字和選擇都在螢幕裡、做一次選擇有反應、回得來"""
+        b = self.b; told = "document.getElementById('place-picks').classList.contains('on')"; words = "document.getElementById('place-say').textContent"
+        b.click("#place-door button"); self.until(told, 25, f"{zone}的第一段話")
+        if name != "andao": self.until("document.querySelector('#place-pic.in') !== null && document.getElementById('place-pic').naturalWidth > 0", 30, f"{zone}的圖")
+        time.sleep(1.6); boxes = {"回地圖": "#place-back", "話": "#place-say p"}
+        looking = b.run("document.querySelectorAll('.spot').length")
+        if not looking: boxes |= {"選擇": "#place-picks button:first-child", "最後的選擇": "#place-picks button:last-child"}
+        self.look(f"6-{name}", boxes, [("回地圖", "話"), *([] if looking else [("話", "選擇"), ("回地圖", "選擇")])])
+        old = b.run(words)
+        b.run("() => { document.querySelector('.spot, #place-picks button').click(); return 1; }" if looking else "1")
+        if not looking: b.click("#place-picks button:first-child")
+        time.sleep(.6); self.until(told, 25, f"{zone}選了以後的話"); time.sleep(.8)
+        if b.run(words) == old: self.bad.append(f"{zone}：選了以後沒有變化")
+        b.shot().save(OUT / f"{self.name}_{self.device}_7-{name}.jpg", quality=80)
+        b.click("#place-back"); time.sleep(1)
+        if b.run("document.querySelector('#place.open') !== null"): self.bad.append(f"{zone}：按回地圖沒有回去")
+
     def take(self):
         b = self.b; b.open(self.url); b.run(WATCH); time.sleep(1.5)
-        self.look("1-start", {"提示": "#hint1"})
+        self.until("document.getElementById('beast-svg').naturalWidth > 0", 30, "第一頁的狼"); self.look("1-start", {"提示": "#hint1"})
         b.click("#hint1"); self.until("document.getElementById('enter1').classList.contains('show')", 60, "踏入靡獸國的按鈕"); time.sleep(1.5)
         self.look("2-legend", {"第一段": "#para0", "第二段": "#para1", "第三段": "#para2", "踏入": "#enter1", "踏入的字": "字 #enter1"}, [("第三段", "踏入的字"), ("第一段", "第二段"), ("第二段", "第三段")])
         b.click("#enter1"); time.sleep(4.5)
@@ -159,29 +178,37 @@ class Exam:
         self.look("4-map", {"標題": "#map-title .mt1", **zones})
         self.notes.append(f"官網最久停 {b.run('Math.round(GAP)')} 毫秒")
         card = {"地名": "#ts-name", "地形": "#ts-terrain", "引文": "#ts-quote", "比例": "#ts-data", "關閉": "#ts-close"}
-        for z in ("中泱", "霏煙"):
-            b.click(zones[z]); time.sleep(3)
+        PLACES = {"中泱": "zhongyang", "遺窠": "yike", "衛霓": "weini", "汎托": "fantuo", "古奔": "guben", "霧桑": "wusang", "闇島": "andao", "霏煙": "feiyan"}
+        for z in PLACES:
+            b.click(zones[z]); time.sleep(3 if z in ("中泱", "霏煙") else 2)
             apart = [("地名", "標題"), ("標題", "關閉"), ("地形", "引文"), ("引文", "比例"), ("地名", "關閉")]; more = {"標題": "#map-title .mt1"}
             if z == "霏煙": more |= {"守住": '#feiyan-door [data-way="開打"]', "從頭": '#feiyan-door [data-way="從頭"]'}; apart += [("守住", "比例"), ("從頭", "關閉"), ("守住", "標題"), ("守住", "引文"), ("守住", "從頭"), ("守住", "地名"), ("守住", "地形"), ("從頭", "地形")]
-            elif b.run("document.querySelector('#feiyan-door.show') !== null"): self.bad.append("別的地方也出現遊戲按鈕")
-            self.look(f"5-card-{'feiyan' if z == '霏煙' else 'zhongyang'}", card | more, apart)
-            if z == "中泱": b.click("#ts-close"); time.sleep(1.2)
+            else:
+                more |= {"走進去": "#place-door button"}; apart += [("走進去", k) for k in ("地名", "地形", "引文", "比例", "標題", "關閉")]
+                if b.run("document.querySelector('#feiyan-door.show') !== null"): self.bad.append("別的地方也出現遊戲按鈕")
+            if z == "霏煙" and b.run("document.querySelector('#place-door.show') !== null"): self.bad.append("霏煙多了一個不該有的按鈕")
+            self.look(f"5-card-{PLACES[z]}", card | more, apart)
+            if z != "霏煙": self.visit(z, PLACES[z]); b.click("#ts-close"); time.sleep(1.2)
         # 走進遊戲
         b.click('#feiyan-door [data-way="開打"]'); self.until("window.mishouSeconds", 150, "遊戲開打"); time.sleep(2)
         self.notes.append(f"按下到開打 {b.run('mishouSeconds'):.1f} 秒")
-        now = self.game_picture("6-fight")
+        now = self.game_picture("8-fight")
         if self.remember: now.save(ANSWER / f"{self.device}.png")
         elif (ANSWER / f"{self.device}.png").exists():
             d = self.differ(now, Image.open(ANSWER / f"{self.device}.png").convert("RGB")); self.notes.append(f"遊戲畫面差 {d:.1f}")
             if d > PICTURE: self.bad.append(f"遊戲畫面跟標準答案不一樣（差 {d:.1f}）")
         self.press_move(1); time.sleep(4)
-        d = self.differ(now, self.game_picture("7-after-move")); self.notes.append(f"出招後變了 {d:.1f}")
+        d = self.differ(now, self.game_picture("9-after-move")); self.notes.append(f"出招後變了 {d:.1f}")
         if d < 2: self.bad.append("點了招式，畫面沒有反應")
-        self.look("8-in-game", {"回地圖": "#game-back"})
+        # 考場沒有顯示卡，大螢幕邊玩邊拍照會等不到。這裡只看按鈕的位置，先讓遊戲停一下再拍
+        nap = "v => { document.querySelector('#game-room iframe').contentWindow.mishouSleep(v); return 1; }"
+        b.run(nap, True); time.sleep(.5)
+        self.look("10-in-game", {"回地圖": "#game-back"})
+        b.run(nap, False)
         b.click("#game-back"); time.sleep(1.5)
         if b.run("document.querySelector('#game-room.open') !== null"): self.bad.append("按回地圖沒有回去")
         b.click("#ts-close"); time.sleep(1.2)
-        self.look("9-back", {"標題": "#map-title .mt1", **zones})
+        self.look("11-back", {"標題": "#map-title .mt1", **zones})
         self.bad += [f"程式錯誤：{e[:160]}" for e in (b.errors + (b.run("ERR") or []))[:5]]
 
     def go(self):
@@ -191,6 +218,7 @@ class Exam:
         except Exception: pass
         try: self.b.close()
         except Exception: pass
+        (OUT / f"{self.name}_{self.device}.json").write_text(json.dumps(self.seen, ensure_ascii=False, indent=1), encoding="utf-8")
         if self.remember: (ANSWER / f"{self.device}.json").write_text(json.dumps(self.seen, ensure_ascii=False, indent=1), encoding="utf-8")
         print(("✅" if not self.bad else "❌"), self.name, self.device, "｜", "，".join(self.notes), flush=True)
         for x in self.bad: print("    -", x, flush=True)

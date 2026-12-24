@@ -38,7 +38,7 @@ window.mishouTell = what => {
   };
 }
 const broken = e => tellSite('broken', { why: String(e && e.message || e) });
-const engine = new Engine({ ...{"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1211548,"index.wasm":32012415},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4}, onProgress: (now, all) => tellSite('loading', { now, all }) });
+const engine = new Engine({ ...{"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1578596,"index.wasm":32012415},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4}, onProgress: (now, all) => tellSite('loading', { now, all }) });
 const missing = Engine.getMissingFeatures({ threads: false });
 if (missing.length) tellSite('broken', { why: missing.join(', ') });
 else {
