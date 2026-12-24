@@ -4,7 +4,7 @@
 瀏覽器：chrome msedge firefox webkit（蘋果 Safari 的核心） safari（真的 Safari） iphone ipad（模擬器裡的 Safari）
 --remember：把這次的樣子記成標準答案（只在 Chrome 上做）
 """
-import functools, http.server, io, json, sys, threading, time
+import base64, functools, http.server, io, json, sys, threading, time
 from pathlib import Path
 from PIL import Image
 
@@ -73,17 +73,28 @@ class RealSafari:
         sh = lambda *a: subprocess.run(["xcrun", "simctl", *a], capture_output=True, text=True, timeout=420).stdout
         all_ = json.loads(sh("list", "devices", "available", "-j"))["devices"]
         d = [x for k in sorted(all_) if "iOS" in k for x in all_[k] if x["name"].startswith({"iphone": "iPhone", "ipad": "iPad"}[name])][0]
-        sh("boot", d["udid"]); sh("bootstatus", d["udid"], "-b"); sh("openurl", d["udid"], "https://example.com"); time.sleep(15); print("模擬器：", d["name"], flush=True)
+        sh("shutdown", "all"); sh("boot", d["udid"]); sh("bootstatus", d["udid"], "-b"); sh("openurl", d["udid"], "https://example.com"); time.sleep(15); print("模擬器：", d["name"], flush=True)
         return d["udid"]
     def open(self, url): self.d.get(url)
     def run(self, js, arg=None): return self.d.execute_script(f"return ({js if '=>' in js.split('{')[0] else '() => (' + js + ')'})(arguments[0])", arg)
-    def click(self, css): self.d.find_element("css selector", css).click()
+    def click(self, css):
+        # 模擬器很慢，會把「點一下」當成「長按選字」，所以手機平板用程式按
+        if self.touch: self.d.execute_script("document.querySelector(arguments[0]).click()", css)
+        else: self.d.find_element("css selector", css).click()
     def point(self, x, y):
         from selenium.webdriver.common.action_chains import ActionChains
         from selenium.webdriver.common.actions.pointer_input import PointerInput
         a = ActionChains(self.d); m = PointerInput("touch" if self.touch else "mouse", "p"); a.w3c_actions.devices = [m]
         m.create_pointer_move(x=int(x), y=int(y), origin="viewport"); m.create_pointer_down(button=0); m.create_pause(0.08); m.create_pointer_up(button=0); a.w3c_actions.perform()
     def shot(self): return Image.open(io.BytesIO(self.d.get_screenshot_as_png())).convert("RGB")
+    def canvas(self):
+        """考場的 Safari 拍不到畫面（全黑），所以直接從遊戲的畫布拿圖"""
+        self.run("() => { const w = document.querySelector('#game-room iframe').contentWindow; window.SHOT = null; w.requestAnimationFrame(() => { window.SHOT = w.document.getElementById('canvas').toDataURL('image/jpeg', .9); }); }")
+        for _ in range(100):
+            data = self.run("window.SHOT")
+            if data: return Image.open(io.BytesIO(base64.b64decode(data.split(",")[1]))).convert("RGB")
+            time.sleep(0.2)
+        raise TimeoutError("拿不到遊戲畫布")
     def close(self): self.d.quit()
 
 
@@ -104,7 +115,7 @@ class Exam:
 
     def look(self, page, names, apart=()):
         """東西都在螢幕裡、沒有疊在一起、位置跟標準答案一樣"""
-        self.b.shot().save(OUT / f"{self.name}_{self.device}_{page}.png")
+        self.b.shot().save(OUT / f"{self.name}_{self.device}_{page}.jpg", quality=85)
         got = self.b.run(BOXES, names); w, h = got["size"]; box = got["boxes"]; self.seen[page] = got
         if got["scroll"] > w + 1: self.bad.append(f"{page}：畫面比螢幕寬")
         for k, r in box.items():
@@ -122,7 +133,7 @@ class Exam:
                 if off > SPOT: self.bad.append(f"{page}：{k} 跟標準答案差 {off:.1%}　{[round(x) for x in r[:4]]} 應該是 {[round(x) for x in e[:4]]}")
 
     def game_picture(self, tag):
-        im = self.b.shot(); im.save(OUT / f"{self.name}_{self.device}_{tag}.png")
+        im = getattr(self.b, "canvas", self.b.shot)(); im.save(OUT / f"{self.name}_{self.device}_{tag}.jpg", quality=85)
         w, h = im.size; k = min(w / 16, h / 9); gw, gh = k * 16, k * 9; x, y = (w - gw) / 2, (h - gh) / 2
         return im.crop((int(x), int(y + gh * .14), int(x + gw), int(y + gh))).resize((48, 24), Image.BOX)
 
@@ -174,9 +185,10 @@ class Exam:
     def go(self):
         try: self.take()
         except Exception as e: self.bad.append(f"考到一半停了：{type(e).__name__} {str(e)[:200]}"); self.bad += [f"程式錯誤：{x[:200]}" for x in self.b.errors[:5]]
-        try: self.b.shot().save(OUT / f"{self.name}_{self.device}_last.png")
+        try: self.b.shot().save(OUT / f"{self.name}_{self.device}_last.jpg", quality=85)
         except Exception: pass
-        self.b.close()
+        try: self.b.close()
+        except Exception: pass
         if self.remember: (ANSWER / f"{self.device}.json").write_text(json.dumps(self.seen, ensure_ascii=False, indent=1), encoding="utf-8")
         print(("✅" if not self.bad else "❌"), self.name, self.device, "｜", "，".join(self.notes), flush=True)
         for x in self.bad: print("    -", x, flush=True)

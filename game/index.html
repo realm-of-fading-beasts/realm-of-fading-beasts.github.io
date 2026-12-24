@@ -11,6 +11,11 @@
 <canvas id="canvas" tabindex="0"></canvas>
 <script src="index.js"></script>
 <script>
+/* 客人回到地圖時，官網叫遊戲睡著：先不畫下一格，回來再接著畫 */
+const nextFrame = window.requestAnimationFrame.bind(window);
+let asleep = false, held = [];
+window.requestAnimationFrame = f => asleep ? held.push(f) : nextFrame(f);
+window.mishouSleep = yes => { asleep = yes; if (!yes) held.splice(0).forEach(nextFrame); };
 const inSite = window.parent !== window;
 const tellSite = (what, more) => { if (inSite) parent.postMessage({ mishou: what, ...more }, location.origin); };
 window.mishouTell = what => {
@@ -33,7 +38,7 @@ window.mishouTell = what => {
   };
 }
 const broken = e => tellSite('broken', { why: String(e && e.message || e) });
-const engine = new Engine({ ...{"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1206972,"index.wasm":32012415},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4}, onProgress: (now, all) => tellSite('loading', { now, all }) });
+const engine = new Engine({ ...{"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1208748,"index.wasm":32012415},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4}, onProgress: (now, all) => tellSite('loading', { now, all }) });
 const missing = Engine.getMissingFeatures({ threads: false });
 if (missing.length) tellSite('broken', { why: missing.join(', ') });
 else {

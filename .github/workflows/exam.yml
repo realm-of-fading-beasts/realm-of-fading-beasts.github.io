@@ -18,7 +18,7 @@ jobs:
   exam:
     name: ${{ matrix.computer }} ${{ matrix.browser }} ${{ matrix.screens }}
     runs-on: ${{ matrix.computer }}
-    timeout-minutes: 25
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -26,11 +26,11 @@ jobs:
         browser: [chrome, msedge, firefox]
         screens: [phone-small phone-bar phone, phone-wide tablet, tablet-wide laptop desktop]
         include:
-          # 蘋果電腦要排隊，所以一種瀏覽器一張考卷，八種螢幕考完
+          # 蘋果電腦名額少、要排隊，所以分散到三種機器。Safari 的核心考全部螢幕，其他考手機、平板、電腦各一種
           - { computer: macos-latest, browser: webkit, screens: "" }
-          - { computer: macos-latest, browser: chrome, screens: "" }
-          - { computer: macos-latest, browser: firefox, screens: "" }
-          - { computer: macos-latest, browser: safari iphone ipad, screens: "" }
+          - { computer: macos-15, browser: safari iphone ipad, screens: "" }
+          - { computer: macos-15-intel, browser: chrome, screens: phone-bar tablet laptop }
+          - { computer: macos-15-intel, browser: firefox, screens: phone-bar tablet laptop }
     defaults:
       run:
         shell: bash

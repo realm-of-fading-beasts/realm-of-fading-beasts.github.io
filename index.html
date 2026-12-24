@@ -1897,6 +1897,7 @@ html.in-game .page *{animation-play-state:paused !important}
     clickedAt = performance.now();
     wanted = way; isOpen = true;
     prepare();
+    if (ready) frame.contentWindow.mishouSleep(false);
     birdStop();
     room.classList.add('open'); room.classList.toggle('waiting', !ready);
     room.setAttribute('aria-hidden', 'false');
@@ -1911,6 +1912,8 @@ html.in-game .page *{animation-play-state:paused !important}
     game.mishouOpen(wanted);
     wanted = null; ready = false;
   }
+  /* 客人不在遊戲裡時，讓遊戲睡著，不要在背後一直畫 */
+  function sleep() { if (frame && ready && !isOpen) frame.contentWindow.mishouSleep(true); }
   function leave(tellGame) {
     if (!isOpen) return;
     isOpen = false; wanted = null;
@@ -1921,6 +1924,7 @@ html.in-game .page *{animation-play-state:paused !important}
     window.focus();
     birdStart();
     /* 遊戲已經開始才需要收拾；還在準備就讓它繼續準備 */
+    setTimeout(sleep, 500);
     if (tellGame && !ready && frame && frame.contentWindow.mishouReset) frame.contentWindow.mishouReset();
   }
   document.getElementById('game-back').addEventListener('click', e => { e.stopPropagation(); leave(true); });
@@ -1930,7 +1934,7 @@ html.in-game .page *{animation-play-state:paused !important}
     const { mishou, now, all, why } = e.data;
     if (mishou === 'loading' && all > 0) waitText.textContent = `霧正在散開… ${Math.round(now / all * 100)}%`;
     if (mishou === 'loaded') { loaded = true; if (wanted) boot(); }
-    if (mishou === 'ready') { ready = true; waitText.textContent = '霧正在散開…'; if (wanted) go(); }
+    if (mishou === 'ready') { ready = true; waitText.textContent = '霧正在散開…'; if (wanted) go(); else setTimeout(sleep, 500); }
     if (mishou === 'fighting') window.mishouSeconds = (performance.now() - clickedAt) / 1000;
     if (mishou === 'leave') leave(false);
     if (mishou === 'broken') { console.error('怒海魂打不開：', why); waitText.textContent = '這裡的霧太濃，遊戲打不開。請換一個瀏覽器試試。'; }
