@@ -5,7 +5,13 @@ name: 上線前小考
 on:
   push:
     branches: [main, exam]
+  # 手動跑：考試＝全部考；找原因＝只在蘋果電腦上跑 probe.py，看遊戲是從哪一種畫面開始壞
   workflow_dispatch:
+    inputs:
+      what:
+        type: choice
+        options: [考試, 找原因]
+        default: 考試
 
 permissions:
   contents: read
@@ -16,6 +22,7 @@ concurrency:
 
 jobs:
   exam:
+    if: inputs.what != '找原因'
     name: ${{ matrix.computer }} ${{ matrix.browser }} ${{ matrix.screens }}
     runs-on: ${{ matrix.computer }}
     timeout-minutes: 40
@@ -64,6 +71,31 @@ jobs:
           name: ${{ matrix.computer }}-${{ strategy.job-index }}
           path: exam-result
           retention-days: 14
+
+  probe:
+    name: 找原因 ${{ matrix.computer }} ${{ matrix.browser }}
+    if: inputs.what == '找原因'
+    runs-on: ${{ matrix.computer }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { computer: macos-15, browser: safari }
+          - { computer: macos-15, browser: iphone }
+          - { computer: macos-latest, browser: iphone }
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -q pillow selenium
+      - run: sudo safaridriver --enable
+      - run: python -W ignore .github/exam/probe.py ${{ matrix.browser }}
 
   publish:
     name: 考過了，換上新官網
