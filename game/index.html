@@ -38,6 +38,13 @@ window.mishouTell = what => {
   };
 }
 const broken = e => tellSite('broken', { why: String(e && e.message || e) });
+/* 手機有時會把畫面收走（切去別的程式、記憶體不夠）。引擎原本會跳一句英文，
+   改成告訴官網：官網會用中文說明，並把遊戲收掉，客人再按一次就重新打開 */
+document.getElementById('canvas').addEventListener('webglcontextlost', e => {
+  e.preventDefault(); e.stopImmediatePropagation();
+  asleep = true;
+  if (inSite) tellSite('lost'); else location.reload();
+}, true);
 const engine = new Engine({ ...{"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1578596,"index.wasm":32012415},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4}, onProgress: (now, all) => tellSite('loading', { now, all }) });
 const missing = Engine.getMissingFeatures({ threads: false });
 if (missing.length) tellSite('broken', { why: missing.join(', ') });

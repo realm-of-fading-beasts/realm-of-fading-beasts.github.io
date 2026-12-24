@@ -12,12 +12,15 @@ on:
         type: choice
         options: [考試, 找原因]
         default: 考試
+      which:
+        description: 找原因時只測哪幾種（空白＝全部），用空格隔開
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: exam-${{ github.ref }}
+  group: exam-${{ github.ref }}-${{ inputs.what == '找原因' && github.run_id || '考試' }}
   cancel-in-progress: true
 
 jobs:
@@ -81,11 +84,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { computer: macos-15, browser: safari }
           - { computer: macos-15, browser: iphone }
-          - { computer: macos-latest, browser: iphone }
     env:
       PYTHONUTF8: "1"
+      WHICH: ${{ inputs.which }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -95,7 +97,7 @@ jobs:
           python-version: "3.13"
       - run: pip install -q pillow selenium
       - run: sudo safaridriver --enable
-      - run: python -W ignore .github/exam/probe.py ${{ matrix.browser }}
+      - run: python -W ignore .github/exam/probe.py ${{ matrix.browser }} $WHICH
 
   publish:
     name: 考過了，換上新官網

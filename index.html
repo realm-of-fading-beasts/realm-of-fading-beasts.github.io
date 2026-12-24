@@ -1841,7 +1841,7 @@ html.in-game .page *{animation-play-state:paused !important}
 #game-room{position:fixed;inset:0;z-index:20000;background:#05080a;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility 0s .35s;cursor:auto}
 #game-room.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .35s ease}
 #game-room iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#05080a}
-#game-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#05080a;color:rgba(205,225,235,.84);font-size:17px;letter-spacing:.2em;text-align:center;line-height:2;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s}
+#game-wait{position:absolute;inset:0;padding:0 24px;box-sizing:border-box;white-space:pre-line;display:flex;align-items:center;justify-content:center;background:#05080a;color:rgba(205,225,235,.84);font-size:17px;letter-spacing:.2em;text-align:center;line-height:2;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s}
 #game-room.waiting #game-wait{opacity:1;visibility:visible;transition:none}
 #game-back{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:3;border:1px solid rgba(214,247,254,.22);background:rgba(5,8,10,.55);color:rgba(214,247,254,.8);padding:9px 18px;font-size:13px;letter-spacing:.14em;cursor:pointer}
 #game-back:hover,#game-back:focus-visible{background:rgba(30,44,52,.85);outline:none}
@@ -1879,6 +1879,7 @@ html.in-game .page *{animation-play-state:paused !important}
      2. 真的按了按鈕，才把遊戲打開 */
   function prepare() {
     if (frame) return;
+    waitText.textContent = '霧正在散開…';
     frame = document.createElement('iframe');
     frame.title = '怒海魂';
     frame.allow = 'autoplay; fullscreen';
@@ -1891,7 +1892,7 @@ html.in-game .page *{animation-play-state:paused !important}
   document.querySelector('.hot[data-zone="衛霓"]').addEventListener('click', prepare); /* 衛霓划到沒有燈的那一頭，也會開打 */
   window.mishouEnter = way => enter(way);
   /* 打開的那一下畫面會停住，所以先讓「霧正在散開」出現，再打開 */
-  const boot = () => requestAnimationFrame(() => setTimeout(() => frame.contentWindow.mishouBoot(), 30));
+  const boot = () => requestAnimationFrame(() => setTimeout(() => frame && frame.contentWindow.mishouBoot(), 30));
 
   function enter(way) {
     clickedAt = performance.now();
@@ -1937,6 +1938,11 @@ html.in-game .page *{animation-play-state:paused !important}
     if (mishou === 'ready') { ready = true; waitText.textContent = '霧正在散開…'; if (wanted) go(); else setTimeout(sleep, 500); }
     if (mishou === 'fighting') window.mishouSeconds = (performance.now() - clickedAt) / 1000;
     if (mishou === 'leave') leave(false);
+    if (mishou === 'lost') { /* 畫面被手機收走：把遊戲收掉，再按一次按鈕就重新打開 */
+      console.warn('怒海魂的畫面斷了');
+      frame.remove(); frame = null; loaded = ready = false; wanted = null;
+      room.classList.add('waiting'); waitText.textContent = '遊戲的畫面斷了。\n回到地圖，再按一次就會打開。'; return;
+    }
     if (mishou === 'broken') { console.error('怒海魂打不開：', why); waitText.textContent = '這裡的霧太濃，遊戲打不開。請換一個瀏覽器試試。'; }
   });
 })();

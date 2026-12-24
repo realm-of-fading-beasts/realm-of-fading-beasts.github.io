@@ -31,6 +31,9 @@ const c = document.getElementById('canvas'); c.width = innerWidth * devicePixelR
 const p = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, '#version 300 es\\nvoid main(){gl_Position=vec4(vec2(gl_VertexID%2,gl_VertexID/2)*1.6-0.8,0.,1.);}'], [g.FRAGMENT_SHADER, '#version 300 es\\nprecision mediump float;uniform float t;out vec4 o;void main(){o=vec4(.6+.2*sin(t),.4,.3,1.);}']]) { const h = g.createShader(t); g.shaderSource(h, s); g.compileShader(h); g.attachShader(p, h); }
 g.linkProgram(p); g.useProgram(p); const u = g.getUniformLocation(p, 't'); (function f(n) { g.viewport(0, 0, c.width, c.height); g.uniform1f(u, n / 500); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); requestAnimationFrame(f); })(0);
 </script>"""
+PASTE = PLAIN.replace("getContext('webgl2', {})", "getContext('webgl2', { alpha: false, depth: true, antialias: false, preserveDrawingBuffer: true })").replace("(function f(n) {", """
+const fb = g.createFramebuffer(), tx = g.createTexture(); g.bindTexture(g.TEXTURE_2D, tx); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, c.width, c.height, 0, g.RGBA, g.UNSIGNED_BYTE, null); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.NEAREST);
+g.bindFramebuffer(g.FRAMEBUFFER, fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, tx, 0); (function f(n) { g.bindFramebuffer(g.FRAMEBUFFER, fb);""").replace("requestAnimationFrame(f); })(0)", "g.bindFramebuffer(g.READ_FRAMEBUFFER, fb); g.bindFramebuffer(g.DRAW_FRAMEBUFFER, null); g.blitFramebuffer(0, 0, c.width, c.height, 0, 0, c.width, c.height, g.COLOR_BUFFER_BIT, g.NEAREST); requestAnimationFrame(f); })(0)")
 LOOK = """() => { const c = document.getElementById('canvas'); window.SHOT = null; requestAnimationFrame(() => { const s = document.createElement('canvas'); s.width = 32; s.height = 18; const x = s.getContext('2d'); try { x.drawImage(c, 0, 0, 32, 18); const d = x.getImageData(0, 0, 32, 18).data; let t = 0, m = 0; for (let i = 0; i < d.length; i += 4) { const v = (d[i] + d[i+1] + d[i+2]) / 3; t += v; m = Math.max(m, v); } SHOT = [Math.round(t / (d.length / 4)), Math.round(m)]; } catch (e) { SHOT = String(e); } }); return 1; }"""
 
 
@@ -51,15 +54,24 @@ def build(root):
     put("新版", page, new); put("新版_不跳過立體", nohack, new)
     put("新版_畫質一倍", page.replace("<head>", "<head><script>Object.defineProperty(window,'devicePixelRatio',{get:()=>1});</script>", 1), new)
     shutil.copytree(root / "色塊", root / "色塊_再一次")
+    (root / "色塊_用貼的").mkdir(); (root / "色塊_用貼的" / "index.html").write_text(PASTE.replace("SPY", SPY), encoding="utf-8")
+    # 把引擎的某一步換掉，看是不是它害畫布斷線
+    script = (game / "index.js").read_text(encoding="utf-8"); blit = "if(gl.blitFramebuffer&&!context.defaultFboForbidBlitFramebuffer){"; assert blit in script
+    def swap(name, html, pck, js): put(name, html, pck); (root / name / "index.js").write_text(js, encoding="utf-8")
+    swap("空白遊戲_不用貼的", nohack, empty, script.replace(blit, "if(false){")); swap("新版_不用貼的", page, new, script.replace(blit, "if(false){"))
+    fence = "<head><script>{const G=WebGL2RenderingContext.prototype;G.fenceSync=()=>({});G.deleteSync=()=>{};G.isSync=()=>true;G.clientWaitSync=()=>0x911A;G.getSyncParameter=()=>0x9119;}</script>"
+    put("空白遊戲_不等顯示卡", nohack.replace("<head>", fence, 1), empty)
+    put("空白遊戲_畫質一倍", nohack.replace("<head>", "<head><script>Object.defineProperty(window,'devicePixelRatio',{get:()=>1});</script>", 1), empty)
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8"); name, only = sys.argv[1], sys.argv[2:]
     root = Path(tempfile.mkdtemp()); build(root)
     s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root))); threading.Thread(target=s.serve_forever, daemon=True).start()
-    b = (RealSafari if name in ("safari", "iphone", "ipad") else Playwright)(name, "laptop" if name in ("safari", "iphone", "ipad") else "phone")
-    for v in ["色塊", "空白遊戲", "空白遊戲_跳過立體", "舊版", "新版", "新版_不跳過立體", "新版_畫質一倍", "色塊_再一次"]:
-        if (only and v not in only) or not (root / v).exists(): continue
+    start = lambda: (RealSafari if name in ("safari", "iphone", "ipad") else Playwright)(name, "laptop" if name in ("safari", "iphone", "ipad") else "phone")
+    b = start()
+    for v in only or ["色塊", "空白遊戲", "空白遊戲_跳過立體", "舊版", "新版", "新版_不跳過立體", "新版_畫質一倍", "色塊_再一次"]:
+        if not (root / v).exists(): continue
         try:
             b.open(f"http://localhost:{s.server_address[1]}/{v}/"); end = time.time() + 45
             while time.time() < end:
@@ -69,5 +81,10 @@ if __name__ == "__main__":
             print(f"{'❌ 斷線' if p['lost'] else '✅ 正常' if p['frames'] > 30 else '⚠️ 沒畫'}　{name}　{v}｜畫了 {p['frames']} 張，畫布 {size}，亮度 {shot}，圖 {p['texMB']:.0f}MB，資料 {p['bufMB']:.0f}MB，編譯 {p['compile']:.0f} 毫秒", flush=True)
             for x in p["log"][:14]: print("      ", x[:260], flush=True)
             if p["lost"]: print("       斷線前：", json.dumps(p["lost"], ensure_ascii=False)[:1800], flush=True)
-        except Exception as e: print(f"❌ {name}　{v}｜{type(e).__name__} {str(e)[:200]}", flush=True)
+        except Exception as e:
+            print(f"❌ {name}　{v}｜{type(e).__name__} {str(e)[:200]}", flush=True)
+            # 斷線太多次，瀏覽器會整個停掉：重新打開再測下一種
+            try: b.close()
+            except Exception: pass
+            b = start()
     b.close(); shutil.rmtree(root, ignore_errors=True)
