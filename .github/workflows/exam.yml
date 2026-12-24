@@ -24,7 +24,8 @@ jobs:
       matrix:
         computer: [windows-latest]
         browser: [chrome, msedge, firefox]
-        screens: [phone-small phone-bar phone, phone-wide tablet, tablet-wide laptop desktop]
+        # 1920x1080 自己一台：考場沒有顯示卡，排在別的後面常常拍照等到逾時
+        screens: [phone-small phone-bar phone, phone-wide tablet, tablet-wide laptop, desktop]
         include:
           # 蘋果電腦名額少、要排隊，所以分散到三種機器。Safari 的核心考全部螢幕，其他考手機、平板、電腦各一種
           - { computer: macos-latest, browser: webkit, screens: "" }
@@ -67,7 +68,9 @@ jobs:
   publish:
     name: 考過了，換上新官網
     needs: exam
-    if: github.ref == 'refs/heads/main'
+    # 「考過才上線」的開關還沒打開：現在 main 一推就由 GitHub 直接上線。
+    # 要打開：先把 Pages 的來源改成 GitHub Actions，再到倉庫的 Variables 新增 EXAM_GATE = on
+    if: github.ref == 'refs/heads/main' && vars.EXAM_GATE == 'on'
     runs-on: ubuntu-latest
     permissions:
       pages: write
