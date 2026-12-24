@@ -84,7 +84,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { computer: macos-15-intel, browser: iphone }   # 新款（arm64）常常借不到，Intel 比較有空位
+          # 要用新款（arm64）：Intel 那台跑假 iPhone 太慢，遊戲來不及打開
+          - { computer: macos-15, browser: safari }
+          - { computer: macos-15, browser: iphone }
     env:
       PYTHONUTF8: "1"
       WHICH: ${{ inputs.which }}

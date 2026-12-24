@@ -47,7 +47,13 @@ class Playwright:
     def run(self, js, arg=None): return self.page.evaluate(js, arg)
     def click(self, css): (self.page.locator(css).tap if self.touch else self.page.locator(css).click)()
     def point(self, x, y): (self.page.touchscreen.tap if self.touch else self.page.mouse.click)(x, y)
-    def shot(self): return Image.open(io.BytesIO(self.page.screenshot(timeout=90000))).convert("RGB")
+    def shot(self):
+        # 考場沒有顯示卡，大螢幕偶爾會拍到一半卡住：同一張最多拍三次。要檢查的東西一樣都沒少
+        for again in (2, 1, 0):
+            try: return Image.open(io.BytesIO(self.page.screenshot(timeout=60000))).convert("RGB")
+            except Exception as e:
+                if not again or "Timeout" not in str(e): raise
+                print(f"    （拍照等太久，重拍，還剩 {again} 次）", flush=True)
     def close(self): self.browser.close(); self.pw.stop()
 
 
