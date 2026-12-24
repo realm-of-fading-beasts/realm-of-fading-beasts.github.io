@@ -4,7 +4,7 @@
 瀏覽器：chrome msedge firefox webkit（蘋果 Safari 的核心） safari（真的 Safari） iphone ipad（模擬器裡的 Safari）
 --remember：把這次的樣子記成標準答案（只在 Chrome 上做）
 """
-import base64, functools, http.server, io, json, sys, threading, time
+import base64, functools, http.server, io, json, os, sys, threading, time
 from pathlib import Path
 from PIL import Image
 
@@ -32,7 +32,9 @@ class Playwright:
         self.w, self.h, self.touch = DEVICES[device]
         self.pw = sync_playwright().start()
         kind = {"chrome": "chromium", "msedge": "chromium"}.get(name, name)
-        opts = {"channel": name, "args": ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]} if kind == "chromium" else {}
+        # GitHub 的 Windows 沒有顯示卡：用 Windows 自己的軟體畫法（warp），比瀏覽器內建的快很多，大螢幕才考得完
+        warp = ["--use-angle=d3d11-warp"] if sys.platform == "win32" and os.environ.get("GITHUB_ACTIONS") else []
+        opts = {"channel": name, "args": ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", *warp]} if kind == "chromium" else {}
         if kind == "firefox": opts = {"firefox_user_prefs": {"webgl.force-enabled": True, "webgl.disabled": False, "webgl.angle.force-warp": sys.platform == "win32", "webgl.disable-fail-if-major-performance-caveat": True}}  # 考場沒有顯示卡，讓它用軟體畫
         self.browser = getattr(self.pw, kind).launch(**opts)
         ctx = {"viewport": {"width": self.w, "height": self.h}, "has_touch": self.touch}
