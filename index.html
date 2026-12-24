@@ -1783,5 +1783,108 @@ function closeZone(){document.getElementById('textscape').classList.remove('open
 </script>
 
 
+<!-- ===== 霏煙的門：從地圖走進《怒海魂》。拿掉這一整段，官網就回到原樣 ===== -->
+<style>
+#feiyan-door{display:none;flex-wrap:wrap;gap:12px;margin-top:22px}
+#feiyan-door.show{display:flex}
+#feiyan-door button{border:1px solid rgba(214,247,254,.34);background:rgba(214,247,254,.06);color:rgba(214,247,254,.9);padding:12px 20px;font-size:14px;letter-spacing:.14em;cursor:none;transition:background .35s,border-color .35s}
+#feiyan-door button:hover,#feiyan-door button:focus-visible{background:rgba(214,247,254,.16);border-color:rgba(214,247,254,.7);outline:none}
+#game-room{position:fixed;inset:0;z-index:20000;background:#05080a;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility 0s .35s;cursor:auto}
+#game-room.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .35s ease}
+#game-room iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#05080a}
+#game-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#05080a;color:rgba(205,225,235,.84);font-size:17px;letter-spacing:.2em;text-align:center;line-height:2;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s}
+#game-room.waiting #game-wait{opacity:1;visibility:visible;transition:none}
+#game-back{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:3;border:1px solid rgba(214,247,254,.22);background:rgba(5,8,10,.55);color:rgba(214,247,254,.8);padding:9px 18px;font-size:13px;letter-spacing:.14em;cursor:pointer}
+#game-back:hover,#game-back:focus-visible{background:rgba(30,44,52,.85);outline:none}
+#game-turn{display:none;position:absolute;left:0;right:0;bottom:12vh;z-index:2;text-align:center;color:rgba(205,225,235,.84);font-size:16px;letter-spacing:.16em;pointer-events:none}
+@media (max-width:760px) and (orientation:portrait){#game-turn{display:block}#game-room.waiting #game-turn{display:none}}
+/* 手機橫放很矮，按鈕放在卡片裡會把字往上擠，所以改放最上面 */
+@media (max-height:520px) and (orientation:landscape){#feiyan-door.show{position:fixed;top:14px;left:50%;transform:translateX(-50%);margin:0;flex-wrap:nowrap}#feiyan-door button{white-space:nowrap}}
+@media (max-width:760px),(pointer:coarse){#feiyan-door button{cursor:pointer}}
+</style>
+<div id="game-room" role="dialog" aria-label="怒海魂" aria-hidden="true">
+  <div id="game-wait">霧正在散開…</div>
+  <div id="game-turn">把手機轉橫，看得比較清楚</div>
+  <button id="game-back" type="button">← 回地圖</button>
+</div>
+<script>
+(() => {
+  const GAME = 'game/index.html';
+  const room = document.getElementById('game-room');
+  const waitText = document.getElementById('game-wait');
+  const cursor = document.getElementById('cur');
+  let frame = null, loaded = false, ready = false, wanted = null, isOpen = false, clickedAt = 0;
+
+  /* 霏煙卡片上的兩個按鈕，其他地方不會出現 */
+  const door = document.createElement('div');
+  door.id = 'feiyan-door';
+  door.innerHTML = '<button type="button" data-way="開打">守住霏煙海邊</button><button type="button" data-way="從頭">從頭走這一夜</button>';
+  document.getElementById('ts-quote').after(door);
+  document.querySelectorAll('.hot').forEach(b => b.addEventListener('click', () => door.classList.toggle('show', b.dataset.zone === '霏煙')));
+  door.addEventListener('click', e => { const b = e.target.closest('button'); if (b) enter(b.dataset.way); });
+
+  /* 遊戲分兩步準備：
+     1. 客人點開第一頁、看字的時候，在背後慢慢下載（大約 11 MB）
+     2. 換頁變暗的那 1.6 秒，把遊戲打開。打開會讓畫面停一下，藏在換頁裡就看不出來 */
+  function prepare() {
+    if (frame) return;
+    frame = document.createElement('iframe');
+    frame.title = '怒海魂';
+    frame.allow = 'autoplay; fullscreen';
+    frame.src = GAME;
+    room.prepend(frame);
+  }
+  const saveData = navigator.connection && navigator.connection.saveData;
+  if (!saveData) document.getElementById('p1').addEventListener('click', prepare, { once: true });
+  let onMap = false;
+  const boot = () => { if (loaded && !ready) frame.contentWindow.mishouBoot(); };
+  const bootInTheDark = () => requestAnimationFrame(() => setTimeout(boot, 120));
+  document.getElementById('enter1').addEventListener('click', bootInTheDark);
+  document.getElementById('city-btn').addEventListener('click', () => { onMap = true; bootInTheDark(); });
+
+  function enter(way) {
+    clickedAt = performance.now();
+    wanted = way; isOpen = true;
+    prepare();
+    birdStop();
+    room.classList.add('open'); room.classList.toggle('waiting', !ready);
+    room.setAttribute('aria-hidden', 'false');
+    cursor.style.display = 'none';
+    if (ready) go();
+  }
+  function go() {
+    room.classList.remove('waiting');
+    const game = frame.contentWindow;
+    game.focus(); game.document.getElementById('canvas').focus();
+    game.mishouOpen(wanted);
+    wanted = null; ready = false;
+  }
+  function leave(tellGame) {
+    if (!isOpen) return;
+    isOpen = false; wanted = null;
+    room.classList.remove('open', 'waiting');
+    room.setAttribute('aria-hidden', 'true');
+    cursor.style.display = '';
+    window.focus();
+    birdStart();
+    /* 遊戲已經開始才需要收拾；還在準備就讓它繼續準備 */
+    if (tellGame && !ready && frame && frame.contentWindow.mishouReset) frame.contentWindow.mishouReset();
+  }
+  document.getElementById('game-back').addEventListener('click', e => { e.stopPropagation(); leave(true); });
+
+  window.addEventListener('message', e => {
+    if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin || !e.data) return;
+    const { mishou, now, all, why } = e.data;
+    if (mishou === 'loading' && all > 0) waitText.textContent = `霧正在散開… ${Math.round(now / all * 100)}%`;
+    if (mishou === 'loaded') { loaded = true; if (wanted || onMap) boot(); }
+    if (mishou === 'ready') { ready = true; waitText.textContent = '霧正在散開…'; if (wanted) go(); }
+    if (mishou === 'fighting') window.mishouSeconds = (performance.now() - clickedAt) / 1000;
+    if (mishou === 'leave') leave(false);
+    if (mishou === 'broken') { console.error('怒海魂打不開：', why); waitText.textContent = '這裡的霧太濃，遊戲打不開。請換一個瀏覽器試試。'; }
+  });
+})();
+</script>
+<!-- ===== 霏煙的門 結束 ===== -->
+
 </body>
 </html>
