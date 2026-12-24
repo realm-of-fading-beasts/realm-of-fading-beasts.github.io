@@ -9,9 +9,12 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=1">
 <link rel="shortcut icon" type="image/png" href="assets/favicon-32x32.png?v=1">
 <meta name="theme-color" content="#020307">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/NotoSerifTC-site.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
+/* 只包官網用到的字。改了官網的字，要重做這個字型檔（做官網字型.py） */
+@font-face{font-family:'Noto Serif TC';src:url('assets/NotoSerifTC-site.woff2') format('woff2');font-weight:300 500;font-display:swap}
+@font-face{font-family:'Cormorant Garamond';src:url('assets/Cormorant-numbers.woff2') format('woff2');font-weight:300;font-display:swap}
 :root{
   --mist:rgba(205,225,235,.84);
   --mist-soft:rgba(165,195,210,.62);
@@ -21,7 +24,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:'No
 button{font-family:inherit;color:inherit}
 
 /* 自訂游標：水滴＋微漣漪 */
-#cur{position:fixed;left:calc(var(--cur-x,50%));top:calc(var(--cur-y,50%));z-index:9999;pointer-events:none;transform:translate(-50%,-50%);mix-blend-mode:screen;will-change:transform}
+#cur{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;transform:translate3d(50vw,50vh,0) translate(-50%,-50%);mix-blend-mode:screen;will-change:transform}
 #cur-drop{width:6px;height:10px;border-radius:50% 50% 55% 55%/62% 62% 38% 38%;background:rgba(198,225,238,.86);box-shadow:0 0 14px rgba(198,225,238,.22)}
 #cur-ring{position:absolute;top:50%;left:50%;width:0;height:0;border-radius:50%;border:1px solid rgba(198,225,238,0);transform:translate(-50%,-50%)}
 #cur-ring.go{animation:cursorRipple .55s ease-out forwards}
@@ -102,6 +105,10 @@ button{font-family:inherit;color:inherit}
 .page.out{opacity:0;pointer-events:none}
 .bg-img{position:absolute;inset:0;background-size:cover;background-position:center;transform:scale(1.025);}
 canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* 還沒輪到的頁面先休息，動畫不在背後白跑 */
+#p2:not(.in),#p3:not(.in){visibility:hidden}
+#p2:not(.in) *,#p2:not(.in) *::after,#p3:not(.in) *{animation-play-state:paused !important}
 
 /* PAGE 1：邊境黑暗 */
 #p1{
@@ -627,7 +634,9 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 }
 #city-btn{position:absolute;left:50%;bottom:clamp(46px,8vh,90px);z-index:5;transform:translateX(-50%);border:0;border-bottom:1px solid rgba(195,223,235,.38);background:rgba(2,6,10,.08);padding:15px 28px 11px;font-size:clamp(11px,1.3vw,14px);font-weight:300;letter-spacing:.2em;color:rgba(205,230,240,.82);cursor:none;animation:buttonPulse 2.9s ease-in-out infinite;backdrop-filter:blur(2px)}
 #city-btn:hover{color:rgba(245,252,255,.98);border-color:rgba(245,252,255,.62);text-shadow:0 0 24px rgba(210,235,248,.45)}
-@keyframes buttonPulse{0%,100%{opacity:.62;text-shadow:none}50%{opacity:1;text-shadow:0 0 24px rgba(205,232,245,.38)}}
+@keyframes buttonPulse{0%,100%{opacity:.62}50%{opacity:1}}
+#city-btn::after{content:attr(data-glow);position:absolute;inset:0;padding:inherit;color:transparent;text-shadow:0 0 24px rgba(205,232,245,.38);pointer-events:none;animation:buttonGlow 2.9s ease-in-out infinite}
+@keyframes buttonGlow{0%,100%{opacity:0}50%{opacity:1}}
 
 /* PAGE 3：霧林互動層 */
 #p3{z-index:10;opacity:0;pointer-events:none;background:#d8d8d2}
@@ -1086,7 +1095,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   <div class="owl-eye-pair tiny" data-x="1935.4" data-y="214.6" data-dist="29.2" data-size="13"><span class="owl-eye"></span><span class="owl-eye"></span></div>
 </div>
   <div class="veil"></div>
-  <button id="city-btn" type="button">在陰鬱街道下，隱藏的是甦醒的惡…</button>
+  <button id="city-btn" type="button" data-glow="在陰鬱街道下，隱藏的是甦醒的惡…">在陰鬱街道下，隱藏的是甦醒的惡…</button>
 </section>
 
 <section id="p3" class="page" aria-label="霧林地圖">
@@ -1118,7 +1127,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 </div>
 <script>
 const cur=document.getElementById('cur');const ring=document.getElementById('cur-ring');
-window.addEventListener('pointermove',e=>{cur.style.setProperty('--cur-x',e.clientX+'px');cur.style.setProperty('--cur-y',e.clientY+'px');});
+window.addEventListener('pointermove',e=>{cur.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0) translate(-50%,-50%)`;});
 function clickFX(x,y,root=document.body){const wave=document.createElement('span');wave.className='ripple-click';wave.style.left=x+'px';wave.style.top=y+'px';root.appendChild(wave);setTimeout(()=>wave.remove(),760);for(let i=0;i<12;i++){const s=document.createElement('span');s.className='spark';const a=Math.random()*Math.PI*2;const d=22+Math.random()*46;const size=2+Math.random()*3;s.style.cssText=`left:${x}px;top:${y}px;width:${size}px;height:${size}px;background:rgba(190,220,234,${.34+Math.random()*.42});--tx:${Math.cos(a)*d}px;--ty:${Math.sin(a)*d}px`;root.appendChild(s);setTimeout(()=>s.remove(),780);}}
 
 /* ===== 音效盒：第一次點擊時載入所有音效，之後零延遲播放 ===== */
@@ -1421,6 +1430,9 @@ if (enter1) {
     goP2();
   });
 }
+
+/* 街道和地圖的圖先拿好、先解開，換頁那一刻才不會頓一下 */
+const readyPictures=['assets/city.webp','assets/fog_forest.webp'].map(src=>{const i=new Image();i.src=src;if(i.decode)i.decode().catch(()=>{});return i;});
 
 function goP2() {
   const p1 = document.getElementById('p1');
@@ -1764,8 +1776,23 @@ function positionCityOwlEyes(){
 }
 positionCityOwlEyes();
 window.addEventListener('resize',positionCityOwlEyes);
-function rain(canvasId,count,alpha){const c=document.getElementById(canvasId);if(!c)return;const ctx=c.getContext('2d');let drops=[];function makeDrop(){const speed=2.4+Math.random()*4.8;const len=12+Math.random()*26;return{x:Math.random()*c.width,y:Math.random()*c.height,l:len,s:speed,dx:.35+Math.random()*.65,o:alpha*(.4+Math.random()*.7),w:.7+Math.random()*.7}}function resize(){c.width=innerWidth;c.height=innerHeight;drops=Array.from({length:count},()=>makeDrop());}resize();addEventListener('resize',resize);(function loop(){ctx.clearRect(0,0,c.width,c.height);ctx.lineCap='round';for(const d of drops){ctx.lineWidth=d.w;ctx.strokeStyle=`rgba(220,238,245,${d.o})`;ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-d.dx*d.l,d.y+d.l);ctx.stroke();d.y+=d.s;d.x-=d.dx;if(d.y>c.height+40||d.x<-60){Object.assign(d,makeDrop(),{y:-40,x:Math.random()*c.width+c.width*.08});}}requestAnimationFrame(loop);})();}rain('p2-rain',170,.16);
-function fog(canvasId){const c=document.getElementById(canvasId);const ctx=c.getContext('2d');let dots=[];function resize(){c.width=innerWidth;c.height=innerHeight;dots=Array.from({length:60},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:18+Math.random()*52,s:.05+Math.random()*.18,o:.018+Math.random()*.045}));}resize();addEventListener('resize',resize);(function loop(){ctx.clearRect(0,0,c.width,c.height);for(const p of dots){const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,`rgba(255,255,255,${p.o})`);g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();p.x+=p.s;if(p.x-p.r>c.width)p.x=-p.r;}requestAnimationFrame(loop);})();}fog('p3-fog');
+/* 只有客人看得到這一頁時才畫。照時間走，螢幕再快雨也不會變快 */
+function drawWhileShown(pageId,draw){
+  const page=document.getElementById(pageId);
+  const covered=()=>document.documentElement.classList.contains('in-game');
+  let running=false,last=0;
+  function loop(now){
+    if(!page.classList.contains('in')||page.style.display==='none'||covered()){running=false;return;}
+    if(now-last>14){last=now;draw();}
+    requestAnimationFrame(loop);
+  }
+  function wake(){if(!running){running=true;requestAnimationFrame(loop);}}
+  new MutationObserver(wake).observe(page,{attributes:true,attributeFilter:['class','style']});
+  new MutationObserver(wake).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  wake();
+}
+function rain(canvasId,count,alpha){const c=document.getElementById(canvasId);if(!c)return;const ctx=c.getContext('2d');let drops=[];function makeDrop(){const speed=2.4+Math.random()*4.8;const len=12+Math.random()*26;return{x:Math.random()*c.width,y:Math.random()*c.height,l:len,s:speed,dx:.35+Math.random()*.65,o:alpha*(.4+Math.random()*.7),w:.7+Math.random()*.7}}function resize(){c.width=innerWidth;c.height=innerHeight;drops=Array.from({length:count},()=>makeDrop());}resize();addEventListener('resize',resize);drawWhileShown('p2',()=>{ctx.clearRect(0,0,c.width,c.height);ctx.lineCap='round';for(const d of drops){ctx.lineWidth=d.w;ctx.strokeStyle=`rgba(220,238,245,${d.o})`;ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-d.dx*d.l,d.y+d.l);ctx.stroke();d.y+=d.s;d.x-=d.dx;if(d.y>c.height+40||d.x<-60){Object.assign(d,makeDrop(),{y:-40,x:Math.random()*c.width+c.width*.08});}}});}rain('p2-rain',170,.16);
+function fog(canvasId){const c=document.getElementById(canvasId);const ctx=c.getContext('2d');let dots=[];function resize(){c.width=innerWidth;c.height=innerHeight;dots=Array.from({length:60},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:18+Math.random()*52,s:.05+Math.random()*.18,o:.018+Math.random()*.045}));}resize();addEventListener('resize',resize);const puff=document.createElement('canvas');puff.width=puff.height=140;{const q=puff.getContext('2d');const g=q.createRadialGradient(70,70,0,70,70,70);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=g;q.fillRect(0,0,140,140);}drawWhileShown('p3',()=>{ctx.clearRect(0,0,c.width,c.height);for(const p of dots){ctx.globalAlpha=p.o;ctx.drawImage(puff,p.x-p.r,p.y-p.r,p.r*2,p.r*2);p.x+=p.s;if(p.x-p.r>c.width)p.x=-p.r;}});}fog('p3-fog');
 const ZD={
 '中泱':{terrain:'平原・都市・消失的野性',h:50,b:7,x:43,quote:'當人與人彼此擦撞，\n誰也不願意停下來浪費一分一秒，\n因為也看不到對方表情。\n\n重點是錢、知識、權力，\n面具之下，連笑容都勉強而珍貴。',tags:['首都','鶯仙廟','高級商業區','面具師協會']},
 '遺窠':{terrain:'丘陵・荒地・隱晦的光芒',h:20,b:73,x:7,quote:'這裡看來非常荒涼，\n沒有中泱的繁榮，也沒有古奔的喧囂，\n只有一些破舊的小店與凋零的獸。\n\n格朗・瓦齊一直在這裡，\n等待著靡獸國的轉機…',tags:['偏鄉','最後的燈','沒有食夢獸','格朗・瓦齊的「晃」']},
@@ -1789,6 +1816,7 @@ function closeZone(){document.getElementById('textscape').classList.remove('open
 #feiyan-door.show{display:flex}
 #feiyan-door button{border:1px solid rgba(214,247,254,.34);background:rgba(214,247,254,.06);color:rgba(214,247,254,.9);padding:12px 20px;font-size:14px;letter-spacing:.14em;cursor:none;transition:background .35s,border-color .35s}
 #feiyan-door button:hover,#feiyan-door button:focus-visible{background:rgba(214,247,254,.16);border-color:rgba(214,247,254,.7);outline:none}
+html.in-game .page *{animation-play-state:paused !important}
 #game-room{position:fixed;inset:0;z-index:20000;background:#05080a;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility 0s .35s;cursor:auto}
 #game-room.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .35s ease}
 #game-room iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#05080a}
@@ -1800,6 +1828,8 @@ function closeZone(){document.getElementById('textscape').classList.remove('open
 @media (max-width:760px) and (orientation:portrait){#game-turn{display:block}#game-room.waiting #game-turn{display:none}}
 /* 手機橫放很矮，按鈕放在卡片裡會把字往上擠，所以改放最上面 */
 @media (max-height:520px) and (orientation:landscape){#feiyan-door.show{position:fixed;top:14px;left:50%;transform:translateX(-50%);margin:0;flex-wrap:nowrap}#feiyan-door button{white-space:nowrap}}
+/* 直拿但比較矮的手機（網址列也會吃掉高度），改放在地名右邊的空位 */
+@media (max-width:760px) and (max-height:760px) and (orientation:portrait){#ts-inner>div:first-child{position:relative}#feiyan-door.show{position:absolute;top:-4px;right:0;margin:0;gap:6px;flex-wrap:nowrap}#feiyan-door button{white-space:nowrap;padding:13px 8px;font-size:12px;letter-spacing:.04em}}
 @media (max-width:760px),(pointer:coarse){#feiyan-door button{cursor:pointer}}
 </style>
 <div id="game-room" role="dialog" aria-label="怒海魂" aria-hidden="true">
@@ -1823,9 +1853,9 @@ function closeZone(){document.getElementById('textscape').classList.remove('open
   document.querySelectorAll('.hot').forEach(b => b.addEventListener('click', () => door.classList.toggle('show', b.dataset.zone === '霏煙')));
   door.addEventListener('click', e => { const b = e.target.closest('button'); if (b) enter(b.dataset.way); });
 
-  /* 遊戲分兩步準備：
-     1. 客人點開第一頁、看字的時候，在背後慢慢下載（大約 11 MB）
-     2. 換頁變暗的那 1.6 秒，把遊戲打開。打開會讓畫面停一下，藏在換頁裡就看不出來 */
+  /* 遊戲分兩步準備，官網才不會卡：
+     1. 走到地圖以後，在背後安靜下載（大約 11 MB）
+     2. 真的按了按鈕，才把遊戲打開 */
   function prepare() {
     if (frame) return;
     frame = document.createElement('iframe');
@@ -1835,12 +1865,10 @@ function closeZone(){document.getElementById('textscape').classList.remove('open
     room.prepend(frame);
   }
   const saveData = navigator.connection && navigator.connection.saveData;
-  if (!saveData) document.getElementById('p1').addEventListener('click', prepare, { once: true });
-  let onMap = false;
-  const boot = () => { if (loaded && !ready) frame.contentWindow.mishouBoot(); };
-  const bootInTheDark = () => requestAnimationFrame(() => setTimeout(boot, 120));
-  document.getElementById('enter1').addEventListener('click', bootInTheDark);
-  document.getElementById('city-btn').addEventListener('click', () => { onMap = true; bootInTheDark(); });
+  if (!saveData) document.getElementById('city-btn').addEventListener('click', () => setTimeout(prepare, 2500));
+  document.querySelector('.hot[data-zone="霏煙"]').addEventListener('click', prepare);
+  /* 打開的那一下畫面會停住，所以先讓「霧正在散開」出現，再打開 */
+  const boot = () => requestAnimationFrame(() => setTimeout(() => frame.contentWindow.mishouBoot(), 30));
 
   function enter(way) {
     clickedAt = performance.now();
@@ -1850,7 +1878,8 @@ function closeZone(){document.getElementById('textscape').classList.remove('open
     room.classList.add('open'); room.classList.toggle('waiting', !ready);
     room.setAttribute('aria-hidden', 'false');
     cursor.style.display = 'none';
-    if (ready) go();
+    document.documentElement.classList.add('in-game'); /* 後面的官網先休息，力氣留給遊戲 */
+    if (ready) go(); else if (loaded) boot();
   }
   function go() {
     room.classList.remove('waiting');
@@ -1865,6 +1894,7 @@ function closeZone(){document.getElementById('textscape').classList.remove('open
     room.classList.remove('open', 'waiting');
     room.setAttribute('aria-hidden', 'true');
     cursor.style.display = '';
+    document.documentElement.classList.remove('in-game');
     window.focus();
     birdStart();
     /* 遊戲已經開始才需要收拾；還在準備就讓它繼續準備 */
@@ -1876,7 +1906,7 @@ function closeZone(){document.getElementById('textscape').classList.remove('open
     if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin || !e.data) return;
     const { mishou, now, all, why } = e.data;
     if (mishou === 'loading' && all > 0) waitText.textContent = `霧正在散開… ${Math.round(now / all * 100)}%`;
-    if (mishou === 'loaded') { loaded = true; if (wanted || onMap) boot(); }
+    if (mishou === 'loaded') { loaded = true; if (wanted) boot(); }
     if (mishou === 'ready') { ready = true; waitText.textContent = '霧正在散開…'; if (wanted) go(); }
     if (mishou === 'fighting') window.mishouSeconds = (performance.now() - clickedAt) / 1000;
     if (mishou === 'leave') leave(false);

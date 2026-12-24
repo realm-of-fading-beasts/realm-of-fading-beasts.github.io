@@ -1,0 +1,185 @@
+"""靡獸國官網的小考：像客人一樣從第一頁走到遊戲，檢查每種瀏覽器、每種螢幕是不是長得一樣。
+
+用法：python exam.py 瀏覽器 [裝置…] [--url 網址] [--remember]
+瀏覽器：chrome msedge firefox webkit（蘋果 Safari 的核心） safari（真的 Safari） iphone ipad（模擬器裡的 Safari）
+--remember：把這次的樣子記成標準答案（只在 Chrome 上做）
+"""
+import functools, http.server, io, json, sys, threading, time
+from pathlib import Path
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+SITE = HERE.parent.parent
+OUT = SITE / "exam-result"
+ANSWER = HERE / "answer"
+DEVICES = {  # 名字: (寬, 高, 是不是用手指)
+    "phone-small": (360, 640, True), "phone-bar": (390, 664, True), "phone": (390, 844, True), "phone-wide": (844, 390, True),
+    "tablet": (820, 1180, True), "tablet-wide": (1180, 820, True),
+    "laptop": (1366, 768, False), "desktop": (1920, 1080, False),
+}
+SPOT = 0.03      # 位置和大小，最多可以差螢幕的百分之三
+PICTURE = 14     # 遊戲畫面，平均每一點最多差多少（0 到 255）
+
+BOXES = """names => { const o = {}; for (const [k, s] of Object.entries(names)) { const e = document.querySelector(s); if (!e) { o[k] = null; continue; }
+  const r = document.createRange(); r.selectNodeContents(e); const b = e.matches('button,#ts-data,.blbl') ? e.getBoundingClientRect() : r.getBoundingClientRect();
+  o[k] = [b.left, b.top, b.width, b.height, getComputedStyle(e).fontSize]; } return { size: [innerWidth, innerHeight], boxes: o, scroll: document.documentElement.scrollWidth }; }"""
+WATCH = """() => { window.GAP = 0; let l = performance.now(); (function f() { const n = performance.now(); GAP = Math.max(GAP, n - l); l = n; requestAnimationFrame(f); })(); window.ERR = []; addEventListener('error', e => ERR.push(String(e.message))); }"""
+
+
+class Playwright:
+    def __init__(self, name, device):
+        from playwright.sync_api import sync_playwright
+        self.w, self.h, self.touch = DEVICES[device]
+        self.pw = sync_playwright().start()
+        kind = {"chrome": "chromium", "msedge": "chromium"}.get(name, name)
+        opts = {"channel": name, "args": ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]} if kind == "chromium" else {}
+        self.browser = getattr(self.pw, kind).launch(**opts)
+        ctx = {"viewport": {"width": self.w, "height": self.h}, "has_touch": self.touch}
+        if kind != "firefox": ctx["is_mobile"] = self.touch
+        self.page = self.browser.new_context(**ctx).new_page()
+        self.errors = []
+        self.page.on("pageerror", lambda e: self.errors.append(str(e)))
+        self.page.on("console", lambda m: self.errors.append(m.text) if m.type == "error" else None)
+    def open(self, url): self.page.goto(url)
+    def run(self, js, arg=None): return self.page.evaluate(js, arg)
+    def click(self, css): (self.page.locator(css).tap if self.touch else self.page.locator(css).click)()
+    def point(self, x, y): (self.page.touchscreen.tap if self.touch else self.page.mouse.click)(x, y)
+    def shot(self): return Image.open(io.BytesIO(self.page.screenshot())).convert("RGB")
+    def close(self): self.browser.close(); self.pw.stop()
+
+
+class RealSafari:
+    """真的 Safari：電腦版，或模擬器裡的 iPhone、iPad。"""
+    def __init__(self, name, device):
+        from selenium import webdriver
+        o = webdriver.SafariOptions()
+        if name != "safari":
+            o.set_capability("platformName", "iOS"); o.set_capability("safari:useSimulator", True)
+            o.set_capability("safari:deviceType", {"iphone": "iPhone", "ipad": "iPad"}[name])
+        self.d = webdriver.Safari(options=o); self.d.set_script_timeout(60)
+        if name == "safari": self.d.set_window_size(1366, 900)
+        self.errors = []; self.touch = name != "safari"
+    def open(self, url): self.d.get(url)
+    def run(self, js, arg=None): return self.d.execute_script(f"return ({js if '=>' in js.split('{')[0] else '() => (' + js + ')'})(arguments[0])", arg)
+    def click(self, css): self.d.find_element("css selector", css).click()
+    def point(self, x, y):
+        from selenium.webdriver.common.action_chains import ActionChains
+        from selenium.webdriver.common.actions.pointer_input import PointerInput
+        a = ActionChains(self.d); m = PointerInput("touch" if self.touch else "mouse", "p"); a.w3c_actions.devices = [m]
+        m.create_pointer_move(x=int(x), y=int(y), origin="viewport"); m.create_pointer_down(button=0); m.create_pause(0.08); m.create_pointer_up(button=0); a.w3c_actions.perform()
+    def shot(self): return Image.open(io.BytesIO(self.d.get_screenshot_as_png())).convert("RGB")
+    def close(self): self.d.quit()
+
+
+class Exam:
+    def __init__(self, browser, device, url, remember):
+        self.name, self.device, self.url, self.remember = browser, device, url, remember
+        self.bad, self.seen, self.notes = [], {}, []
+        self.b = (RealSafari if browser in ("safari", "iphone", "ipad") else Playwright)(browser, device)
+        path = ANSWER / f"{device}.json"
+        self.answer = json.loads(path.read_text(encoding="utf-8")) if path.exists() and not remember else {}
+
+    def until(self, js, seconds, what):
+        end = time.time() + seconds
+        while time.time() < end:
+            if self.b.run(js): return True
+            time.sleep(0.15)
+        self.bad.append(f"等不到：{what}"); raise TimeoutError(what)
+
+    def look(self, page, names, apart=()):
+        """東西都在螢幕裡、沒有疊在一起、位置跟標準答案一樣"""
+        self.b.shot().save(OUT / f"{self.name}_{self.device}_{page}.png")
+        got = self.b.run(BOXES, names); w, h = got["size"]; box = got["boxes"]; self.seen[page] = got
+        if got["scroll"] > w + 1: self.bad.append(f"{page}：畫面比螢幕寬")
+        for k, r in box.items():
+            if r is None or r[2] < 1: self.bad.append(f"{page}：找不到 {k}"); continue
+            if r[0] < -1 or r[1] < -1 or r[0] + r[2] > w + 1 or r[1] + r[3] > h + 1: self.bad.append(f"{page}：{k} 跑出螢幕 {[round(x) for x in r[:4]]}／{w}x{h}")
+        for a, c in apart:
+            p, q = box[a], box[c]
+            if p and q and min(p[0] + p[2], q[0] + q[2]) - max(p[0], q[0]) > 2 and min(p[1] + p[3], q[1] + q[3]) - max(p[1], q[1]) > 2: self.bad.append(f"{page}：{a} 和 {c} 疊在一起")
+        want = self.answer.get(page)
+        if want and want["size"] == got["size"]:
+            for k, r in box.items():
+                e = want["boxes"].get(k)
+                if not r or not e: continue
+                off = max(abs(r[0] - e[0]) / w, abs(r[2] - e[2]) / w, abs(r[1] - e[1]) / h, abs(r[3] - e[3]) / h)
+                if off > SPOT: self.bad.append(f"{page}：{k} 跟標準答案差 {off:.1%}　{[round(x) for x in r[:4]]} 應該是 {[round(x) for x in e[:4]]}")
+
+    def game_picture(self, tag):
+        im = self.b.shot(); im.save(OUT / f"{self.name}_{self.device}_{tag}.png")
+        w, h = im.size; k = min(w / 16, h / 9); gw, gh = k * 16, k * 9; x, y = (w - gw) / 2, (h - gh) / 2
+        return im.crop((int(x), int(y + gh * .14), int(x + gw), int(y + gh))).resize((48, 24), Image.BOX)
+
+    @staticmethod
+    def differ(a, b): return sum(abs(x - y) for p, q in zip(a.getdata(), b.getdata()) for x, y in zip(p, q)) / (48 * 24 * 3)
+
+    def press_move(self, n):
+        """點第 n 個招式（遊戲裡的座標換成螢幕座標）"""
+        w, h = self.b.run("[innerWidth, innerHeight]"); k = min(w / 1920, h / 1080)
+        self.b.point((w - 1920 * k) / 2 + (282 + (n - 1) * 458) * k, (h - 1080 * k) / 2 + 917 * k)
+
+    def take(self):
+        b = self.b; b.open(self.url); b.run(WATCH); time.sleep(1.5)
+        self.look("1-start", {"提示": "#hint1"})
+        b.click("#hint1"); self.until("document.getElementById('enter1').classList.contains('show')", 60, "踏入靡獸國的按鈕"); time.sleep(1.5)
+        self.look("2-legend", {"第一段": "#para0", "第二段": "#para1", "第三段": "#para2", "踏入": "#enter1"}, [("第三段", "踏入"), ("第一段", "第二段"), ("第二段", "第三段")])
+        b.click("#enter1"); time.sleep(4.5)
+        self.look("3-city", {"按鈕": "#city-btn"})
+        b.click("#city-btn"); time.sleep(4)
+        zones = {z: f'.hot[data-zone="{z}"]' for z in ("中泱", "遺窠", "霏煙", "衛霓", "汎托", "古奔", "霧桑", "闇島")}
+        self.look("4-map", {"標題": "#map-title .mt1", **zones})
+        self.notes.append(f"官網最久停 {b.run('Math.round(GAP)')} 毫秒")
+        card = {"地名": "#ts-name", "地形": "#ts-terrain", "引文": "#ts-quote", "比例": "#ts-data", "關閉": "#ts-close"}
+        for z in ("中泱", "霏煙"):
+            b.click(zones[z]); time.sleep(3)
+            apart = [("地名", "標題"), ("標題", "關閉"), ("地形", "引文"), ("引文", "比例"), ("地名", "關閉")]; more = {"標題": "#map-title .mt1"}
+            if z == "霏煙": more |= {"守住": '#feiyan-door [data-way="開打"]', "從頭": '#feiyan-door [data-way="從頭"]'}; apart += [("守住", "比例"), ("從頭", "關閉"), ("守住", "標題"), ("守住", "引文"), ("守住", "從頭"), ("守住", "地名"), ("守住", "地形"), ("從頭", "地形")]
+            elif b.run("document.querySelector('#feiyan-door.show') !== null"): self.bad.append("別的地方也出現遊戲按鈕")
+            self.look(f"5-card-{'feiyan' if z == '霏煙' else 'zhongyang'}", card | more, apart)
+            if z == "中泱": b.click("#ts-close"); time.sleep(1.2)
+        # 走進遊戲
+        b.click('#feiyan-door [data-way="開打"]'); self.until("window.mishouSeconds", 150, "遊戲開打"); time.sleep(2)
+        self.notes.append(f"按下到開打 {b.run('mishouSeconds'):.1f} 秒")
+        now = self.game_picture("6-fight")
+        if self.remember: now.save(ANSWER / f"{self.device}.png")
+        elif (ANSWER / f"{self.device}.png").exists():
+            d = self.differ(now, Image.open(ANSWER / f"{self.device}.png").convert("RGB")); self.notes.append(f"遊戲畫面差 {d:.1f}")
+            if d > PICTURE: self.bad.append(f"遊戲畫面跟標準答案不一樣（差 {d:.1f}）")
+        self.press_move(1); time.sleep(4)
+        d = self.differ(now, self.game_picture("7-after-move")); self.notes.append(f"出招後變了 {d:.1f}")
+        if d < 2: self.bad.append("點了招式，畫面沒有反應")
+        self.look("8-in-game", {"回地圖": "#game-back"})
+        b.click("#game-back"); time.sleep(1.5)
+        if b.run("document.querySelector('#game-room.open') !== null"): self.bad.append("按回地圖沒有回去")
+        b.click("#ts-close"); time.sleep(1.2)
+        self.look("9-back", {"標題": "#map-title .mt1", **zones})
+        self.bad += [f"程式錯誤：{e[:160]}" for e in (b.errors + (b.run("ERR") or []))[:5]]
+
+    def go(self):
+        try: self.take()
+        except Exception as e: self.bad.append(f"考到一半停了：{type(e).__name__} {str(e)[:200]}"); self.bad += [f"程式錯誤：{x[:200]}" for x in self.b.errors[:5]]
+        try: self.b.shot().save(OUT / f"{self.name}_{self.device}_last.png")
+        except Exception: pass
+        self.b.close()
+        if self.remember: (ANSWER / f"{self.device}.json").write_text(json.dumps(self.seen, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(("✅" if not self.bad else "❌"), self.name, self.device, "｜", "，".join(self.notes), flush=True)
+        for x in self.bad: print("    -", x, flush=True)
+        return not self.bad
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".wasm": "application/wasm", ".js": "text/javascript", ".webp": "image/webp"}
+    def log_message(self, *a): pass
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    args = sys.argv[1:]; remember = "--remember" in args; url = args[args.index("--url") + 1] if "--url" in args else None
+    plain = [a for a in args if not a.startswith("--") and a != url]
+    OUT.mkdir(exist_ok=True); ANSWER.mkdir(exist_ok=True)
+    if not url:
+        s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(SITE)))
+        threading.Thread(target=s.serve_forever, daemon=True).start(); url = f"http://localhost:{s.server_address[1]}/"
+    devices = plain[1:] or (["laptop"] if plain[0] in ("safari", "iphone", "ipad") else list(DEVICES))
+    ok = [Exam(plain[0], d, url, remember).go() for d in devices]
+    print(f"{sum(ok)} / {len(ok)} 通過"); sys.exit(0 if all(ok) else 1)

@@ -1,0 +1,84 @@
+# 上線前的小考：用 Windows 和蘋果電腦，把官網和遊戲走一遍。全部考過，才會換上新的官網。
+# 送到 main：考試，考過就上線。送到 exam 分支：只考試，不上線。
+name: 上線前小考
+
+on:
+  push:
+    branches: [main, exam]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: exam-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  exam:
+    name: ${{ matrix.computer }} ${{ matrix.browser }} ${{ matrix.screens }}
+    runs-on: ${{ matrix.computer }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        computer: [windows-latest, macos-latest]
+        browser: [chrome, msedge, firefox, webkit]
+        screens: [phone-small phone-bar phone, phone-wide tablet, tablet-wide laptop desktop]
+        exclude:
+          # 蘋果的瀏覽器核心在蘋果電腦上考；蘋果電腦名額少，Edge 在 Windows 上考
+          - { computer: windows-latest, browser: webkit }
+          - { computer: macos-latest, browser: msedge }
+        include:
+          - { computer: macos-latest, browser: safari, screens: laptop }
+          - { computer: macos-latest, browser: iphone, screens: laptop }
+          - { computer: macos-latest, browser: ipad, screens: laptop }
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -q playwright==1.62.0 pillow selenium
+      - name: 準備瀏覽器
+        if: matrix.browser == 'firefox' || matrix.browser == 'webkit'
+        run: playwright install ${{ matrix.browser }}
+      - name: 準備真的 Safari
+        if: matrix.browser == 'safari' || matrix.browser == 'iphone' || matrix.browser == 'ipad'
+        run: sudo safaridriver --enable
+      - name: 考試
+        run: python -W ignore .github/exam/exam.py ${{ matrix.browser }} ${{ matrix.screens }}
+      - name: 留下考卷照片
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ${{ matrix.computer }}-${{ matrix.browser }}-${{ strategy.job-index }}
+          path: exam-result
+          retention-days: 14
+
+  publish:
+    name: 考過了，換上新官網
+    needs: exam
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.go.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: 只拿客人要看的檔案
+        run: mkdir site && cp -r index.html assets game site/
+      - uses: actions/configure-pages@v6.0.0
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: site
+      - id: go
+        uses: actions/deploy-pages@v5.0.1
