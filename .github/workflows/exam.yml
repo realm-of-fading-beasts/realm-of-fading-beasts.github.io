@@ -22,17 +22,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        computer: [windows-latest, macos-latest]
-        browser: [chrome, msedge, firefox, webkit]
+        computer: [windows-latest]
+        browser: [chrome, msedge, firefox]
         screens: [phone-small phone-bar phone, phone-wide tablet, tablet-wide laptop desktop]
-        exclude:
-          # 蘋果的瀏覽器核心在蘋果電腦上考；蘋果電腦名額少，Edge 在 Windows 上考
-          - { computer: windows-latest, browser: webkit }
-          - { computer: macos-latest, browser: msedge }
         include:
-          - { computer: macos-latest, browser: safari, screens: laptop }
-          - { computer: macos-latest, browser: iphone, screens: laptop }
-          - { computer: macos-latest, browser: ipad, screens: laptop }
+          # 蘋果電腦要排隊，所以一種瀏覽器一張考卷，八種螢幕考完
+          - { computer: macos-latest, browser: webkit, screens: "" }
+          - { computer: macos-latest, browser: chrome, screens: "" }
+          - { computer: macos-latest, browser: firefox, screens: "" }
+          - { computer: macos-latest, browser: safari iphone ipad, screens: "" }
     defaults:
       run:
         shell: bash
@@ -48,15 +46,21 @@ jobs:
         if: matrix.browser == 'firefox' || matrix.browser == 'webkit'
         run: playwright install ${{ matrix.browser }}
       - name: 準備真的 Safari
-        if: matrix.browser == 'safari' || matrix.browser == 'iphone' || matrix.browser == 'ipad'
+        if: startsWith(matrix.browser, 'safari')
         run: sudo safaridriver --enable
       - name: 考試
-        run: python -W ignore .github/exam/exam.py ${{ matrix.browser }} ${{ matrix.screens }}
+        run: |
+          bad=0
+          case "${{ matrix.browser }}" in
+            safari*) for b in ${{ matrix.browser }}; do python -W ignore .github/exam/exam.py $b || bad=1; done ;;
+            *) python -W ignore .github/exam/exam.py ${{ matrix.browser }} ${{ matrix.screens }} || bad=1 ;;
+          esac
+          exit $bad
       - name: 留下考卷照片
         if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: ${{ matrix.computer }}-${{ matrix.browser }}-${{ strategy.job-index }}
+          name: ${{ matrix.computer }}-${{ strategy.job-index }}
           path: exam-result
           retention-days: 14
 

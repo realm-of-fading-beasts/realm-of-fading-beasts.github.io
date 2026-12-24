@@ -110,6 +110,12 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #p2:not(.in),#p3:not(.in){visibility:hidden}
 #p2:not(.in) *,#p2:not(.in) *::after,#p3:not(.in) *{animation-play-state:paused !important}
 
+/* 跑不動的舊電腦（量到每秒不到 24 張）：背景的呼吸先停住，長相一樣，操作才會順 */
+html.calm #p1::before,html.calm #beast-svg,html.calm .owl-eye-pair,html.calm .owl-eye,html.calm .owl-eye-pair::after{animation-play-state:paused}
+html.calm #city-btn{backdrop-filter:none}
+html.calm #city-btn,html.calm #city-btn::after{animation:none}
+html.calm #cur{mix-blend-mode:normal}
+
 /* PAGE 1：邊境黑暗 */
 #p1{
   z-index:30;
@@ -1782,8 +1788,9 @@ function drawWhileShown(pageId,draw){
   const covered=()=>document.documentElement.classList.contains('in-game');
   let running=false,last=0;
   function loop(now){
+    const pause=document.documentElement.classList.contains('calm')?(pageId==='p3'?120:45):14;
     if(!page.classList.contains('in')||page.style.display==='none'||covered()){running=false;return;}
-    if(now-last>14){last=now;draw();}
+    if(now-last>pause){last=now;draw();}
     requestAnimationFrame(loop);
   }
   function wake(){if(!running){running=true;requestAnimationFrame(loop);}}
@@ -1791,6 +1798,22 @@ function drawWhileShown(pageId,draw){
   new MutationObserver(wake).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   wake();
 }
+/* 量一秒看電腦跑不跑得動；連續兩次都很慢，才讓背景的呼吸停住 */
+function checkSpeed(slowBefore){
+  const html=document.documentElement;
+  if(html.classList.contains('calm')||html.classList.contains('in-game')||document.hidden)return;
+  let frames=0,left=false;const start=performance.now();
+  document.addEventListener('visibilitychange',()=>{left=true;},{once:true});
+  requestAnimationFrame(function count(now){
+    frames++;
+    if(now-start<1000){requestAnimationFrame(count);return;}
+    if(left||html.classList.contains('in-game')||frames/(now-start)*1000>=24)return;
+    if(slowBefore)html.classList.add('calm');else checkSpeed(true);
+  });
+}
+setTimeout(checkSpeed,1200);
+document.getElementById('enter1').addEventListener('click',()=>setTimeout(checkSpeed,2500));
+document.getElementById('city-btn').addEventListener('click',()=>setTimeout(checkSpeed,2500));
 function rain(canvasId,count,alpha){const c=document.getElementById(canvasId);if(!c)return;const ctx=c.getContext('2d');let drops=[];function makeDrop(){const speed=2.4+Math.random()*4.8;const len=12+Math.random()*26;return{x:Math.random()*c.width,y:Math.random()*c.height,l:len,s:speed,dx:.35+Math.random()*.65,o:alpha*(.4+Math.random()*.7),w:.7+Math.random()*.7}}function resize(){c.width=innerWidth;c.height=innerHeight;drops=Array.from({length:count},()=>makeDrop());}resize();addEventListener('resize',resize);drawWhileShown('p2',()=>{ctx.clearRect(0,0,c.width,c.height);ctx.lineCap='round';for(const d of drops){ctx.lineWidth=d.w;ctx.strokeStyle=`rgba(220,238,245,${d.o})`;ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-d.dx*d.l,d.y+d.l);ctx.stroke();d.y+=d.s;d.x-=d.dx;if(d.y>c.height+40||d.x<-60){Object.assign(d,makeDrop(),{y:-40,x:Math.random()*c.width+c.width*.08});}}});}rain('p2-rain',170,.16);
 function fog(canvasId){const c=document.getElementById(canvasId);const ctx=c.getContext('2d');let dots=[];function resize(){c.width=innerWidth;c.height=innerHeight;dots=Array.from({length:60},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:18+Math.random()*52,s:.05+Math.random()*.18,o:.018+Math.random()*.045}));}resize();addEventListener('resize',resize);const puff=document.createElement('canvas');puff.width=puff.height=140;{const q=puff.getContext('2d');const g=q.createRadialGradient(70,70,0,70,70,70);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=g;q.fillRect(0,0,140,140);}drawWhileShown('p3',()=>{ctx.clearRect(0,0,c.width,c.height);for(const p of dots){ctx.globalAlpha=p.o;ctx.drawImage(puff,p.x-p.r,p.y-p.r,p.r*2,p.r*2);p.x+=p.s;if(p.x-p.r>c.width)p.x=-p.r;}});}fog('p3-fog');
 const ZD={

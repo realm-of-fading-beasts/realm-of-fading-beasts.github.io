@@ -20,8 +20,8 @@ DEVICES = {  # 名字: (寬, 高, 是不是用手指)
 SPOT = 0.03      # 位置和大小，最多可以差螢幕的百分之三
 PICTURE = 14     # 遊戲畫面，平均每一點最多差多少（0 到 255）
 
-BOXES = """names => { const o = {}; for (const [k, s] of Object.entries(names)) { const e = document.querySelector(s); if (!e) { o[k] = null; continue; }
-  const r = document.createRange(); r.selectNodeContents(e); const b = e.matches('button,#ts-data,.blbl') ? e.getBoundingClientRect() : r.getBoundingClientRect();
+BOXES = """names => { const o = {}; for (const [k, q] of Object.entries(names)) { const onlyText = q.startsWith('字 '), s = onlyText ? q.slice(2) : q, e = document.querySelector(s); if (!e) { o[k] = null; continue; }
+  const r = document.createRange(); r.selectNodeContents(e); const b = !onlyText && e.matches('button,#ts-data,.blbl') ? e.getBoundingClientRect() : r.getBoundingClientRect();
   o[k] = [b.left, b.top, b.width, b.height, getComputedStyle(e).fontSize]; } return { size: [innerWidth, innerHeight], boxes: o, scroll: document.documentElement.scrollWidth }; }"""
 WATCH = """() => { window.GAP = 0; let l = performance.now(); (function f() { const n = performance.now(); GAP = Math.max(GAP, n - l); l = n; requestAnimationFrame(f); })(); window.ERR = []; addEventListener('error', e => ERR.push(String(e.message))); }"""
 
@@ -33,6 +33,7 @@ class Playwright:
         self.pw = sync_playwright().start()
         kind = {"chrome": "chromium", "msedge": "chromium"}.get(name, name)
         opts = {"channel": name, "args": ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]} if kind == "chromium" else {}
+        if kind == "firefox": opts = {"firefox_user_prefs": {"webgl.force-enabled": True, "webgl.disabled": False, "webgl.angle.force-warp": sys.platform == "win32", "webgl.disable-fail-if-major-performance-caveat": True}}  # 考場沒有顯示卡，讓它用軟體畫
         self.browser = getattr(self.pw, kind).launch(**opts)
         ctx = {"viewport": {"width": self.w, "height": self.h}, "has_touch": self.touch}
         if kind != "firefox": ctx["is_mobile"] = self.touch
@@ -44,7 +45,7 @@ class Playwright:
     def run(self, js, arg=None): return self.page.evaluate(js, arg)
     def click(self, css): (self.page.locator(css).tap if self.touch else self.page.locator(css).click)()
     def point(self, x, y): (self.page.touchscreen.tap if self.touch else self.page.mouse.click)(x, y)
-    def shot(self): return Image.open(io.BytesIO(self.page.screenshot())).convert("RGB")
+    def shot(self): return Image.open(io.BytesIO(self.page.screenshot(timeout=90000))).convert("RGB")
     def close(self): self.browser.close(); self.pw.stop()
 
 
@@ -56,9 +57,24 @@ class RealSafari:
         if name != "safari":
             o.set_capability("platformName", "iOS"); o.set_capability("safari:useSimulator", True)
             o.set_capability("safari:deviceType", {"iphone": "iPhone", "ipad": "iPad"}[name])
-        self.d = webdriver.Safari(options=o); self.d.set_script_timeout(60)
+            o.set_capability("safari:deviceUDID", self.wake(name))
+        for again in (2, 1, 0):
+            try: self.d = webdriver.Safari(options=o); break
+            except Exception:
+                if not again: raise
+                time.sleep(20)
+        self.d.set_script_timeout(60)
         if name == "safari": self.d.set_window_size(1366, 900)
         self.errors = []; self.touch = name != "safari"
+    @staticmethod
+    def wake(name):
+        """先把模擬的 iPhone／iPad 開好，再考試"""
+        import subprocess
+        sh = lambda *a: subprocess.run(["xcrun", "simctl", *a], capture_output=True, text=True, timeout=420).stdout
+        all_ = json.loads(sh("list", "devices", "available", "-j"))["devices"]
+        d = [x for k in sorted(all_) if "iOS" in k for x in all_[k] if x["name"].startswith({"iphone": "iPhone", "ipad": "iPad"}[name])][0]
+        sh("boot", d["udid"]); sh("bootstatus", d["udid"], "-b"); sh("openurl", d["udid"], "https://example.com"); time.sleep(15); print("模擬器：", d["name"], flush=True)
+        return d["udid"]
     def open(self, url): self.d.get(url)
     def run(self, js, arg=None): return self.d.execute_script(f"return ({js if '=>' in js.split('{')[0] else '() => (' + js + ')'})(arguments[0])", arg)
     def click(self, css): self.d.find_element("css selector", css).click()
@@ -122,7 +138,7 @@ class Exam:
         b = self.b; b.open(self.url); b.run(WATCH); time.sleep(1.5)
         self.look("1-start", {"提示": "#hint1"})
         b.click("#hint1"); self.until("document.getElementById('enter1').classList.contains('show')", 60, "踏入靡獸國的按鈕"); time.sleep(1.5)
-        self.look("2-legend", {"第一段": "#para0", "第二段": "#para1", "第三段": "#para2", "踏入": "#enter1"}, [("第三段", "踏入"), ("第一段", "第二段"), ("第二段", "第三段")])
+        self.look("2-legend", {"第一段": "#para0", "第二段": "#para1", "第三段": "#para2", "踏入": "#enter1", "踏入的字": "字 #enter1"}, [("第三段", "踏入的字"), ("第一段", "第二段"), ("第二段", "第三段")])
         b.click("#enter1"); time.sleep(4.5)
         self.look("3-city", {"按鈕": "#city-btn"})
         b.click("#city-btn"); time.sleep(4)
