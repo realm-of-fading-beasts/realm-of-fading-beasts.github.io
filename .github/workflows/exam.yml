@@ -118,7 +118,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: 只拿客人要看的檔案
-        run: mkdir site && cp -r index.html assets game site/
+        run: mkdir site && cp -r index.html assets hands game site/
       - uses: actions/configure-pages@v6.0.0
       - uses: actions/upload-pages-artifact@v5.0.1
         with:
