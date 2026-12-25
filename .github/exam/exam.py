@@ -4,7 +4,7 @@
 瀏覽器：chrome msedge firefox webkit（蘋果 Safari 的核心） safari（真的 Safari） iphone ipad（模擬器裡的 Safari）
 --remember：把這次的樣子記成標準答案（只在 Chrome 上做）
 """
-import base64, functools, http.server, io, json, os, sys, threading, time
+import base64, functools, http.server, io, json, os, re, sys, threading, time
 from pathlib import Path
 from PIL import Image
 
@@ -21,9 +21,9 @@ SPOT = 0.03      # 位置和大小，最多可以差螢幕的百分之三
 PICTURE = 14     # 遊戲畫面，平均每一點最多差多少（0 到 255）
 
 BOXES = """names => { const o = {}; for (const [k, q] of Object.entries(names)) { const onlyText = q.startsWith('字 '), s = onlyText ? q.slice(2) : q, e = document.querySelector(s); if (!e) { o[k] = null; continue; }
-  const r = document.createRange(); r.selectNodeContents(e); const b = !onlyText && e.matches('button,#ts-data,.blbl') ? e.getBoundingClientRect() : r.getBoundingClientRect();
+  const r = document.createRange(); r.selectNodeContents(e); const b = !onlyText && e.matches('button,img,#ts-data,.blbl') ? e.getBoundingClientRect() : r.getBoundingClientRect();
   o[k] = [b.left, b.top, b.width, b.height, getComputedStyle(e).fontSize]; } return { size: [innerWidth, innerHeight], boxes: o, scroll: document.documentElement.scrollWidth }; }"""
-WATCH = """() => { window.GAP = 0; let l = performance.now(); (function f() { const n = performance.now(); GAP = Math.max(GAP, n - l); l = n; requestAnimationFrame(f); })(); window.ERR = []; addEventListener('error', e => ERR.push(String(e.message))); }"""
+WATCH = """() => { window.GAP = 0; let l = performance.now(); (function f() { const n = performance.now(); GAP = Math.max(GAP, n - l); l = n; requestAnimationFrame(f); })(); if (!window.ERR) { window.ERR = []; addEventListener('error', e => ERR.push(String(e.message))); } }"""
 
 
 class Playwright:
@@ -84,7 +84,9 @@ class RealSafari:
         sh("shutdown", "all"); sh("boot", d["udid"]); sh("bootstatus", d["udid"], "-b"); sh("openurl", d["udid"], "https://example.com"); time.sleep(15); print("模擬器：", d["name"], flush=True)
         return d["udid"]
     def open(self, url): self.d.get(url)
-    def run(self, js, arg=None): return self.d.execute_script(f"return ({js if '=>' in js.split('{')[0] else '() => (' + js + ')'})(arguments[0])", arg)
+    def run(self, js, arg=None): 
+        # 開頭是「(…) =>」或「v =>」才是指令；句子中間有 => 的（像 find(b => …)）不是
+        return self.d.execute_script(f"return ({js if re.match(r'(\([\w\s,]*\)|\w+)\s*=>', js) else '() => (' + js + ')'})(arguments[0])", arg)
     def click(self, css):
         # 模擬器很慢，會把「點一下」當成「長按選字」，所以手機平板用程式按
         if self.touch: self.d.execute_script("document.querySelector(arguments[0]).click()", css)
@@ -154,6 +156,13 @@ class Exam:
         w, h = self.b.run("[innerWidth, innerHeight]"); k = min(w / 1920, h / 1080)
         self.b.point((w - 1920 * k) / 2 + (282 + (n - 1) * 458) * k, (h - 1080 * k) / 2 + 917 * k)
 
+    def still(self, css, seconds=15):
+        """大姊的話是一句一句浮出來的，會把前面的往上推。等它停下來再量"""
+        old, same, end = None, 0, time.time() + seconds
+        while same < 3 and time.time() < end:
+            now = self.b.run(f"(() => {{ const e = document.querySelector('{css}'); return e ? Math.round(e.getBoundingClientRect().top) : null; }})()")
+            same = same + 1 if now == old else 0; old = now; time.sleep(.7)
+
     def pick(self, text, seconds=30):
         """等畫面上出現這個選擇，再按下去"""
         find = f"[...document.querySelectorAll('#place-picks.on button')].find(b => b.textContent.includes('{text}'))"
@@ -165,10 +174,10 @@ class Exam:
     def night(self):
         """飄雨的那夜：先挑書籤、拿在手上（搭巴士），回到雨夜重選，再讀報紙、讀得仔細（自由走）"""
         b = self.b; hands = {"報紙": '字 .offer[data-id="報紙"] > small', "書籤": '字 .offer[data-id="書籤"] > small', "話": "#place-say p", "回街上": "#place-back"}
-        b.click("#city-btn"); self.until("document.querySelectorAll('.offer.on').length === 2", 40, "大姊遞來報紙和書籤"); time.sleep(1.5)
+        b.click("#city-btn"); self.until("document.querySelectorAll('.offer.on').length === 2", 90, "大姊遞來報紙和書籤"); self.still("#place-say p")
         self.look("3b-offer", hands, [("報紙", "書籤"), ("報紙", "話"), ("書籤", "話"), ("報紙", "回街上")])
         self.press('.offer[data-id="書籤"]'); self.until("document.querySelectorAll('.mark-pick.on').length === 7", 20, "七張書籤"); time.sleep(2.2)
-        self.look("3c-marks", {"問": "#place-ask", **{n: f'.mark-pick[data-id="{n}"] .mark-from' for n in ("古奔", "汎托")}}, [("古奔", "汎托")], same=("問",))
+        self.look("3c-marks", {"問": "#place-ask", **{n: f'.mark-pick[data-id="{n}"] img' for n in ("古奔", "汎托")}}, [("古奔", "汎托")], same=("問",))
         self.press('.mark-pick[data-id="霧桑"]'); self.pick("收下這一張"); self.pick("拿在手上"); self.pick("伸出手"); self.pick("走向巴士"); self.pick("上車"); self.pick("按下車鈴", 40)
         self.until("document.getElementById('p3').classList.contains('in') && !mishouTrip().moving", 30, "巴士開到地圖"); time.sleep(1.5); t = b.run("mishouTrip()")
         if t["mode"] != "route" or t["now"] != "霧桑" or len(set(t["order"])) != 8: self.bad.append(f"挑霧桑的書籤、拿在手上，應該從霧桑開始一站一站走：{t}")
@@ -182,6 +191,20 @@ class Exam:
             self.press(f'.news-leaf:not(.turn) .news-item[data-id="{article}"]'); self.pick("收起報紙" if n == 2 else "翻到下一頁")
         self.pick("伸出手"); self.pick("走向地圖"); self.until("document.getElementById('p3').classList.contains('in')", 30, "走到地圖"); time.sleep(3)
         if b.run("mishouTrip()")["mode"] != "free": self.bad.append("報紙讀得仔細，應該可以自由走")
+
+    def cards(self):
+        """地圖左上角的圖卡：打開全部、點一張看大的、下一張、關上。存檔的內容（那張大圖）要真的拿得到"""
+        b = self.b; big = "(() => { const i = document.querySelector('#cards-one img'); return i.complete && i.naturalWidth === 1080 && i.getAttribute('src').includes('%s'); })()"
+        self.press("#card-door"); self.until("document.querySelector('#cards.open .cards-row img') !== null && document.querySelector('.cards-row img').naturalWidth > 0", 30, "圖卡頁"); time.sleep(1.2)
+        n = b.run("document.querySelectorAll('.cards-row button').length")
+        if n < 30: self.bad.append(f"圖卡只有 {n} 張")
+        if b.run("document.getElementById('border-warning').classList.contains('show')"): self.bad.append("按圖卡，警鈴不應該響")
+        self.look("4b-cards", {"名": "#cards-top h2", "關上": "#cards-shut", "第一張": ".cards-row button"}, [("名", "關上"), ("第一張", "關上"), ("第一張", "名")])
+        self.press('[data-card="g01"]'); self.until(big % "g01", 30, "大張的圖卡"); time.sleep(.8)
+        self.look("4c-card", {"圖": "#cards-one img", "存": '#cards-do [data-do="save"]', "關上": '#cards-do [data-do="back"]'}, [("圖", "存"), ("圖", "關上"), ("存", "關上")])
+        self.press('#cards-do [data-do="next"]'); self.until(big % "g02", 30, "下一張圖卡")
+        size = b.run("fetch('cards/g02.jpg').then(r => r.blob()).then(x => { window.CARD = x.type + x.size; }) && 1"); self.until("/^image.jpeg[0-9]{5,}/.test(window.CARD || '')", 30, "要存的圖")
+        self.press('#cards-do [data-do="back"]'); self.press("#cards-shut"); self.until("!document.getElementById('cards').classList.contains('open')", 20, "關上圖卡"); time.sleep(1)
 
     def visit(self, zone, name):
         """走進一個地方：字和能碰的東西都在螢幕裡、往下走一步有反應、回得來。沒動手的話，過一陣子會出現「繼續」"""
@@ -210,6 +233,7 @@ class Exam:
         zones = {z: f'.hot[data-zone="{z}"]' for z in ("中泱", "遺窠", "霏煙", "衛霓", "汎托", "古奔", "霧桑", "闇島")}
         self.look("4-map", {"標題": "#map-title .mt1", **zones})
         self.notes.append(f"官網最久停 {b.run('Math.round(GAP)')} 毫秒")
+        self.cards()
         card = {"地名": "#ts-name", "地形": "#ts-terrain", "引文": "#ts-quote", "比例": "#ts-data", "關閉": "#ts-close"}
         PLACES = {"中泱": "zhongyang", "遺窠": "yike", "衛霓": "weini", "汎托": "fantuo", "古奔": "guben", "霧桑": "wusang", "闇島": "andao", "霏煙": "feiyan"}
         for z in PLACES:
@@ -255,12 +279,19 @@ class Exam:
         if self.remember: (ANSWER / f"{self.device}.json").write_text(json.dumps(self.seen, ensure_ascii=False, indent=1), encoding="utf-8")
         print(("✅" if not self.bad else "❌"), self.name, self.device, "｜", "，".join(self.notes), flush=True)
         for x in self.bad: print("    -", x, flush=True)
+        (OUT / f"{self.name}_{self.device}_成績.txt").write_text("\n".join(["過" if not self.bad else "沒過", *self.notes, *self.bad]), encoding="utf-8")
         return not self.bad
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".wasm": "application/wasm", ".js": "text/javascript", ".webp": "image/webp"}
     def log_message(self, *a): pass
+    def do_GET(self):
+        if self.path.split("?")[0] not in ("/", "/index.html"): return super().do_GET()
+        # 真的 Safari 不會告訴我們開頁時的錯，所以在最前面放一個小本子記下來
+        catch = "<script>window.ERR=[];addEventListener('error',e=>ERR.push(e.message+' 第'+e.lineno+'行 '+(e.error&&e.error.stack||'').slice(0,300)))</script>"
+        page = (SITE / "index.html").read_text(encoding="utf-8").replace("<head>", "<head>" + catch, 1).encode("utf-8")
+        self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(page))); self.end_headers(); self.wfile.write(page)
 
 
 if __name__ == "__main__":
