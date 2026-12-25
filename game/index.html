@@ -53,7 +53,7 @@ document.getElementById('canvas').addEventListener('webglcontextlost', e => {
   asleep = true;
   if (inSite) tellSite('lost'); else location.reload();
 }, true);
-const engine = new Engine({ ...{"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1579412,"index.wasm":32012415},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4}, onProgress: (now, all) => tellSite('loading', { now, all }) });
+const engine = new Engine({ ...{"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1588340,"index.wasm":32012415},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4}, onProgress: (now, all) => tellSite('loading', { now, all }) });
 const missing = Engine.getMissingFeatures({ threads: false });
 if (missing.length) tellSite('broken', { why: missing.join(', ') });
 else {
