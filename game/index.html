@@ -20,8 +20,8 @@ const inSite = window.parent !== window;
 const tellSite = (what, more) => { if (inSite) parent.postMessage({ mishou: what, ...more }, location.origin); };
 window.mishouTell = what => {
   tellSite(what);
-  // 沒有從官網進來（直接打開這一頁），就從第一章開頭走
-  if (!inSite && what === 'ready') window.mishouOpen('從頭');
+  // 沒有從官網進來（直接打開這一頁），就從第一章開頭走。等一下下再叫，遊戲才聽得到
+  if (!inSite && what === 'ready') setTimeout(() => window.mishouOpen('從頭'), 50);
 };
 /* 引擎一打開就會準備「立體場景」的畫圖程式，要花 4 秒多，還會讓官網卡住。
    這個遊戲是平面的，從來沒畫過它們，所以換成兩個空的。
@@ -37,6 +37,14 @@ window.mishouTell = what => {
     return original.call(this, shader, text);
   };
 }
+/* 客人切去別的分頁時，歌先停在原地，回來再接著唱 */
+{
+  const Speaker = window.AudioContext || window.webkitAudioContext, made = [];
+  if (Speaker) {
+    window.AudioContext = class extends Speaker { constructor(...more) { super(...more); made.push(this); } };
+    document.addEventListener('visibilitychange', () => made.forEach(it => document.hidden ? it.suspend() : it.resume()));
+  }
+}
 const broken = e => tellSite('broken', { why: String(e && e.message || e) });
 /* 手機有時會把畫面收走（切去別的程式、記憶體不夠）。引擎原本會跳一句英文，
    改成告訴官網：官網會用中文說明，並把遊戲收掉，客人再按一次就重新打開 */
@@ -45,7 +53,7 @@ document.getElementById('canvas').addEventListener('webglcontextlost', e => {
   asleep = true;
   if (inSite) tellSite('lost'); else location.reload();
 }, true);
-const engine = new Engine({ ...{"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1578596,"index.wasm":32012415},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4}, onProgress: (now, all) => tellSite('loading', { now, all }) });
+const engine = new Engine({ ...{"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1579412,"index.wasm":32012415},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4}, onProgress: (now, all) => tellSite('loading', { now, all }) });
 const missing = Engine.getMissingFeatures({ threads: false });
 if (missing.length) tellSite('broken', { why: missing.join(', ') });
 else {
