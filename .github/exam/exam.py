@@ -193,18 +193,13 @@ class Exam:
         if b.run("mishouTrip()")["mode"] != "free": self.bad.append("報紙讀得仔細，應該可以自由走")
 
     def cards(self):
-        """地圖左上角的圖卡：打開全部、點一張看大的、下一張、關上。存檔的內容（那張大圖）要真的拿得到"""
-        b = self.b; big = "(() => { const i = document.querySelector('#cards-one img'); return i.complete && i.naturalWidth === 1080 && i.getAttribute('src').includes('%s'); })()"
-        self.press("#card-door"); self.until("document.querySelector('#cards.open .cards-row img') !== null && document.querySelector('.cards-row img').naturalWidth > 0", 30, "圖卡頁"); time.sleep(1.2)
-        n = b.run("document.querySelectorAll('.cards-row button').length")
-        if n < 30: self.bad.append(f"圖卡只有 {n} 張")
-        if b.run("document.getElementById('border-warning').classList.contains('show')"): self.bad.append("按圖卡，警鈴不應該響")
-        self.look("4b-cards", {"名": "#cards-top h2", "關上": "#cards-shut", "第一張": ".cards-row button"}, [("名", "關上"), ("第一張", "關上"), ("第一張", "名")])
-        self.press('[data-card="g01"]'); self.until(big % "g01", 30, "大張的圖卡"); time.sleep(.8)
+        """圖卡：地圖上不放入口（小麻糬說放在那裡太怪），走完一個地方才拿得到。大張的圖要真的打得開、存得下來"""
+        b = self.b; big = "(() => { const i = document.querySelector('#cards-one img'); return i.complete && i.naturalWidth === 1080 && i.getAttribute('src').includes('g01'); })()"
+        if b.run("document.getElementById('card-door') !== null || document.getElementById('map-title').textContent.includes('圖卡')"): self.bad.append("地圖上不應該有圖卡的連結")
+        b.run("() => { window.mishouCard('g01'); return 1; }"); self.until(big, 30, "大張的圖卡"); time.sleep(.8)
         self.look("4c-card", {"圖": "#cards-one img", "存": '#cards-do [data-do="save"]', "關上": '#cards-do [data-do="back"]'}, [("圖", "存"), ("圖", "關上"), ("存", "關上")])
-        self.press('#cards-do [data-do="next"]'); self.until(big % "g02", 30, "下一張圖卡")
-        size = b.run("fetch('cards/g02.jpg').then(r => r.blob()).then(x => { window.CARD = x.type + x.size; }) && 1"); self.until("/^image.jpeg[0-9]{5,}/.test(window.CARD || '')", 30, "要存的圖")
-        self.press('#cards-do [data-do="back"]'); self.press("#cards-shut"); self.until("!document.getElementById('cards').classList.contains('open')", 20, "關上圖卡"); time.sleep(1)
+        b.run("fetch('cards/g01.jpg').then(r => r.blob()).then(x => { window.CARD = x.type + x.size; }) && 1"); self.until("/^image.jpeg[0-9]{5,}/.test(window.CARD || '')", 30, "要存的圖")
+        self.press('#cards-do [data-do="back"]'); self.until("!document.getElementById('cards').classList.contains('open')", 20, "關上圖卡"); time.sleep(1)
 
     def visit(self, zone, name):
         """走進一個地方：字和能碰的東西都在螢幕裡、往下走一步有反應、回得來。沒動手的話，過一陣子會出現「繼續」"""

@@ -1530,7 +1530,7 @@ function bindBorderHitTest() {
     if (!p3.classList.contains('in')) return;
 
     /* 點到地圖光點、回到飄雨的那夜，不算撞邊界 */
-    if (e.target.closest('.hot, #trip-again, #card-door, #tune')) return;
+    if (e.target.closest('.hot, #trip-again, #tune')) return;
 
     /* 點到地圖說明面板，不算撞邊界 */
     if (e.target.closest('#textscape')) return;
@@ -1572,7 +1572,7 @@ function bindBorderCursorState() {
     }
 
     /* 點到地圖光點或說明面板時，不顯示邊界警告游標 */
-    if (e.target.closest('.hot, #trip-again, #card-door, #tune') || e.target.closest('#textscape')) {
+    if (e.target.closest('.hot, #trip-again, #tune') || e.target.closest('#textscape')) {
       cur.classList.remove('border-near', 'border-hit');
       return;
     }
@@ -4206,11 +4206,6 @@ window.mishouTune = () => ({ on, at:last, playing:!!node, pos:node ? pos + SFX.c
 @media (max-width:760px){.cards-row{grid-template-columns:repeat(3,1fr);gap:9px}#cards-all,#cards-top{padding-left:14px;padding-right:14px}}
 @media (max-width:420px){#cards-do{gap:6px}#cards button.word{padding:8px 11px;font-size:14px;letter-spacing:.03em}}
 @media (max-height:520px) and (orientation:landscape){#cards-top{height:58px}#cards-all{top:58px}#cards-all{padding-top:12px}#cards-all h3{margin:14px 0 9px}#cards-one{display:none;flex-flow:row wrap;align-content:center}#cards-one img{max-height:calc(100svh - 24px)}#cards-side{width:190px}#cards-do{flex-direction:column}#cards.asking #cards-one img{max-height:calc(100svh - 24px)}#cards.asking #cards-side{width:min(320px,44vw)}#cards-ask{gap:7px}#cards-ask p{font-size:14.5px;line-height:1.5}#cards-ask p small{font-size:13px}#cards-ask div{gap:6px}#cards-ask div button.word{min-height:38px;padding:4px 10px;font-size:13.5px}.cards-row{grid-template-columns:repeat(6,1fr)}}
-#card-door{pointer-events:auto;margin:6px 0 0 4px;padding:9px 8px;border:0;background:none;font:inherit;font-size:12px;letter-spacing:.14em;color:rgba(40,62,72,.82);text-shadow:0 0 10px rgba(255,255,255,.8);text-decoration:underline;text-underline-offset:5px;text-decoration-color:rgba(40,62,72,.35);cursor:none}
-#card-door:hover,#card-door:focus-visible{color:#13242b;text-decoration-color:currentColor;outline:none}
-#trip-again[hidden]+#card-door{margin-left:-8px}
-@media (max-width:760px),(pointer:coarse){#card-door{cursor:pointer}}
-@media (max-height:720px) and (max-width:480px) and (orientation:portrait){#card-door{margin-top:0}}
 </style>
 <div id="cards" role="dialog" aria-modal="true" aria-label="圖卡" aria-hidden="true">
   <div id="cards-top"><h2>圖卡</h2><button id="cards-shut" class="word" type="button">關上</button></div>
@@ -4308,9 +4303,6 @@ async function layMine() {
   for (const c of cards) { const b = document.createElement('button'), i = new Image(); b.type = 'button'; b.dataset.card = c[0]; b.setAttribute('aria-label', label(c)); i.alt = ''; b.append(i); row.append(b); b.addEventListener('click', () => { list = cards; at = cards.indexOf(c); show(); }); }
   for (const [n, c] of cards.entries()) { const p = await print(soul().get(c[2]), 432); if (!row.isConnected) return; row.children[n].firstChild.src = p.toDataURL('image/jpeg', .85); }
 }
-/* 地圖左上角的入口 */
-const door = document.createElement('button'); door.id = 'card-door'; door.type = 'button'; door.textContent = SAY.名; document.getElementById('map-title').append(door);
-door.addEventListener('click', e => { e.stopPropagation(); lay(); layMine(); only = false; box.classList.remove('one'); open(); document.getElementById('cards-shut').focus({ preventScroll:true }); });
 })();
 </script>
 <!-- ===== 圖卡 結束 ===== -->
