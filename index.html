@@ -2333,6 +2333,7 @@ const SAY = {
   對不起:['你的聲音隔著面具變得很模糊，前面的人遲疑了一下又往前走去。','即使只有短短一瞬間，你仍感到一絲安慰。'],
   往前走:['你跟著人群的步伐，筆直往前走去。','不知道走了多久，你才發現，這是一個連自己都不願去的地方。'],
   紫杉:['冰涼的金邊才剛貼上臉頰，周圍的行人便紛紛撐著傘讓道。','他們低下頭向你鞠躬，眼神卻始終停留在那一圈金邊上。'],
+  路人:['有一位路人的傘不小心碰到了你的肩膀，他慌張地停下腳步，不停向你鞠躬道歉。','「長官，對不起！雨太大了，我沒看見您戴的是紫杉面具。」','你這才知道，原來戴紫杉面具的人很多都是高官。'],
   摘下:'你摘下面具走進窄巷，兩旁種滿了綠樹，安靜得只聽得見自己的腳步聲。',
   窄巷:'走進窄巷，兩旁種滿了綠樹，安靜得只聽得見自己的腳步聲。',
   門鈴:['眼前的門牌相當別緻，你忍不住按下門鈴，對講機那頭傳來：「哪位啊？」','你愣了一下，一時之間竟說不出自己是誰。'],
@@ -2439,7 +2440,7 @@ const OFFER = {
 };
 /* 書籤：小麻糬的四種圖卡（用她的工具印的，見 做圖卡.py）。[卡片檔名, 上面寫什麼（唸給看不到的人聽）]。挑到哪一張，就從那個地方出發 */
 const MARKS = {
-  古奔:['q07','那灰濛濛的天空竟有一絲光穿出厚重雲層'], 霏煙:['s03','神鷹啊！永遠別說害怕，不要讓恐懼佔據你的心'], 中泱:['o05','紫杉面具'], 霧桑:['q03','殘存的記憶像一襲薄紗，有時會略過腦海但轉瞬即逝。'],
+  古奔:['q07','那灰濛濛的天空竟有一絲光穿出厚重雲層'], 霏煙:['s03','神鷹啊！永遠別說害怕，不要讓恐懼佔據你的心'], 中泱:['q02','雨滴也許是這個灰色國度中最有生命力的存在了，再來是霧。'], 霧桑:['q03','殘存的記憶像一襲薄紗，有時會略過腦海但轉瞬即逝。'],
   遺窠:['o01','餘火節燈籠'], 衛霓:['g04','衛霓'], 汎托:['q08','粉飾過後的歲月靜好，好似惡行從不曾存在。'],
 };
 const MARKSAY = {
@@ -2504,7 +2505,7 @@ door.id = 'place-door';
 door.innerHTML = '<button type="button"></button>';
 $('ts-quote').after(door);
 const picture = p => p.src || `assets/places/${p.pic}.webp`;
-const PROPS = ['p1', 'p2', 'p3', 'p4', 'crate', 'crate2', 'fish', 'owl', 'singer'], prop = n => `hands/${n}.webp`;
+const PROPS = ['p1', 'p2', 'p3', 'p4', 'crate', 'crate2', 'fish', 'owl', 'singer', 'mask_banyan', 'mask_yew'], prop = n => `hands/${n}.webp`;
 document.querySelectorAll('.hot').forEach(b => b.addEventListener('click', () => {
   const p = PLACES[b.dataset.zone];
   door.classList.toggle('show', !!p);
@@ -2775,19 +2776,19 @@ const centre = () => ({ x:W * .5, y:H * (tall() ? .4 : .46) });
 acts.挑面具 = () => {
   let held = null, sx = 0, sy = 0, since = 0, done = false;
   tell(SAY.挑面具, HOW.挑面具);
-  const items = [['榕樹', '榕樹面具', '混得不怎麼樣的上班族才會戴', -1], ['紫杉', '紫杉面具', '鑲著金邊，象徵高官的身分地位', 1]].map(([kind, name, note, side]) => {
+  const items = [['榕樹', '榕樹面具', '', -1], ['紫杉', '紫杉面具', '', 1]].map(([kind, name, note, side]) => {
     const b = document.createElement('button'), f = face(kind), n = document.createElement('span'), s = document.createElement('small');
     b.type = 'button'; b.className = 'mask'; b.dataset.grab = kind; n.textContent = name; s.textContent = note; b.append(f, n, s); spotBox.append(b);
     const m = { kind, b, f, side }; b.addEventListener('click', e => { e.stopPropagation(); if (!e.detail) putOn(m); }); return m;
   });
   function size() {
     const low = H < 520, wide = tall() ? W * .44 : Math.min(250, W * .24), high = low ? H * .3 : tall() ? Math.min(W * .4, H * .2) : Math.min(H * .28, 230), off = tall() ? W * .235 : Math.min(W * .2, 290);
-    for (const m of items) { m.b.style.width = wide + 'px'; m.b.style.left = W / 2 + m.side * off - wide / 2 + 'px'; m.b.style.top = (low ? 56 : H * (tall() ? .12 : .13)) + 'px'; m.f.style.height = high + 'px'; }
+    for (const m of items) { m.b.style.width = wide + 'px'; m.b.style.left = W / 2 + m.side * off - wide / 2 + 'px'; m.b.style.top = (low ? 56 : H * (tall() ? .12 : .13)) + 'px'; m.f.style.height = high + 'px'; m.px = Math.round(high * Math.min(devicePixelRatio || 1, 3)); if (m !== held && !done) m.f.sharp(m.px); }
   }
   size();
   tag('不戴面具', '讓雨滴直接打在臉上', () => { const r = items[0].b.getBoundingClientRect(); return { x:W / 2, y:tall() ? r.bottom + 34 : H < 520 ? H * .22 : r.bottom - 30 }; }, () => { if (!done) go('不戴'); }, true);
   function putOn(m) {
-    if (done) return; done = true; au.wood(); moved(); hint('');
+    if (done) return; done = true; m.f.sharp(9999); au.wood(); moved(); hint('');
     const r = m.f.getBoundingClientRect(), c = centre();
     spotBox.querySelectorAll('.there,.mask').forEach(b => { if (b !== m.b) b.classList.add('leave'); });
     m.b.classList.add('on-face'); m.f.style.transition = 'transform .62s cubic-bezier(.5,0,.8,.4),opacity .2s .46s'; m.f.style.transform = `translate(${c.x - r.left - r.width / 2 + m.dx}px,${c.y - r.top - r.height / 2 + m.dy}px) scale(${Math.max(W / r.width, H / r.height) * 1.9 * (m.k || 1)})`; m.f.style.opacity = 0;
@@ -2797,9 +2798,9 @@ acts.挑面具 = () => {
   const pull = m => Math.min(1, Math.hypot(m.dx, m.dy) / (Math.min(W, H) * .3));
   items.forEach(m => { m.dx = m.dy = 0; m.k = 1; });
   return { size, items,
-    down(e, g) { if (done || !g) return; held = items.find(m => m.b === g); sx = hand.x; sy = hand.y; since = performance.now(); held.f.style.transition = 'none'; moved(); au.wood(.25); },
+    down(e, g) { if (done || !g) return; held = items.find(m => m.b === g); held.f.sharp(9999); sx = hand.x; sy = hand.y; since = performance.now(); held.f.style.transition = 'none'; moved(); au.wood(.25); },
     frame() { if (!held || done) return; held.dx = hand.x - sx; held.dy = hand.y - sy; held.k = 1 + pull(held) * 1.3; held.f.style.transform = `translate(${held.dx}px,${held.dy}px) scale(${held.k})`; if (pull(held) >= 1) { const m = held; held = null; putOn(m); } },
-    up() { const m = held; held = null; if (!m || done) return; const quick = Math.hypot(m.dx, m.dy) < 8 && performance.now() - since < 450; if (quick || pull(m) > .55) { putOn(m); return; } m.dx = m.dy = 0; m.k = 1; m.f.style.transition = 'transform .45s'; m.f.style.transform = 'none'; },
+    up() { const m = held; held = null; if (!m || done) return; const quick = Math.hypot(m.dx, m.dy) < 8 && performance.now() - since < 450; if (quick || pull(m) > .55) { putOn(m); return; } m.dx = m.dy = 0; m.k = 1; m.f.style.transition = 'transform .45s'; m.f.style.transform = 'none'; soon(520, () => { if (m !== held && !done) m.f.sharp(m.px); }); },
     teach() { const r = items[0].f.getBoundingClientRect(); return ['pull', r.left + r.width / 2, r.top + r.height * .5]; } };
 };
 
@@ -2827,7 +2828,7 @@ function stroll(o) {
       if (q.drive) q.drive(q, dt); else q.z -= (w.v * .85 + q.v) * dt;
       if (w.part && q.z < 2.7 && !q.drive) { const side = Math.sign(q.lane) || 1; q.lane += (side * Math.max(1.02, Math.abs(q.lane)) - q.lane) * Math.min(1, dt * 1.9); q.lean = w.bow ? side * -11 : 0; }
       q.tilt += (q.lean - q.tilt) * Math.min(1, dt * 3);
-      const s = 1 / Math.max(.12, q.z), high = .345 * U * s, ar = PEOPLE[q.n], y = foot.y + .34 * U * s; q.x = foot.x + q.lane * .72 * U * s; q.top = y - high; q.high = high;
+      const s = 1 / Math.max(.12, q.z), high = .345 * U * s, ar = PEOPLE[q.n], y = foot.y + .34 * U * s - (q.up || 0); q.x = foot.x + q.lane * .72 * U * s; q.top = y - high; q.high = high;
       const step2 = q.drive || Math.abs(q.v) > .02 || w.v > .1 ? Math.sin(q.age * 6 + q.z0) * 1.1 : 0;
       q.el.style.transform = `translate(${q.x - 200 * ar}px,${y - 400}px) scale(${high / 400 * q.flip},${high / 400}) rotate(${(q.tilt + step2) * q.flip}deg)`;
       q.el.style.opacity = clamp(Math.min(q.age / .8, (5.4 - q.z) / .8, (q.z - .2) / .16), 0, 1) * w.dim; q.el.style.zIndex = Math.round(200 - q.z * 20);
@@ -2854,10 +2855,15 @@ acts.榕樹 = () => {
     teach:() => ['press', centre().x, centre().y], skip() { if (phase === 0) bump(); else if (phase === 2) { w.auto = .01; follow(); } } };
 };
 acts.紫杉 = () => {
-  const w = stroll({ secs:15, k0:1.55, k1:2.1, part:true, many:8 }); let phase = 0;
+  /* 先不說這張面具是誰戴的：大家讓道、鞠躬，最後才有一個路人說出來 */
+  const w = stroll({ secs:15, k0:1.55, k1:2.1, part:true, many:8 }); let phase = 0, man = null;
   tell(SAY.紫杉[0], HOW.走);
-  const bow = () => { phase = 1; w.bow = true; tell(SAY.紫杉[1], '', () => soon(2600, () => { tag('抬頭看那隻貓頭鷹', '', [.495, .43], () => go('貓頭鷹'), true); tag('走進沒有貓頭鷹的巷子', '', () => ({ x:W * .1, y:H * .52 }), () => go('巷子'), true); act.skip = null; ease.hidden = true; act.teach = null; ghost.className = ''; })); };
-  return { walks:true, frame(dt, t) { w.frame(dt, t); if (phase === 0 && w.p > .24) bow(); }, teach:() => ['press', centre().x, centre().y], skip() { if (phase === 0) bow(); } };
+  const bow = () => { phase = 1; w.bow = true; tell(SAY.紫杉[1], HOW.走); };
+  const meet = () => { phase = 2; w.lock = true; const close2 = tall() ? 2 : .95; man = w.person('p2', .95, close2 + 1.35, 0); man.flip = 1; let near = false, back = false;
+    man.drive = (q, dt) => { const e = eyesAt(W, H), here2 = e.gap / (.72 * T.k * sizes().h); /* 站在右邊那個洞的正前方，手機也看得到他 */
+      q.up = e.ry * (tall() ? .85 : .5); q.z += (close2 * (back ? 1.3 : 1) - q.z) * Math.min(1, dt * 1.7); q.lane += (here2 * q.z * (back ? 1.12 : 1) - q.lane) * Math.min(1, dt * 1.9); if (near) q.lean = back ? -7 : -6 - 13 * Math.abs(Math.sin(q.age * 1.9)); if (!near && q.z < close2 + .16) { near = true; au.thud(.35); w.shake = .28; if (veil) veil.jx = -14; } };
+    tell(SAY.路人[0], ''); tell(SAY.路人[1]); tell(SAY.路人[2], '', () => { back = true; soon(2600, () => { tag('抬頭看那隻貓頭鷹', '', [.495, .43], () => go('貓頭鷹'), true); tag('走進沒有貓頭鷹的巷子', '', () => ({ x:W * .1, y:H * .52 }), () => go('巷子'), true); act.skip = null; ease.hidden = true; act.teach = null; ghost.className = ''; }); }); };
+  return { walks:true, frame(dt, t) { w.frame(dt, t); if (phase === 0 && w.p > .24) bow(); if (phase === 1 && w.p > .46) meet(); }, teach:() => phase < 2 ? ['press', centre().x, centre().y] : ['', -99, -99], skip() { if (phase === 0) bow(); else if (phase === 1) meet(); } };
 };
 acts.不戴 = () => {
   const w = stroll({ secs:15, k0:1.5, k1:2.1, many:7 }); let phase = 0, man = null, rainOn = .1, roofIn = 0, tags2 = [];
@@ -3524,7 +3530,17 @@ function wear(w, h, dt, t) {
   pen.drawImage(wood, -mx + v.dx + v.jx * K, -my + v.dy + v.jy * K + Math.sin(t / 1100) * 1.6 + v.y * h * 1.5);
 }
 /* 掛在你面前的面具（正面） */
+const MASK = { 榕樹:'mask_banyan', 紫杉:'mask_yew' }; /* Codex 畫的面具；圖拿不到，才用程式畫的頂著 */
 function face(kind) {
+  const c = document.createElement('canvas'), i = new Image(); let from = null, high = 500; c.width = 420; c.height = 500; i.src = prop(MASK[kind]);
+  c.sharp = h => { /* 掛著的時候照顯示的大小先縮好，金邊才不會變鋸齒；拿起來才換大張 */
+    high = h; if (!from) return; const w0 = from.naturalWidth || from.width, h0 = from.naturalHeight || from.height, k = Math.min(1, h / h0), w = Math.round(w0 * k), t = Math.round(h0 * k);
+    if (c.full === t) return; c.full = t; c.width = w; c.height = t; const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(from, 0, 0, w, t);
+  };
+  i.decode().then(() => { from = i; c.sharp(high); }, () => { from = plainFace(kind); c.sharp(high); });
+  return c;
+}
+function plainFace(kind) {
   const c = document.createElement('canvas'), n = 420, m = 500; c.width = n; c.height = m; const q = c.getContext('2d'), gold = kind === '紫杉';
   const edge = (g = 0) => { q.beginPath(); q.moveTo(n * .5, m * (.03 + g)); q.bezierCurveTo(n * (.86 - g), m * (.03 + g), n * (.97 - g), m * .28, n * (.93 - g), m * .53); q.bezierCurveTo(n * (.89 - g), m * .8, n * .68, m * (.97 - g), n * .5, m * (.97 - g)); q.bezierCurveTo(n * .32, m * (.97 - g), n * (.11 + g), m * .8, n * (.07 + g), m * .53); q.bezierCurveTo(n * (.03 + g), m * .28, n * (.14 + g), m * (.03 + g), n * .5, m * (.03 + g)); q.closePath(); };
   edge(); q.save(); q.clip();
