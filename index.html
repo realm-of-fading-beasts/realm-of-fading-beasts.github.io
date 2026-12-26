@@ -149,23 +149,13 @@ html.calm #cur{mix-blend-mode:normal}
   to{transform:scale(1.08);opacity:.92}
 }
 
-#beast-svg{
-  position:absolute;
-  top:1vh;
-  left:-30vw;
-  width:160vw;
-  height:104vh;
-  opacity:.14;
-  object-fit:contain;
-  pointer-events:none;
-  animation:beastPulse 8s ease-in-out infinite;
-}
+/* 跟調整器同一個放法。有字的時候暗一點，字才好讀 */
+#fangs{position:absolute;left:50%;top:calc(50% + -4%);width:calc(min(150vw,124vh)*1.0);aspect-ratio:1800/1398;transform:translate(-50%,-50%);transition:opacity 1.2s;pointer-events:none}
+#p1:has(#hint1.gone) #fangs{opacity:0.55}
+#beast-svg{display:block;width:100%;height:100%;opacity:0.03;animation:beastPulse 20s linear infinite}
+@media (prefers-reduced-motion:reduce){#beast-svg{animation:none;opacity:0.315}}
+@keyframes beastPulse{0.0%{opacity:0.03}0.83%{opacity:0.0336}1.67%{opacity:0.0496}2.5%{opacity:0.0891}3.33%{opacity:0.1376}4.17%{opacity:0.18}5.0%{opacity:0.2274}5.83%{opacity:0.3554}6.67%{opacity:0.4119}7.5%{opacity:0.4778}8.33%{opacity:0.5852}9.17%{opacity:0.6}10.0%{opacity:0.5932}10.83%{opacity:0.524}11.67%{opacity:0.4887}12.5%{opacity:0.4177}13.33%{opacity:0.3829}14.17%{opacity:0.3238}15.0%{opacity:0.3441}15.83%{opacity:0.3207}16.67%{opacity:0.2213}17.5%{opacity:0.198}18.33%{opacity:0.1532}19.17%{opacity:0.133}20.0%{opacity:0.1106}20.83%{opacity:0.0803}21.67%{opacity:0.0543}22.5%{opacity:0.0432}23.33%{opacity:0.0354}24.17%{opacity:0.0309}25.0%{opacity:0.03}25.83%{opacity:0.035}26.67%{opacity:0.0559}27.5%{opacity:0.1044}28.33%{opacity:0.1695}29.17%{opacity:0.2264}30.0%{opacity:0.2693}30.83%{opacity:0.3543}31.67%{opacity:0.355}32.5%{opacity:0.3329}33.33%{opacity:0.2714}34.17%{opacity:0.2339}35.0%{opacity:0.1954}35.83%{opacity:0.1558}36.67%{opacity:0.1413}37.5%{opacity:0.1141}38.33%{opacity:0.0777}39.17%{opacity:0.0523}40.0%{opacity:0.0412}40.83%{opacity:0.0326}41.67%{opacity:0.0301}42.5%{opacity:0.0307}43.33%{opacity:0.0355}44.17%{opacity:0.0486}45.0%{opacity:0.0727}45.83%{opacity:0.1079}46.67%{opacity:0.1445}47.5%{opacity:0.1872}48.33%{opacity:0.1926}49.17%{opacity:0.2844}50.0%{opacity:0.3615}50.83%{opacity:0.3719}51.67%{opacity:0.4193}52.5%{opacity:0.5145}53.33%{opacity:0.5307}54.17%{opacity:0.531}55.0%{opacity:0.5241}55.83%{opacity:0.3976}56.67%{opacity:0.4007}57.5%{opacity:0.3764}58.33%{opacity:0.3671}59.17%{opacity:0.4139}60.0%{opacity:0.3224}60.83%{opacity:0.2765}61.67%{opacity:0.2578}62.5%{opacity:0.2535}63.33%{opacity:0.2261}64.17%{opacity:0.2094}65.0%{opacity:0.1549}65.83%{opacity:0.1234}66.67%{opacity:0.1265}67.5%{opacity:0.0995}68.33%{opacity:0.0846}69.17%{opacity:0.0646}70.0%{opacity:0.0501}70.83%{opacity:0.0425}71.67%{opacity:0.0374}72.5%{opacity:0.0325}73.33%{opacity:0.0304}74.17%{opacity:0.03}75.0%{opacity:0.0312}75.83%{opacity:0.0382}76.67%{opacity:0.0516}77.5%{opacity:0.0658}78.33%{opacity:0.0841}79.17%{opacity:0.1109}80.0%{opacity:0.1412}80.83%{opacity:0.1789}81.67%{opacity:0.2069}82.5%{opacity:0.174}83.33%{opacity:0.2507}84.17%{opacity:0.25}85.0%{opacity:0.245}85.83%{opacity:0.2183}86.67%{opacity:0.183}87.5%{opacity:0.1603}88.33%{opacity:0.1654}89.17%{opacity:0.1693}90.0%{opacity:0.1353}90.83%{opacity:0.1264}91.67%{opacity:0.0974}92.5%{opacity:0.0868}93.33%{opacity:0.0854}94.17%{opacity:0.0688}95.0%{opacity:0.0554}95.83%{opacity:0.0457}96.67%{opacity:0.0396}97.5%{opacity:0.0349}98.33%{opacity:0.0322}99.17%{opacity:0.0303}100.0%{opacity:0.03}}
 
-@keyframes beastPulse{
-  0%,100%{opacity:.095;transform:scale(1)}
-  45%{opacity:.215;transform:scale(1.018)}
-  70%{opacity:.12;transform:scale(1.006)}
-}
 
 #p1-text{
   position:absolute;
@@ -1079,7 +1069,7 @@ html.calm #cur{mix-blend-mode:normal}
 <div id="cur"><div id="cur-drop"></div><div id="cur-ring"></div></div>
 
 <section id="p1" class="page" aria-label="邊境黑暗">
-  <img id="beast-svg" src="assets/wolf.webp" alt="" aria-hidden="true" draggable="false" decoding="async">
+  <div id="fangs" aria-hidden="true"><img id="beast-svg" src="assets/fangs.webp" alt="" draggable="false" decoding="async"></div>
  <div id="p1-text">
   <p class="para" id="para0" data-text="傳說，越過邊境後是巨大的黑暗。"></p>
  <p class="para" id="para1" data-text="靡獸國外的世界沒有人真的清楚，據說太靠近邊境&#10;會丟失記憶，也有人說黑暗的堆積是異域者遺落的記憶，&#10;因為異域者要放棄記憶才能進來，有人說是地底的獸在甦醒，也有人說&#10;—那是專門啃食惡夢的獸。" data-mobile-text="靡獸國外的世界沒有人真的清楚，&#10;據說太靠近邊境會丟失記憶，&#10;也有人說黑暗的堆積是異域者遺落的記憶，&#10;因為異域者要放棄記憶才能進來，&#10;有人說是地底的獸在甦醒，&#10;也有人說—那是專門啃食惡夢的獸。"></p>
@@ -1540,7 +1530,7 @@ function bindBorderHitTest() {
     if (!p3.classList.contains('in')) return;
 
     /* 點到地圖光點、回到飄雨的那夜，不算撞邊界 */
-    if (e.target.closest('.hot, #trip-again, #card-door')) return;
+    if (e.target.closest('.hot, #trip-again, #card-door, #tune')) return;
 
     /* 點到地圖說明面板，不算撞邊界 */
     if (e.target.closest('#textscape')) return;
@@ -1582,7 +1572,7 @@ function bindBorderCursorState() {
     }
 
     /* 點到地圖光點或說明面板時，不顯示邊界警告游標 */
-    if (e.target.closest('.hot, #trip-again, #card-door') || e.target.closest('#textscape')) {
+    if (e.target.closest('.hot, #trip-again, #card-door, #tune') || e.target.closest('#textscape')) {
       cur.classList.remove('border-near', 'border-hit');
       return;
     }
@@ -1937,7 +1927,7 @@ html.in-game .page *{animation-play-state:paused !important}
     if (mishou === 'loaded') { loaded = true; if (wanted) boot(); }
     if (mishou === 'ready') { ready = true; waitText.textContent = '霧正在散開…'; if (wanted) go(); else setTimeout(sleep, 500); }
     if (mishou === 'fighting') window.mishouSeconds = (performance.now() - clickedAt) / 1000;
-    if (mishou === 'leave') { leave(false); if (window.mishouSlip && !(window.mishouTrip && window.mishouTrip().mode === 'route')) setTimeout(() => window.mishouSlip(lastWay === '衛霓' ? '衛霓' : '霏煙'), 700); } /* 打完了，送一句話 */
+    if (mishou === 'leave') { leave(false); if (window.mishouSlip && !(window.mishouTrip && window.mishouTrip().mode === 'route')) { if (lastWay !== '衛霓' && window.mishouSoul) window.mishouSoul.visit('霏煙'); setTimeout(() => window.mishouSlip(lastWay === '衛霓' ? '衛霓' : '霏煙'), 700); } } /* 打完了，送一句話 */
     if (mishou === 'lost') { /* 畫面被手機收走：把遊戲收掉，再按一次按鈕就重新打開 */
       console.warn('怒海魂的畫面斷了');
       frame.remove(); frame = null; loaded = ready = false; wanted = null;
@@ -2084,8 +2074,8 @@ html.in-place #p3{visibility:hidden;transition:visibility 0s .7s}
 .news.ready .news-dot{opacity:1;animation:spotPulse 2.2s ease-in-out infinite}
 .news:not(.ready) .news-item{pointer-events:none}
 .news-top{border:2px solid #1c2429;outline:1px solid #1c2429;outline-offset:3px;text-align:center}
-.news-top b{position:absolute;right:16px;top:14px;font-size:62px;font-weight:500;line-height:1.05;letter-spacing:.06em}.news-top i{position:absolute;left:8px;bottom:12px;font-style:normal;font-size:15px;letter-spacing:.2em}
-.news-top b{right:22px}
+.news-top b{position:absolute;right:16px;top:14px;font-size:41px;font-weight:500;line-height:1.05;letter-spacing:.06em}.news-top i{position:absolute;left:8px;bottom:12px;font-style:normal;font-size:15px;letter-spacing:.2em}
+.news-top b{right:26px}
 .news-label{font-size:13px;letter-spacing:.3em;line-height:18px;border-bottom:1px solid rgba(28,36,40,.7)}.news-label.v{font-size:19px;letter-spacing:.5em;line-height:40px;border:0;border-left:1px solid rgba(28,36,40,.7);padding-top:6px}
 .news-fill{overflow:hidden;border-right:1px solid rgba(28,36,40,.45);padding-right:9px;opacity:.86;transition:opacity .6s ease,filter .9s ease}.news-fill b{display:block;font-weight:500;line-height:1.3;letter-spacing:.05em;margin-left:9px}.news-fill p{margin:0;line-height:1.55;letter-spacing:.02em}
 .news-item[data-id="日期"]{border:3px double #1c2429}
@@ -2143,6 +2133,116 @@ html.on-trip #map-title .mt2{display:none}
 /* 手機橫放：闇島剛好在左上角，地圖標題往右讓開，字才不會疊在一起 */
 @media (max-height:520px) and (orientation:landscape){#map-title{left:calc(11vw + 62px);top:12px}}
 @media (max-height:720px) and (max-width:480px) and (orientation:portrait){#map-title{top:12px}#trip-again{margin-top:0}}
+/* ───── 順一遍畫面（小麻糬 1225 晚上：適應性、互動性；毛玻璃只是舉例，適合的地方才做）─────
+   原則：說話的字後面不放框（放了就變回對話框）。圖在字的後面慢慢失焦、變暗，字多就多一點、字少就少一點。
+   玻璃只用在畫面裡的小標籤和按鈕。闇島是巨大的黑暗，什麼都不放。
+   跑不動的電腦（calm、lite）不做模糊，只留暗，字一樣清楚 */
+:root{--gl:linear-gradient(160deg,rgba(58,84,96,.34),rgba(12,22,29,.5) 46%,rgba(8,15,21,.58));--gl-solid:rgba(9,17,23,.78);--gl-line:rgba(214,247,254,.2);--gl-top:rgba(236,250,255,.24)}
+
+/* 字的後面：鏡頭失焦 */
+#place-words::before{content:'';position:absolute;z-index:-1;left:50%;width:100vw;margin-left:-50vw;top:calc(-1*var(--up) + var(--rise,0px));bottom:-8vh;pointer-events:none;opacity:0;transition:opacity .7s ease,top var(--rise-time,0s) cubic-bezier(.2,.75,.25,1);background:linear-gradient(to bottom,rgba(3,7,11,0),rgba(3,7,11,.46) var(--up),rgba(3,7,11,.72) calc(var(--up) + 12vh),rgba(3,7,11,.84))}
+#place-words{--up:clamp(64px,12vh,130px)}
+#place-words.full::before{opacity:1}
+#place:not([data-at="闇島"]):not(.reading) #place-dim{opacity:.34}
+@supports ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  html:not(.calm) #place:not(.lite):not(.reading):not([data-at="闇島"]) #place-words::before{-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 var(--up));mask-image:linear-gradient(to bottom,transparent,#000 var(--up))}
+}
+#place.reading #place-words::before,#place[data-at="闇島"] #place-words::before{display:none}
+/* 換行只在標點的地方換，不把「語音」切成兩半；一句真的太長才斷 */
+#place-say p,#place-ask,.there b span,.there b small{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+.mask small{text-wrap:balance}
+.clause{display:inline-block;max-width:100%;text-wrap:balance}.clause.plain{word-break:normal}
+#place-picks:empty{display:none}
+#place-mem i{display:inline-block;font-style:normal}
+@media (max-width:480px){#place-mem{left:4vw;right:4vw;font-size:min(21px,5.2vw)}}
+
+/* 選擇的按鈕：薄薄一片，看得到後面 */
+#place-picks button{border-radius:12px;border-color:rgba(214,247,254,.26);background:linear-gradient(160deg,rgba(214,247,254,.13),rgba(214,247,254,.045))}
+#place-picks button:hover,#place-picks button:focus-visible{background:linear-gradient(160deg,rgba(214,247,254,.25),rgba(214,247,254,.12));border-color:rgba(214,247,254,.7)}
+#place-back,#place-ease{border-radius:999px;min-height:44px;border-color:var(--gl-line);border-top-color:var(--gl-top);background:var(--gl-solid)}
+#place-back:hover,#place-back:focus-visible,#place-ease:hover{background:rgba(36,54,64,.8);border-color:rgba(214,247,254,.6)}
+#game-back{border-radius:999px}
+
+/* 畫面裡的小標籤：一點光，下面一小片玻璃。圖很花，字才不會跟圖混在一起 */
+.there{padding:6px 4px;max-width:230px}
+.there b{display:inline-block;font-weight:400;padding:6px 14px 7px;border-radius:14px;border:1px solid var(--gl-line);border-top-color:var(--gl-top);background:var(--gl-solid);transition:border-color .3s,background .3s,transform .25s cubic-bezier(.2,.8,.3,1.2)}
+.there b span{padding:0;background:none;text-wrap:balance}
+.there b small{text-wrap:balance}
+.there:hover b,.there:focus-visible b{border-color:rgba(255,226,170,.62);transform:translateY(-2px)}
+.there:focus-visible{outline-offset:0;border-radius:16px}
+#place[data-at="闇島"] .there b{border-color:transparent;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#place[data-at="闇島"] .there:hover b{transform:none}
+@supports ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  html:not(.calm) #place:not(.lite):not([data-at="闇島"]) .there b,html:not(.calm) #place:not(.lite) #place-back,html:not(.calm) #place:not(.lite) #place-ease{background:var(--gl);-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2)}
+}
+
+/* 地圖卡片：地圖是淺色的，字的後面一樣失焦變暗，手機上才看得清楚 */
+#ts-inner::before{content:'';position:absolute;z-index:-1;left:0;width:100vw;top:-15vh;bottom:0;pointer-events:none;background:linear-gradient(to bottom,rgba(2,5,9,0),rgba(2,5,9,.5) 26%,rgba(2,5,9,.62));-webkit-mask-image:linear-gradient(to right,#000 40%,rgba(0,0,0,.35));mask-image:linear-gradient(to right,#000 40%,rgba(0,0,0,.35))}
+#ts-quote{text-wrap:pretty}
+@media (max-height:760px) and (orientation:portrait){#map-title{transition:opacity .5s}#p3:has(#textscape.open) #map-title{opacity:0;pointer-events:none}}
+#place-door button,#feiyan-door button{border-radius:12px;border-color:rgba(214,247,254,.34);border-top-color:rgba(236,250,255,.46);background:linear-gradient(160deg,rgba(214,247,254,.17),rgba(214,247,254,.06))}
+#place-door button:hover,#place-door button:focus-visible,#feiyan-door button:hover,#feiyan-door button:focus-visible{background:linear-gradient(160deg,rgba(214,247,254,.32),rgba(214,247,254,.15))}
+/* 現在看的是地圖上的哪一點 */
+.hot.looking{z-index:9}
+.hot.looking .hot-core{border-color:rgba(255,232,190,.75);box-shadow:0 0 30px 8px rgba(255,220,160,.32);transform:scale(1.2)}
+.hot.looking .hot-drop{background:#fff1cc;height:12px}
+#p3:has(#textscape.open) .hot.looking .hot-name{opacity:1;color:rgba(255,244,222,.95)!important;text-shadow:0 0 8px #000,0 0 3px #000}
+/* 換一個地方看：字從旁邊滑進來 */
+#ts-inner.next>div{animation:tsNext .5s cubic-bezier(.2,.7,.2,1) backwards}#ts-inner.next>div+div{animation-delay:.06s}
+@keyframes tsFade{from{opacity:0}}
+@keyframes tsNext{from{opacity:0;transform:translateX(calc(var(--way,1)*34px))}}
+#trip-say{border-radius:16px}
+
+/* 按下去：往下沉一點，手指碰到的地方有一圈水紋 */
+.press{position:relative;overflow:hidden}
+#place-picks button,#place-back,#place-ease,#place-door button,#feiyan-door button{transition:background .3s,border-color .3s,scale .22s cubic-bezier(.2,.8,.3,1.3),opacity .6s}
+#place-picks button:active,#place-back:active,#place-ease:active,#place-door button:active,#feiyan-door button:active{scale:.972}
+.there:active b{transform:scale(.94);border-color:rgba(255,226,170,.8)}
+.drip{position:absolute;left:var(--x);top:var(--y);width:14px;height:9px;margin:-4.5px 0 0 -7px;border-radius:50%;border:1.5px solid rgba(226,246,252,.85);pointer-events:none;animation:drip .75s cubic-bezier(.15,.6,.4,1) forwards}
+.drip+.drip{animation-delay:.11s;opacity:0}
+@keyframes drip{0%{transform:scale(.4);opacity:.95}100%{transform:scale(17);opacity:0;border-width:.3px}}
+/* 滑鼠經過時，按鈕上有一小片光跟著走 */
+@media (hover:hover) and (pointer:fine){
+  .press::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(130px circle at var(--mx,50%) var(--my,50%),rgba(226,246,252,.2),rgba(226,246,252,0) 72%)}
+  .press:hover::before{opacity:1}
+}
+
+/* ── 各種螢幕 ── */
+/* 平板直拿：以前字只有一小條貼在最底下，地圖卡片的地名比手機還小 */
+@media (min-width:761px) and (orientation:portrait){
+  #place-words{padding-bottom:max(5vh,env(safe-area-inset-bottom))}
+  #place-say p{font-size:20px}
+  #place-ask{font-size:15px}
+  #place-picks button{font-size:17px;min-height:56px}
+  .there{font-size:17px;max-width:270px}.there small{font-size:14px}
+  .mask span{font-size:18px}.mask small{font-size:14px}
+  #place-back,#place-ease{font-size:15px;min-height:48px;padding:12px 24px}
+  #ts-name{font-size:38px}#ts-quote{font-size:17px}#ts-terrain{font-size:15px!important}
+  #place-door button,#feiyan-door button{font-size:16px;min-height:50px}
+}
+/* 很寬的大螢幕：字和按鈕跟著放大，不會縮在中間一小塊 */
+@media (min-width:1700px) and (min-height:860px){
+  #place-words{max-width:1080px}
+  #place-say p{font-size:23px}
+  #place-ask{font-size:16px}
+  #place-picks button{font-size:18px;min-height:58px}#place-picks button small{font-size:14px}
+  .there{font-size:18px;max-width:280px}.there small{font-size:14.5px}
+  .mask span{font-size:19px}.mask small{font-size:14.5px}
+  #place-back,#place-ease{font-size:15px;padding:13px 26px}
+  #ts-inner{max-width:1360px}#ts-name{font-size:42px}#ts-quote{font-size:19px}#ts-terrain{font-size:16px!important}
+}
+/* 手機橫放很矮：沒有選擇的時候，字用滿整行，圖露出來多一點 */
+@media (max-height:520px) and (orientation:landscape){
+  #place:not(.reading) #place-words:has(#place-picks:empty){grid-template-columns:1fr}
+  #place-words{--up:44px}
+  #place-back,#place-ease{min-height:40px;padding:9px 18px}
+  .there b{padding:4px 11px 5px;border-radius:12px}
+  #ts-inner::before{top:-30px}
+  #ts-inner.next>div{animation-name:tsFade} /* 橫放時按鈕釘在最上面，這裡不能滑，一滑按鈕會掉下來 */
+  #place-door button,#feiyan-door button{background:rgba(9,17,23,.8);border-color:rgba(214,247,254,.4)}
+}
+@media (prefers-reduced-motion:reduce){.drip{display:none}#place-picks button,#place-back,#place-ease,.there b{transition:none}#ts-inner.next>div{animation:none}}
+@media (prefers-reduced-transparency:reduce){#place-back,#place-ease,.there b{background:var(--gl-solid)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 /* ▲動手 */
 </style>
 <div id="place" role="dialog" aria-modal="true" aria-hidden="true">
@@ -2185,9 +2285,9 @@ const PLACES = {
 '衛霓': { door:'划船過去', pic:'weini', wide:[.5,.8], tall:[.5,.6], rain:80, sound:'rain', steps:{
   開始:{ say:['衛霓四周都是湖水，你想過去只能划船。','岸上的窗戶透出迷濛的燈光，濃郁的薰香夾雜著酒氣撲鼻而來。'], ask:'把船划向哪裡？', picks:[['有香味的那扇窗','','香'],['掛著酒杯的招牌','','酒'],['沒有燈的那一頭','那裡會有一場打鬥','暗']] },
   香:{ haze:.5, look:[.86,.55,1.5,.62,.36], say:['香爐飄出甜膩的煙，你才吸了一口意識便開始飄遠。','你再吸一口，就連回家的方向也漸漸模糊了。'], picks:[['趁還記得，划回去','','開始'],['划向沒有燈的那一頭','那裡會有一場打鬥','暗']] },
-  酒:{ look:[.74,.45,1.6,.55,.34], say:['一位客人替你倒了一杯酒，他說自己曾經會唱一首家鄉的歌。','他輕輕唱了第一句就皺起眉頭，後面的歌詞他怎麼也想不起來。'], picks:[['問他，是誰教他唱的','','問'],['划向沒有燈的那一頭','那裡會有一場打鬥','暗']] },
+  酒:{ look:[.74,.45,1.6,.55,.34], song:{ name:'satria', wait:1300, until:5.8, vol:.5, f:5200, echo:.12, loop:false }, say:['一位客人替你倒了一杯酒，他說自己曾經會唱一首家鄉的歌。','他輕輕唱了第一句就皺起眉頭，後面的歌詞他怎麼也想不起來。'], picks:[['問他，是誰教他唱的','','問'],['划向沒有燈的那一頭','那裡會有一場打鬥','暗']] },
   問:{ look:[.74,.45,1.6,.55,.34], say:['他望著手中的酒杯說：「是一位朋友教我的，有天晚上他被帶去衛霓的邊界了。」','「那裡沒有燈。」'], picks:[['划向沒有燈的那一頭','那裡會有一場打鬥','暗'],['把酒喝完，划回去','','開始']] },
-  暗:{ dusk:.5, look:[.52,.53,1.7,.5,.4], say:['越靠近邊界湖水就越冷，眼前的管束所沒有一扇窗亮著。','一團黑影守在碼頭上，圍牆裡隱約傳來歌聲，反反覆覆只有同一句。'], ask:'你是紋靈獸，聽得出那是哪裡的歌', picks:[['把船靠過去','開打，贏了會聽見那首歌','打'],['先退回有燈的地方','','開始']] },
+  暗:{ dusk:.5, song:{ name:'satria', wait:900, to:6.2, vol:.55, f:1100, echo:.7, pan:.25 }, look:[.52,.53,1.7,.5,.4], say:['越靠近邊界湖水就越冷，眼前的管束所沒有一扇窗亮著。','一團黑影守在碼頭上，圍牆裡隱約傳來歌聲，反反覆覆只有同一句。'], ask:'你是紋靈獸，聽得出那是哪裡的歌', picks:[['把船靠過去','開打，贏了會聽見那首歌','打'],['先退回有燈的地方','','開始']] },
 }},
 '汎托': { door:'走到湖邊', pic:'fantuo', wide:[.3,.36], tall:[.42,.6], sound:'windLeaves', steps:{
   開始:{ say:['通往汎托的山路人煙稀少，安靜得有些不尋常。','湖面平靜無波，清楚地倒映出岸邊一棟棟別緻的房子。'], lake:true, picks:[['碰一下湖面','','湖',[.33,.52]],['喝一杯茶','品嚐汎托種植的茶葉','茶',[.47,.21]],['去看看那座寬敞的平房','','安宅',[.87,.20]]] },
@@ -2204,20 +2304,25 @@ const PLACES = {
   魚攤:{ act:'魚攤', dusk:.3 },
   酒館:{ act:'碰杯', dusk:.3 },
 }},
-'霧桑': { door:'走進霧裡', pic:'wusang', wide:[.5,.74], tall:[.42,.6], rain:190, fog:.95, sound:'rain', steps:{
-  開始:{ say:['雨越下越大，霧濃得讓你幾乎看不清前方的路。','就在此時，公路兩旁的貓頭鷹射出了長長的光芒。移動那道光，找出霧裡的三樣東西。'], find:[
-      { at:[.51,.40], r:.1, say:'鐵工廠的窗戶仍透出燈光，裡面的人們低著頭，日復一日地趕工。' },
-      { at:[.545,.645], r:.1, say:'一輛貨車開得很慢，跟著貓頭鷹的光走。' },
-      { at:[.24,.70], r:.1, say:'路邊掉了一個手環，上面有一串編號和一個名字。' } ], then:'手環' },
-  手環:{ fog:.45, say:['你撿起手環仔細一看，上面是一個陌生的名字。'], ask:'怎麼辦？', picks:[['把它戴上','','戴上',[.24,.70]],['放在貓頭鷹腳下','','放下',[.07,.84]]] },
-  戴上:{ fog:.6, say:['你將手環套在手上，「喀」的一聲扣住了。','後方忽然有人喊了那個名字。','你竟然不自覺地回過頭去。'], picks:'完' },
-  放下:{ fog:.25, say:['你將手環放在貓頭鷹腳下，讓光芒照著它。','也許有一天，手環的主人會想起自己的名字，再回來這裡找。'], picks:'完' },
+'霧桑': { door:'走進霧裡', pic:'wusang', wide:[.5,.74], tall:[.333,.6], rain:190, fog:.93, sound:'rain', steps:{
+  /* hear 是霧裡會自己發出聲音的東西：at 在圖上的哪裡、every 幾秒響一次、color 透出來的光是什麼顏色 */
+  開始:{ act:'聽霧', say:['雨越下越大，霧濃得讓你幾乎看不清前方的路。','就在此時，公路兩旁的貓頭鷹射出了長長的光芒。'], hear:[
+      { name:'鐵工廠', at:[.515,.40], r:.11, sound:'hammer', every:1.7, color:'255,196,112', hint:'霧裡傳來敲打的聲音，把光移過去', say:'鐵工廠的窗戶仍透出燈光，裡面的人們低著頭，日復一日地趕工。' },
+      { name:'貨車', at:[.53,.66], r:.11, loop:true, every:2.1, color:'255,226,170', hint:'路上有引擎聲，把光移過去', say:'一輛貨車開得很慢，跟著貓頭鷹的光走。' },
+      { name:'歌聲', at:[.4436,.722], r:.12, sing:true, every:2.6, color:'214,236,244', lead:'引擎聲漸漸遠去，霧裡竟然傳來了一陣歌聲。', say:['唱歌的人獨自站在雨中，袖子捲到了手肘，露出了有著不少傷疤的手臂。','他一發現你就停了下來，急忙把袖子拉下來遮住傷疤。'] } ],
+    ask:[['他一發現你就停了下來，急忙把袖子拉下來遮住傷疤。'],'你想對他說什麼？'], picks:[['「你唱的是什麼歌？」','','問歌'],['「你的手會痛嗎？」','','問手'],['什麼都不說，跟著他哼','','哼']] },
+  問歌:{ act:'霧裡的人', fog:.6, say:['「你聽錯了，沒有人在唱歌。」他壓低聲音，慌張地看向鐵工廠的窗戶。'], last:['等你回過神來，他已經走進了霧裡。','路邊掉了一個手環，上面有一串編號和一個名字。'] },
+  問手:{ act:'霧裡的人', fog:.6, hurts:true, say:['他愣了一下，似乎很久沒有人這樣問過他了。','「下山的時候，他們說這裡的薪水很高。」他苦笑著說。'], last:['等你回過神來，他已經走進了霧裡。','路邊掉了一個手環，上面有一串編號和一個名字。'] },
+  哼:{ act:'霧裡的人', fog:.5, sings:true, say:['你不會唱這首歌，只能跟著旋律輕輕地哼。','他沒有回頭，歌聲卻比剛才更清楚了。'], last:['等你回過神來，他已經走進了霧裡。','路邊掉了一個手環，上面有一串編號和一個名字。'] },
+  手環:{ act:'撿手環', fog:.62, say:['你撿起手環仔細一看，上面是一個陌生的名字。'], ask:'怎麼辦？', picks:[['把它戴上','','戴上'],['放在貓頭鷹腳下','','放下']] },
+  戴上:{ act:'戴手環', fog:.6, say:['你將手環套在手上，「喀」的一聲扣住了。','後方忽然有人喊了那個名字。','你竟然不自覺地回過頭去。'] },
+  放下:{ act:'放手環', fog:.25, say:['你將手環放在貓頭鷹腳下，讓光芒照著它。','也許有一天，手環的主人會想起自己的名字，再回來這裡找。'] },
 }},
 '闇島': { door:'再靠近一點', pic:null, dark:1, sound:null, steps:{
   開始:{ say:['傳說，越過邊境後是巨大的黑暗。','據說太靠近邊境會丟失記憶。'], ask:'你只能帶著一樣東西走進去', picks:[['我的名字','','名字',[.24,.42]],['回家的路','','路',[.5,.28]],['一首歌','','歌',[.76,.42]]] },
   名字:{ act:'走進黑暗', keep:'在我很小的時候，曾有人蹲下來溫柔地叫我的名字。' },
   路:{ act:'走進黑暗', keep:'過了那座橋再右轉，看見亮著燈的窗就到家了。' },
-  歌:{ act:'走進黑暗', keep:'帶著我們，帶著我們，前往那和平的新故鄉。' },
+  歌:{ act:'走進黑暗', sings:true, keep:'帶著我們，帶著我們，前往那和平的新故鄉。' },
 }},
 };
 /* 動手的時候出現的字 */
@@ -2257,7 +2362,61 @@ const HOW = {
   湖:'用手撥開湖面', 停:'停下來，看看湖面', 茶:'按住倒茶，放開就停。花草可以撥進杯裡', 再倒:'還沒有茶，按住倒茶',
   鈴:'市集到了，就按下貓頭鷹', 還有:'還來得及，按下貓頭鷹', 搬:'按住箱子，往上搬', 撐:'再用力一點', 魚:'抓住跳起來的魚', 杯:'拿起酒杯，跟他碰一下',
   黑:'按住，往黑暗中走', 遮:'被你的手遮住的字，會晚一點被咬走',
+  貓頭鷹:'霧裡有兩點微光，碰一下看看', 歌聲:'把光移過去，找出是誰在唱歌', 手環:'撿起手環',
 };
+/* ▼試魂卡：每走完一個地方，就印出一張自己的卡 */
+/* 聽／說：在那個地方選了什麼，卡片上就寫什麼（後面選的會蓋掉前面的）。
+   放：離開前問的「最放不下的是什麼」。題＝按鈕上的字、句＝卡片中間的大字（都是小說原句）、出處＝第幾章、要＝看過哪一段才會出現、看＝卡片的圖靠近哪裡 [左右,上下,放大幾倍] */
+const SOUL = {
+  帶走:'帶走你的試魂卡', 名:'試魂卡', 空白:'這張試魂卡還是空白的。', 問:'離開之前，你心裡最放不下的是什麼？', 我的:'你的試魂卡', 還沒有:'走進一個地方，就會留下一張你自己的試魂卡。',
+  欄:['聽見的聲音','說出口的話','放不下的事','留在黑暗裡的字'], 沒少:'一個字也沒有少',
+  沒有:{ 題:'沒有什麼放不下的', 寫:'沒有', 句:'殘存的記憶像一襲薄紗，有時會略過腦海但轉瞬即逝。', 出處:'第二章' },
+  中泱:{ 圖:'zhongyang', 看:[.5,.5,1],
+    聽:{ 開始:'雨滴攀爬在雨傘上的聲音', 擦撞:'人群匆忙的腳步聲', 貓頭鷹:'貓頭鷹雕像的鳥叫聲', 不戴:'雨滴打在臉上的聲音', 巷子:'自己的腳步聲', 門鈴:'對講機那頭的聲音' },
+    說:{ 開始:'什麼也沒有說', 對不起:'「對不起。」', 笑:'沒有說話，只對他笑了一下', 門鈴:'說不出自己是誰' },
+    放:[ { 題:'看不見表情的行人', 看:[.42,.72,1.35], 句:'雨滴也許是這個灰色國度中最有生命力的存在了，再來是霧。', 出處:'第一章' },
+         { 題:'難得露出的笑容', 要:['笑'], 看:[.5,.66,1.2], 句:'甚至爬上臉孔拖垮嘴角，連笑容都勉強而珍貴。', 出處:'第一章' },
+         { 題:'只有雕像會叫的鳥', 要:['貓頭鷹','巷子'], 看:[.495,.42,1.35], 句:'那時候中泱還不叫中泱，是一整塊沃泱平原，也叫做祖靈祝福之地、鳥鳴最多之地。', 出處:'第七章' },
+         { 題:'說不出口的名字', 要:['門鈴'], 句:'這裡不斷有人進來，也偶有人出去，卻沒有出去的人回來過。', 出處:'第一章' } ] },
+  遺窠:{ 圖:'yike', 看:[.6,.45,1],
+    聽:{ 開始:'火苗在風中搖曳的聲音', 喊:'店裡傳出的一聲「欸！」', 骨刀:'木門被風推開的聲音', 屋簷:'畫眉鳥持續的鳴啼聲' },
+    說:{ 開始:'什麼也沒有說', 喊:'「有人嗎？」', 屋簷:'沒有說話，怕驚動了牠' },
+    放:[ { 題:'屋簷上的畫眉鳥', 要:['屋簷'], 看:[.55,.2,1.5], 句:'可以跟生靈一起活著，是多麼的真實而自由。', 出處:'第六章' },
+         { 題:'臉上沾著痕跡的少年', 要:['喊'], 看:[.665,.5,1.5], 句:'他只想要有一個自己的家，真正屬於自己的家人。', 出處:'第八章' },
+         { 題:'羽毛與鳥骨做的燈', 看:[.562,.32,1.6], 句:'在泥濘之中努力照出一條路的星星火苗。', 出處:'第八章' } ] },
+  衛霓:{ 圖:'weini', 看:[.55,.6,1],
+    聽:{ 開始:'船槳划過湖水的聲音', 酒:'只剩下第一句的歌', 暗:'圍牆裡反覆唱著的同一句歌' },
+    說:{ 開始:'什麼也沒有說', 問:'「是誰教你唱的？」' },
+    放:[ { 題:'圍牆裡唱歌的人', 看:[.52,.53,1.5], 句:'低著頭 等太陽\n低著頭 等天亮', 出處:'第七章' },
+         { 題:'忘了歌詞的客人', 要:['酒'], 看:[.74,.45,1.5], 句:'每當他以為孩子都睡去，四下無人時他才會輕輕的吟唱。', 出處:'第七章' },
+         { 題:'快要忘記的回家方向', 要:['香'], 看:[.86,.55,1.4], 句:'事實究竟是如何，已經沒有人想得起來了。', 出處:'第一章' } ] },
+  汎托:{ 圖:'fantuo', 看:[.4,.45,1],
+    聽:{ 開始:'風吹過湖面的聲音', 湖:'水波一圈一圈散開的聲音', 茶:'茶水注入杯中的聲音', 安宅:'兩塊木片輕輕相碰的聲音', 門鈴:'門後急切的腳步聲' },
+    說:{ 開始:'什麼也沒有說', 深焙:'原本想問的話，和著茶嚥下去了', 門鈴:'按了門鈴，卻沒有開口', 不打擾:'什麼也沒有說' },
+    放:[ { 題:'倒影裡的山巒與森林', 要:['湖'], 看:[.33,.55,1.5], 句:'那時候整個國家只有紋靈獸，所有的紋靈獸共享著土地。', 出處:'第四章' },
+         { 題:'沒有問出口的話', 要:['深焙','門鈴','不打擾'], 看:[.87,.2,1.4], 句:'而靄柔只能將自己的懦弱一口嚥下。', 出處:'第一章' },
+         { 題:'沒有人願意提起的往事', 句:'粉飾過後的歲月靜好，好似惡行從不曾存在。', 出處:'' } ] },
+  古奔:{ 圖:'guben', 看:[.45,.6,1],
+    聽:{ 開始:'巴士疲憊的金屬呻吟', 下車:'車鈴響起的一連串鳥叫聲', 搬貨:'木箱堆疊的聲音', 魚攤:'魚販的放聲大笑', 酒館:'兩只酒杯輕輕相碰的聲音' },
+    說:{ 開始:'什麼也沒有說', 搬貨:'沒有說話，只是一起搬', 魚攤:'沒有說話，跟著他笑了', 酒館:'沒有說話，跟他碰了一杯' },
+    放:[ { 題:'把手套丟給你的大哥', 要:['搬貨'], 看:[.36,.66,1.5], 句:'工作會帶走時間與精力，也會吞掉意志。', 出處:'第二章' },
+         { 題:'把面具推到額頭上的客人', 要:['酒館'], 看:[.68,.5,1.5], 句:'一定要將每一天都活得精采！每一天都當作最後一天過！', 出處:'第五章' },
+         { 題:'沒有戴面具的笑容', 要:['魚攤'], 看:[.2,.75,1.4], 句:'那灰濛濛的天空竟有一絲光穿出厚重雲層。', 出處:'第二章' },
+         { 題:'巴士上沉默的人影', 句:'巴士在每一個轉彎時會發出一種疲憊的金屬呻吟，將這些漂泊的靈魂載往未知的方向。', 出處:'第二章' } ] },
+  霧桑:{ 圖:'wusang', 看:[.44,.6,1],
+    聽:{ 開始:'雨落在濃霧裡的聲音', 鐵工廠:'鐵工廠日復一日的敲打聲', 貨車:'貨車緩緩駛過的引擎聲', 歌聲:'霧裡有人在唱歌', 哼:'霧裡越來越清楚的歌聲' },
+    說:{ 開始:'什麼也沒有說', 問歌:'「你唱的是什麼歌？」', 問手:'「你的手會痛嗎？」', 哼:'沒有說話，跟著他輕輕地哼' },
+    放:[ { 題:'他手臂上的傷疤', 看:[.4436,.7,2.1], 句:'袖子捲到了手肘，露出了有著不少傷疤的手臂。', 出處:'第八章' },
+         { 題:'他沒有唱完的歌', 看:[.42,.62,1.4], 句:'不要讓憤怒迷失你的方向，保持著驕傲與勇敢，自由地飛吧…', 出處:'第六章' },
+         { 題:'低著頭趕工的人們', 看:[.515,.42,1.7], 句:'工作會帶走時間與精力，也會吞掉意志，換回一份微薄的生計和不被這個國家接受的身份。', 出處:'第二章' } ] },
+  霏煙:{ 圖:'feiyan', 看:[.5,.66,1.25], 暗:.56,
+    聽:{ 開始:'海浪激昂地拍打著岸邊礁石' }, 說:{},
+    放:[ { 題:'翅膀上的鐵烙痕跡', 看:[.23,.7,1.5], 句:'即使有著鐵烙的痕跡，她的翅膀仍是那麼堅定地拍打著。', 出處:'第四章' },
+         { 題:'不再亮起的藍色火焰', 看:[.71,.72,1.5], 句:'不管歌聲多麼動人，湖水藍的火焰卻再也沒有出現過。', 出處:'第六章' },
+         { 題:'沒有退路的人', 看:[.47,.78,1.8], 句:'他不知道，暗夜裡有人為他流下了絕望的淚水。', 出處:'第六章' } ] },
+  闇島:{ 圖:'', 聽:{ 開始:'黑暗中一口接著一口的啃食聲' }, 說:{ 名字:'帶著我的名字走進去', 路:'帶著回家的路走進去', 歌:'帶著一首歌走進去' } },
+};
+/* ▲試魂卡 */
 
 /* ▼飄雨的那夜 */
 /* 第二頁「在陰鬱街道下…」按下去之後。{下一站}、{編號} 會自動換成真的地名和號碼 */
@@ -2270,13 +2429,13 @@ PLACES['飄雨的那夜'] = { night:1, pic:'city', src:'assets/city.webp', rain:
   手環:{ dusk:.42, say:['她把有著編號和名字的手環套在你手上，隨即喊道：「下一個！」','你還來不及開口，就被後方的人群推著往前走去。'], ask:'', picks:[['走向巴士','','巴士']] },
   巴士:{ pic:'night_bus', dusk:.06, play:'brake', say:['一輛老舊的巴士停在雨中，車窗裡坐滿了沉默的人影。','司機說：「這班車每一站都會停，沒逛完不開車喔。」'], ask:'', picks:[['上車','','路上']] },
   路上:{ act:'搭巴士', dusk:.5 },
-  還有手環:{ dusk:.34, say:['雨還是沒停，那個有編號的手環也還套在你手上。','巴士停在不遠處，彷彿一直在等著你。'], ask:'', picks:[['回到巴士上','下一站・{下一站}','去地圖'],['再選一次','重新接過報紙或書籤','開始']] },
-  還有鑰匙:{ dusk:.34, say:['雨還是沒停，那把極小的鑰匙也還好好地掛在你手腕上。'], ask:'', picks:[['走向地圖','','去地圖'],['再選一次','重新接過報紙或書籤','開始']] },
+  還有手環:{ dusk:.34, say:['雨還是沒停，那個有編號的手環也還套在你手上。','巴士停在不遠處，彷彿一直在等著你。'], ask:'', picks:[['回到巴士上','下一站・{下一站}','去地圖'],['再選一次','重新接過靡獸國日報或試魂卡','開始']] },
+  還有鑰匙:{ dusk:.34, say:['雨還是沒停，那把極小的鑰匙也還好好地掛在你手腕上。'], ask:'', picks:[['走向地圖','','去地圖'],['再選一次','重新接過靡獸國日報或試魂卡','開始']] },
 }};
 /* 大姊手上拿著兩樣東西：報紙、書籤 */
 const OFFER = {
-  說:['雨滴從灰色的天空中爬出，直直落下。','一位矮矮胖胖的大姊穿過人群走來，手裡拿著一份報紙和幾張書籤。','「請一定要仔細的看，自由的訊息就在裡面。」'], 問:'你伸手接過哪一樣？',
-  報紙:['報紙','攤開來，一則一則地讀'], 書籤:['書籤','挑一張，帶在身上'],
+  說:['雨滴從灰色的天空中爬出，直直落下。','一位矮矮胖胖的大姊穿過人群走來，手裡拿著一份《靡獸國日報》和幾張試魂卡。','「請一定要仔細的看，自由的訊息就在裡面。」'], 問:'你伸手接過哪一樣？',
+  報紙:['靡獸國日報','攤開來，一則一則地讀'], 書籤:['試魂卡','挑一張，帶在身上'],
 };
 /* 書籤：小麻糬的四種圖卡（用她的工具印的，見 做圖卡.py）。[卡片檔名, 上面寫什麼（唸給看不到的人聽）]。挑到哪一張，就從那個地方出發 */
 const MARKS = {
@@ -2284,9 +2443,9 @@ const MARKS = {
   遺窠:['o01','餘火節燈籠'], 衛霓:['g04','衛霓'], 汎托:['q08','粉飾過後的歲月靜好，好似惡行從不曾存在。'],
 };
 const MARKSAY = {
-  問:'這幾張書籤，你最先被哪一張吸引？', 想:'書籤沾到了雨水，上面的字卻還是清清楚楚。', 收下:'收下這一張', 回:'再看看別張', 帶走:'存成圖片',
+  問:'這幾張試魂卡，你最先被哪一張吸引？', 想:'試魂卡沾到了雨水，上面的字卻還是清清楚楚。', 收下:'收下這一張', 回:'再看看別張', 帶走:'存成圖片',
   怎麼收:'周圍的行人越來越多，你會怎麼帶著它走？',
-  藏:['悄悄藏進袖子裡','你趁著四周沒有人注意，將書籤悄悄藏進了袖子裡。'], 拿:['拿在手上，跟著人群走','你將書籤握在手裡，跟著撐傘的人群往前走去。'],
+  藏:['悄悄藏進袖子裡','你趁著四周沒有人注意，將試魂卡悄悄藏進了袖子裡。'], 拿:['拿在手上，跟著人群走','你將試魂卡握在手裡，跟著撐傘的人群往前走去。'],
 };
 /* 報紙：標是大標題、文是內文、想是你讀完的感覺，｜ 是大標題換行的地方。內文都是小說裡的新聞 */
 const NEWS = {
@@ -2301,7 +2460,7 @@ const NEWS = {
     文字:{ 標:'霓絨道舞團｜為餘火節揭開序幕', 文:['霓絨道舞團團長，即將帶領多位蒙面舞孃們在89號碼頭附近的杳月廣場演出，為餘火節揭開傳統節慶的序幕。'], 想:['你想像著廣場上熱鬧的歌舞，周圍的雨聲彷彿也變小了。'] },
   },
   淋濕:{
-    日期:{ 標:'餘火節', 文:['靡獸國','餘火節當日出刊'], 想:['你飛快地瞄了一眼上方日期，此刻不正是餘火節的前夜嗎？','這是明天的報紙，卻已經完成了印刷。'] },
+    日期:{ 標:'餘火節', 文:['靡獸國日報','餘火節當日出刊'], 想:['你飛快地瞄了一眼上方日期，此刻不正是餘火節的前夜嗎？','這是明天的報紙，卻已經完成了印刷。'] },
     燈籠:{ 標:'點燈籠時務必要小心', 文:['又到了一年一度的餘火節，在此呼籲民眾，點燈籠時務必要小心，也希望大家節制購買燈籠，畢竟燈籠點完燒掉之外，也沒有其他用處了。'], 想:['你伸手替報紙上那盞燈籠遮雨，紙早就濕了，心裡卻感到一絲溫暖。'] },
     天氣:{ 標:'本日天氣濃霧', 文:['外出請多加注意。'], 想:['你小心撕下天氣那一格收進口袋，好像這樣就能安心一點。'] },
   },
@@ -2345,7 +2504,7 @@ door.id = 'place-door';
 door.innerHTML = '<button type="button"></button>';
 $('ts-quote').after(door);
 const picture = p => p.src || `assets/places/${p.pic}.webp`;
-const PROPS = ['p1', 'p2', 'p3', 'p4', 'crate', 'crate2', 'fish', 'owl'], prop = n => `hands/${n}.webp`;
+const PROPS = ['p1', 'p2', 'p3', 'p4', 'crate', 'crate2', 'fish', 'owl', 'singer'], prop = n => `hands/${n}.webp`;
 document.querySelectorAll('.hot').forEach(b => b.addEventListener('click', () => {
   const p = PLACES[b.dataset.zone];
   door.classList.toggle('show', !!p);
@@ -2402,6 +2561,12 @@ const au = (() => {
     tap: pan => puffOf({ dur:.028, f:rnd(900, 1700), to:500, q:2.2, vol:.07, pan }),
     scan: () => { tone({ dur:2.5, f:190, to:760, type:'triangle', vol:.03, soft:.4 }); tone({ dur:2.5, f:193, to:772, vol:.05, soft:.4 }); puffOf({ dur:2.5, f:3000, to:6000, q:3, vol:.014, soft:.8 }); },
     beep: i => { const f = i === 12 ? 660 : 880; tone({ dur:.09, f, vol:.06 }); if (i === 12) { tone({ at:.16, dur:.12, f:990, vol:.05 }); tone({ at:.34, dur:.5, f:1320, vol:.045 }); } },
+    /* 霧裡的鐵工廠：遠遠的，一下重、一下輕 */
+    hammer: (v, pan) => { for (const [at, k] of [[0, 1], [.34, .55]]) { [[612, .5], [1377, .3], [2210, .16], [3190, .07]].forEach(([f, a]) => tone({ at, dur:.12 + a * .9, f, to:f * .994, type:'triangle', vol:.15 * v * a * k, pan, soft:.002 })); puffOf({ at, dur:.05, f:1900, to:700, q:.9, vol:.16 * v * k, pan }); tone({ at, dur:.1, f:150, to:70, vol:.2 * v * k, pan }); } },
+    /* 貓頭鷹睜開眼睛：很低的一聲，光就亮了 */
+    eyes: () => { tone({ dur:1.5, f:74, to:148, type:'triangle', vol:.2, soft:.5 }); tone({ at:.1, dur:1.7, f:222, to:297, vol:.045, soft:.7 }); puffOf({ at:.2, dur:1.4, f:400, to:2600, q:.7, vol:.05, soft:.8 }); },
+    /* 金屬手環扣上、放下 */
+    ring: (v = 1) => { [1870, 2790, 4130].forEach((f, i) => tone({ dur:.7 - i * .17, f, vol:.06 * v / (i + 1), soft:.001 })); puffOf({ dur:.03, f:3400, q:1, vol:.1 * v }); },
     brake: () => { tone({ dur:1.3, f:640, to:380, type:'sawtooth', vol:.012, soft:.3 }); puffOf({ at:1.2, dur:.7, f:3000, to:900, q:.6, vol:.09, soft:.02 }); },
   };
 })();
@@ -2409,9 +2574,9 @@ const rainLoud = v => { const l = SFX.loops && SFX.loops.rain; if (l) l.g.gain.s
 
 /* ───── 進去、出來 ───── */
 function open(name, from = '開始') {
-  here = PLACES[name]; visit++;
+  here = PLACES[name]; visit++; soul.begin(name);
   startedBy = document.activeElement;
-  place.setAttribute('aria-label', name);
+  place.setAttribute('aria-label', name); place.dataset.at = name;
   place.setAttribute('aria-hidden', 'false');
   place.classList.add('open');
   document.documentElement.classList.add('in-game', 'in-place'); /* 後面的地圖先休息、收起來 */
@@ -2453,6 +2618,7 @@ function close(keepQuiet) {
 function clear() {
   timers.forEach(clearTimeout); timers = []; acting.forEach(clearTimeout); acting = [];
   if (act && act.off) act.off();
+  tuneOff();
   act = null; lines.length = 0; busyTill = 0; idle = 0; hand.down = false;
   spots = []; tags = []; spotBox.textContent = ''; cast.textContent = ''; mem.textContent = ''; lights = []; lens = []; beam = null; left = 0;
   ghost.className = ''; ease.classList.remove('on'); ease.hidden = true; au.hush();
@@ -2463,9 +2629,9 @@ const soon = (ms, what) => acting.push(setTimeout(what, ms)); /* 動手時用的
 /* ───── 走到某一段 ───── */
 function go(name) {
   if (name === '去地圖') { toMap(); return; }
-  if (name === '打') { const fight = window.mishouEnter; close(true); fight('衛霓'); return; }
+  if (name === '打') { soul.keep(); const fight = window.mishouEnter; close(true); fight('衛霓'); return; }
   const next = here.steps[name], keepLit = next.lit ? lights : [], keepVeil = next.keepMask ? veil : null;
-  clear();
+  clear(); soul.mark(name);
   lights = keepLit; /* 點亮的燈留著，不會閃一下又黑掉 */
   step = next;
   place.classList.toggle('acting', !!step.act);
@@ -2477,7 +2643,7 @@ function go(name) {
   want.glare = step.glare ? 1 : 0; want.warm = 0;
   if (step.play === 'brake') au.brake(); else if (step.play) sfxPlay(step.play, SFX_VOL[step.play] * 1.6);
   if (step.buzz) for (let i = 0; i < step.buzz; i++) au.buzz(i * .7);
-  if (here.sound === 'rain') rainLoud(.6);
+  if (here.sound === 'rain') rainLoud(step.song ? .2 : .6); if (step.song) tuneOn(step.song);
   if (here.pic) show(step.pic ? prop(step.pic) : picture(here));
   look(); if (lights.length) layout(true);
   place.style.touchAction = step.act || step.find && here.fog ? 'none' : '';
@@ -2485,13 +2651,24 @@ function go(name) {
   if (step.find) { speak(step.say, '', []); step.find.forEach(hide); left = step.find.length; if (here.fog) beam = { x:.5, y:.4, free:true }; layout(); return; }
   speak(step.say, step.ask, step.picks);
 }
-const wayOut = () => { const at = place.getAttribute('aria-label'), next = playedStop(); return [...(window.mishouSlip ? [['帶走一張圖卡', '', () => window.mishouSlip(at)]] : []), ['再走一次', '', '開始'], [next ? at === FAR ? TRIP.結束 : TRIP.前往 : '回地圖', '', () => close()]]; };
+const wayOut = () => { const at = place.getAttribute('aria-label'), next = playedStop(); soul.keep(); return [...(window.mishouSlip ? [[SOUL.帶走, '', () => window.mishouSlip(at)]] : []), ['再走一次', '', () => { soul.begin(at); go('開始'); }], [next ? at === FAR ? TRIP.結束 : TRIP.前往 : '回地圖', '', () => close()]]; };
+/* 排字：一句一小塊，換行先在標點換；一句太長，就在詞和詞中間換，不把一個詞切成兩半。字一個都不改 */
+const cutter = window.Intl && Intl.Segmenter ? new Intl.Segmenter('zh-Hant', { granularity:'word' }) : null;
+function lay(box, text) {
+  box.textContent = '';
+  for (const part of String(text || '').match(/[^，。！？：；、…]*[，。！？：；、…]+[」』）》]*|[^，。！？：；、…]+/g) || []) {
+    const c = document.createElement('span'); c.className = 'clause' + (cutter ? '' : ' plain'); box.append(c);
+    if (!cutter) { c.textContent = part; continue; }
+    let first = true; for (const w of cutter.segment(part)) { if (!first && w.isWordLike && !/[「『（《]$/.test(c.textContent)) c.append(document.createElement('wbr')); c.append(w.segment); first = false; }
+  }
+}
 function speak(say, ask, picks) {
+  soul.read(say);
   timers.forEach(clearTimeout); timers = []; askNow = ask || '';
   sayBox.textContent = ''; askBox.textContent = ''; pickBox.textContent = ''; pickBox.classList.remove('on');
   say.forEach((line, i) => {
     const p = document.createElement('p');
-    if (line instanceof Node) p.append(line), p.className = 'kept'; else p.textContent = fill(line);
+    if (line instanceof Node) p.append(line), p.className = 'kept'; else lay(p, fill(line));
     sayBox.append(p);
     later(60 + i * 900, () => p.classList.add('on'));
   });
@@ -2507,13 +2684,13 @@ function speak(say, ask, picks) {
   });
   later(60 + say.length * 900, ready);
 }
-function ready() { askBox.textContent = askNow; if (pickBox.children.length) pickBox.classList.add('on'); tags.forEach(t => t.b.classList.add('on')); layout(); }
+function ready() { lay(askBox, askNow); if (pickBox.children.length) pickBox.classList.add('on'); tags.forEach(t => t.b.classList.add('on')); layout(); }
 /* 畫面裡可以碰的東西：一點光，旁邊寫著它是什麼 */
 function tag(title, note, at, what, own) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'there' + (own ? ' on' : '');
-  const n = document.createElement('span'); n.textContent = title; b.append(n);
-  if (note) { const s = document.createElement('small'); s.textContent = note; b.append(s); }
+  const box = document.createElement('b'), n = document.createElement('span'); n.textContent = title; box.append(n); b.append(box); /* 光點下面的一小片玻璃 */
+  if (note) { const s = document.createElement('small'); s.textContent = note; box.append(s); }
   b.addEventListener('click', e => { e.stopPropagation(); if (e.detail && act && act.walks && performance.now() - hand.since > 380) return; what(e); });
   spotBox.append(b); const t = { b, at, own }; tags.push(t); layout();
   return t;
@@ -2539,7 +2716,7 @@ function nextLine() {
   lines.shift(); if (l.then) l.then();
   if (lines.length) nextLine();
 }
-function hint(text) { askNow = text; askBox.textContent = text; layout(); }
+function hint(text) { askNow = text; lay(askBox, text); layout(); }
 /* 這個地方走完了：等最後一句看完，再放「再走一次、回地圖」 */
 function finish() {
   if (act) { act.done = true; act.skip = null; } ghost.className = ''; ease.hidden = true; ease.classList.remove('on');
@@ -2551,13 +2728,14 @@ ease.addEventListener('click', e => { e.stopPropagation(); if (act && act.skip) 
 
 /* ───── 鏡頭 ───── */
 const T = { x:0, y:0, k:1, r:0 };
+const near = { s:1, x:0, y:0 }; /* 圖比螢幕大一點點，跟著手輕輕移，像站在那裡看（7.js） */
 function sizes() { const iw = pic.naturalWidth || 16, ih = pic.naturalHeight || 9, c = Math.max(W / iw, H / ih), f = (W > H ? here.wide : here.tall) || [.5, .5]; return { w:iw * c, h:ih * c, ox:(W - iw * c) * f[0], oy:(H - ih * c) * f[1] }; }
 function aim(px, py, k, sx, sy, dx = 0, dy = 0) {
   const z = sizes(), stay = (v, o, size, side) => clamp(v, side - (o + size) * k, -o * k); /* 圖的邊不能露出來 */
   T.k = k; T.x = stay(sx * W - (z.ox + px * z.w) * k + dx, z.ox, z.w, W); T.y = stay(sy * H - (z.oy + py * z.h) * k + dy, z.oy, z.h, H);
 }
 /* 圖上的位置，現在在螢幕的哪裡 */
-function scr(px, py) { if (!here.pic) return { x:px * W, y:py * H }; const z = sizes(); return { x:T.x + T.k * (z.ox + px * z.w), y:T.y + T.k * (z.oy + py * z.h) }; }
+function scr(px, py) { if (!here.pic) return { x:px * W, y:py * H }; const z = sizes(), s = near.s; return { x:s * (T.x + T.k * (z.ox + px * z.w)) - (s - 1) * W / 2, y:s * (T.y + T.k * (z.oy + py * z.h)) - (s - 1) * H / 2 }; }
 function look() {
   if (!here.pic) return;
   pic.classList.remove('held');
@@ -2880,9 +3058,24 @@ acts.巴士 = () => {
   tell(SAY.巴士[0], HOW.鈴); tell(SAY.巴士[1], HOW.鈴);
   const win = () => tall() ? { x:W * .06, y:H * .12, w:W * .88, h:H * .38 } : { x:W * .05, y:Math.max(62, H * .1), w:W * .7, h:H * (H < 520 ? .5 : .54) };
   const size = () => { const w = win(), s = tall() ? 86 : Math.min(118, H * .2); b.style.width = b.style.height = s + 'px'; b.style.left = (tall() ? W * .5 : (w.x + w.w + W) / 2) - s / 2 + 'px'; b.style.top = (tall() ? w.y + w.h + 18 : w.y + w.h * .5 - s / 2) + 'px'; }; size();
+  /* 車窗上的水氣：手抹過去就看得清楚，過一會又慢慢起霧 */
+  const mist = document.createElement('canvas'), mp = mist.getContext('2d'); mist.width = 360; mist.height = 220; let px = null, py = null, wiped = 0, foggy = 0;
+  mp.fillStyle = '#fff'; mp.fillRect(0, 0, 360, 220);
+  /* 水氣的樣子：中間淡、窗邊濃，一團一團的 */
+  const damp = document.createElement('canvas'), film = document.createElement('canvas'), dp = damp.getContext('2d'), fp = film.getContext('2d'); damp.width = film.width = 360; damp.height = film.height = 220;
+  const steam = () => { const w = win(), cx = (w.x + w.w / 2) / W * 360, cy = (w.y + w.h * .46) / H * 220, rx = w.w / W * 200, ry = w.h / H * 128; dp.clearRect(0, 0, 360, 220); dp.save(); dp.translate(cx, cy); dp.scale(rx, ry); const g = dp.createRadialGradient(0, 0, .1, 0, 0, 1); g.addColorStop(0, 'rgba(166,188,197,.14)'); g.addColorStop(.55, 'rgba(166,188,197,.34)'); g.addColorStop(1, 'rgba(172,194,203,.74)'); dp.fillStyle = g; dp.fillRect(-9, -9, 18, 18); dp.restore();
+    for (let i = 0; i < 70; i++) { const x = rnd(0, 360), y = rnd(0, 220), q = rnd(8, 30), a = dp.createRadialGradient(x, y, 0, x, y, q); dp.globalCompositeOperation = i % 2 ? 'destination-out' : 'source-over'; a.addColorStop(0, `rgba(176,198,206,${i % 2 ? .2 : .1})`); a.addColorStop(1, 'rgba(176,198,206,0)'); dp.fillStyle = a; dp.fillRect(x - q, y - q, q * 2, q * 2); } dp.globalCompositeOperation = 'source-over'; };
+  const wipe = () => {
+    const x = hand.x / W * 360, y = hand.y / H * 220, w = win(), in1 = hand.x > w.x && hand.y > w.y && hand.y < w.y + w.h; if (!in1 || phase === 2) { px = null; return; } if (px === null) { px = x; py = y; }
+    const far2 = Math.hypot(x - px, y - py), n = Math.max(1, Math.ceil(far2 / 4)), r = (tall() ? 44 : 58) / W * 360; mp.globalCompositeOperation = 'destination-out';
+    for (let i = 1; i <= n; i++) { const X = mix(px, x, i / n), Y = mix(py, y, i / n), k = 220 / H * W / 360; mp.save(); mp.translate(X, Y); mp.scale(1, k); const g = mp.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(.6, 'rgba(0,0,0,.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); mp.fillStyle = g; mp.fillRect(-r, -r, r * 2, r * 2); mp.restore(); }
+    mp.globalCompositeOperation = 'source-over'; px = x; py = y; if ((wiped += far2) > 130) { wiped = 0; if (glass.length < 34) glass.push({ x:clamp((hand.x - w.x) / w.w, 0, 1), y:clamp((hand.y - w.y) / w.h, 0, 1), r:rnd(2, 4), v:rnd(.1, .2) }); }
+  };
   function ring() { if (phase) return; phase = 1; moved(); act.skip = null; ease.hidden = true; ghost.className = ''; hint(''); b.classList.add('rung'); [0, 330, 620, 1000].forEach((ms, i) => soon(ms, () => sfxPlay('bird', SFX_VOL.bird * 1.6, [1, 1.18, 1.06, .94][i]))); soon(500, au.brake); soon(2300, () => { phase = 2; b.classList.add('leave'); }); soon(3700, () => go('下車')); }
-  return { size, off() { sfxLoopStart('rain', SFX_VOL.rain * .6, 1); },
+  steam();
+  return { size() { size(); steam(); }, off() { sfxLoopStart('rain', SFX_VOL.rain * .6, 1); }, down() { px = null; wipe(); }, up() { px = null; }, move() { if (hand.touch && !hand.down) return; wipe(); },
     frame(dt, t) {
+      if ((foggy += dt) > .4) { foggy = 0; mp.globalAlpha = .022; mp.fillRect(0, 0, 360, 220); mp.globalAlpha = 1; } { const rub = px !== null && hand.fresh ? clamp(hand.speed / 1400, 0, 1) : 0; au.loop('glass', { f:1500 + rub * 900, q:3, type:'bandpass', vol:rub > .05 ? .02 + rub * .035 : 0 }); }
       const run = phase === 0 ? 1 : 0; v += (run - v) * Math.min(1, dt * (phase ? 1.5 : 2)); if (phase === 0) { au.loop('bus', { f:150 + 26 * v, q:.6, vol:.2, hum:46 }); } else au.loop('bus', { f:110, q:.6, vol:.1, hum:38 });
       x += dt * v / 13; beat += dt * v; const near = x > .3 && x < .86; b.classList.toggle('near', near && phase === 0);
       if (phase === 0 && x > 1) { missed++; x = -.32; dim = want.dark; want.dark = .94; tell(SAY.錯過[0], ''); tell(SAY.錯過[1], HOW.還有); soon(4200, () => { want.dark = dim; }); }
@@ -2893,6 +3086,7 @@ acts.巴士 = () => {
       pen.save(); pen.beginPath(); pen.roundRect(...box, r); if (!tall()) pen.roundRect((w.x + w.w + W * .2) * K, box[1], W * .4 * K, box[3], r); pen.clip();
       for (const p of poles) { const px = p.x * W * K; let g = pen.createLinearGradient(px, 0, px + p.w * W * K, 0); g.addColorStop(0, 'rgba(3,7,10,0)'); g.addColorStop(.3, 'rgba(3,7,10,.8)'); g.addColorStop(.7, 'rgba(3,7,10,.8)'); g.addColorStop(1, 'rgba(3,7,10,0)'); pen.fillStyle = g; pen.fillRect(px, 0, p.w * W * K, H * K); if (p.lamp) { pen.globalCompositeOperation = 'lighter'; glow(p.x * W + 10, w.y + w.h * p.y, 46, '255,190,110', .55); pen.globalCompositeOperation = 'source-over'; } }
       for (const d of glass) { d.x -= dt * v * .1 * (.4 + d.v * 9); d.y += dt * d.v * .6; if (d.x < 0 || d.y > 1) { d.x = Math.random() * .3 + .75; d.y = Math.random() * .9; } const gx = box[0] + d.x * box[2], gy = box[1] + d.y * box[3], q = d.r * Math.max(K, .6); pen.strokeStyle = 'rgba(206,226,234,.14)'; pen.lineWidth = q * .7; pen.beginPath(); pen.moveTo(gx, gy); pen.lineTo(gx + q * (3 + 9 * v), gy - q * 2.2); pen.stroke(); pen.fillStyle = 'rgba(222,238,244,.42)'; pen.beginPath(); pen.arc(gx, gy, q * .62, 0, TAU); pen.fill(); }
+      fp.globalCompositeOperation = 'copy'; fp.drawImage(mist, 0, 0); fp.globalCompositeOperation = 'source-in'; fp.drawImage(damp, 0, 0); pen.globalAlpha = (1 - e) * .72 * (1 - clamp(now.dark, 0, 1) * .8); pen.drawImage(film, 0, 0, W * K, H * K); pen.globalAlpha = 1 - e;
       const sheen = pen.createLinearGradient(box[0], box[1], box[0] + box[2], box[1] + box[3]); sheen.addColorStop(0, 'rgba(190,214,222,.1)'); sheen.addColorStop(.36, 'rgba(190,214,222,0)'); sheen.addColorStop(.6, 'rgba(190,214,222,.05)'); sheen.addColorStop(1, 'rgba(0,0,0,.16)'); pen.fillStyle = sheen; pen.fillRect(...box); pen.restore();
       pen.beginPath(); pen.rect(-W * K, -H * K, W * 3 * K, H * 3 * K); pen.roundRect(...box, r); if (!tall()) pen.roundRect((w.x + w.w + W * .2) * K, box[1], W * .4 * K, box[3], r); const wall = pen.createLinearGradient(0, 0, 0, H * K); wall.addColorStop(0, '#0b1013'); wall.addColorStop(.5, '#0e1518'); wall.addColorStop(1, '#070a0c'); pen.fillStyle = wall; pen.fill('evenodd');
       pen.beginPath(); pen.roundRect(...box, r); pen.lineWidth = 7 * K; pen.strokeStyle = '#1b2529'; pen.stroke(); pen.lineWidth = 1.4; pen.strokeStyle = 'rgba(150,176,184,.3)'; pen.stroke(); pen.fillStyle = 'rgba(130,152,158,.07)'; pen.fillRect(0, box[1] + box[3] + 13 * K, W * K, 3 * K); pen.restore(); },
@@ -2946,20 +3140,22 @@ acts.碰杯 = () => {
 
 /* ───── 闇島：越往裡面走，字被咬掉越多 ───── */
 acts.走進黑暗 = () => {
-  const all = [...step.keep], spans = all.map(c => { const s = document.createElement('span'); s.textContent = c; mem.append(s); return s; }), letters = all.map((c, i) => i).filter(i => !'，。'.includes(all[i])), eaten = new Set();
-  let p = 0, v = 0, beat = 0, heart = 1, told = 0, lastBite = -1, wait = 0, back = null, phase = 0; const seats = [];
+  /* 一句一小段，換行只在標點的地方換 */
+  const all = [...step.keep]; let part = null; const spans = all.map(c => { if (!part) { part = document.createElement('i'); mem.append(part); } const s = document.createElement('span'); s.textContent = c; part.append(s); if ('，。'.includes(c)) part = null; return s; }), letters = all.map((c, i) => i).filter(i => !'，。'.includes(all[i])), eaten = new Set();
+  let p = 0, v = 0, beat = 0, heart = 1, told = 0, voice = step.sings ? sing('satria', { vol:.5, f:7000, echo:.35 }) : null, choke = 0, lastBite = -1, wait = 0, back = null, phase = 0; const seats = [];
   const size = () => { spans.forEach((s, i) => { const x = s.offsetLeft + s.offsetWidth / 2 + mem.offsetLeft, y = s.offsetTop + s.offsetHeight / 2 + mem.offsetTop; seats[i] = { x, y }; }); }; soon(30, size);
   tell(SAY.黑暗[0], HOW.黑); back = tag('現在回頭', '', () => ({ x:W * .5, y:(words.offsetTop || H * .8) - 66 }), turn, true);
-  function eat(i, near) { eaten.add(i); lastBite = i; const s = spans[i]; s.style.setProperty('--dx', rnd(-26, 26) + 'px'); s.style.setProperty('--turn', rnd(-50, 50) + 'deg'); s.classList.add('bitten'); if (!still && near > .3) { mem.style.setProperty('--jolt', rnd(-1, 1) * 5 * near + 'px'); mem.classList.remove('jolt'); void mem.offsetWidth; mem.classList.add('jolt'); } }
+  function eat(i, near) { eaten.add(i); lastBite = i; const s = spans[i]; s.style.setProperty('--dx', rnd(-26, 26) + 'px'); s.style.setProperty('--turn', rnd(-50, 50) + 'deg'); s.classList.add('bitten'); choke = .16 + near * .5; if (!still && near > .3) { mem.style.setProperty('--jolt', rnd(-1, 1) * 5 * near + 'px'); mem.classList.remove('jolt'); void mem.offsetWidth; mem.classList.add('jolt'); } }
   function bite() {
     const near = clamp(p, 0, 1), left = letters.filter(i => !eaten.has(i)), pan = rnd(-1, 1) * (1 - near * .35), safe = hand.touch ? 74 : 62, bare = left.filter(i => !seats[i] || dist(seats[i].x, seats[i].y, hand.x, hand.y) > safe), from = bare.length ? bare : p > .95 ? left : []; au.bite(near, pan); if (!from.length) return;
     const beside = from.filter(i => Math.abs(i - lastBite) < 3), pick = beside.length && Math.random() < .6 ? beside : from; eat(pick[Math.floor(Math.random() * pick.length)], near);
   }
-  function turn() { if (phase) return; phase = 1; untag(back); hand.down = false; busyTill = 0; au.hush(); const lost = eaten.size > 0; tell((lost ? SAY.回頭 : SAY.沒少)[0], ''); tell((lost ? SAY.回頭 : SAY.沒少)[1]); finish(); }
-  function empty() { phase = 2; untag(back); hand.down = false; hint(''); lines.length = 0; letters.filter(i => !eaten.has(i)).forEach((i, k) => soon(k * 90, () => { au.bite(1, rnd(-.3, .3)); eat(i, 1); })); soon(700, () => { sayBox.textContent = ''; mem.classList.add('gone'); place.dataset.hush = '1'; au.hush(); }); /* 什麼聲音都沒有，連風都停了 */
+  function turn() { if (phase) return; phase = 1; if (voice) { voice.to({ vol:.3 * (1 - eaten.size / letters.length), f:1800 }, 1); soon(7000, () => voice.stop(1.5)); } untag(back); hand.down = false; busyTill = 0; au.hush(); const lost = eaten.size > 0; soul.dark(all, eaten); tell((lost ? SAY.回頭 : SAY.沒少)[0], ''); tell((lost ? SAY.回頭 : SAY.沒少)[1]); finish(); }
+  function empty() { phase = 2; if (voice) voice.stop(.05); soul.dark(all, new Set(letters)); soul.keep(); untag(back); hand.down = false; hint(''); lines.length = 0; letters.filter(i => !eaten.has(i)).forEach((i, k) => soon(k * 90, () => { au.bite(1, rnd(-.3, .3)); eat(i, 1); })); soon(700, () => { sayBox.textContent = ''; mem.classList.add('gone'); place.dataset.hush = '1'; au.hush(); }); /* 什麼聲音都沒有，連風都停了 */
     soon(2300, alarm); }
-  const a = { size, off() { delete place.dataset.hush; }, state:() => ({ p, eaten:eaten.size, all:letters.length }), down() { moved(); }, 
+  const a = { size, off() { delete place.dataset.hush; if (voice) voice.stop(.4); }, state:() => ({ p, eaten:eaten.size, all:letters.length }), down() { moved(); }, 
     frame(dt, t) {
+      if (voice && !phase) { choke = Math.max(0, choke - dt); voice.to({ vol:choke > 0 ? .015 : .5 * (1 - eaten.size / letters.length * .75), f:mix(7000, 1300, p) }, .035); }
       const on = !phase && hand.down ? 1 : 0; v += (on - v) * Math.min(1, dt * (on ? 2.4 : 6)); if (on) moved(); p = Math.min(1, p + v * dt / 11);
       const b0 = Math.floor(beat); beat += v * dt * 1.35; if (Math.floor(beat) !== b0) au.step(false, b0 % 2 ? 1 : -1);
       if (on && p > .28) { heart -= dt; if (heart < 0) { heart = mix(1.45, .62, p); au.heart(mix(.25, 1, p)); } }
@@ -2970,6 +3166,190 @@ acts.走進黑暗 = () => {
     teach:() => ['press', W * .5, H * (tall() ? .5 : .56)], skip() { if (!phase) empty(); } };
   return a;
 };
+/* ───── 霧桑：貓頭鷹睜開眼睛，跟著聲音把霧撥開 ─────
+   小說第四章：霧濃得看不清前方，貓頭鷹從眼中射出長束光芒，照亮旅人前行的方向。
+   一次只找一個，每一個都會自己發出聲音、透出一點光；找越久，光越亮，最後會自己走過去，不會卡住 */
+acts.聽霧 = () => {
+  const spec = step.hear, pool = { x:W * .5, y:H * .4, k:0 }, far = tall(), man = new Image(), lit = [], rings = [], cam = { x:0, y:0, k:1, sx:.5, sy:.42 };
+  let phase = 0, at = -1, age = 0, stay = 0, went = 0, beat = 0, owls = 0, say = null, voice = null, nearNow = 0, sweep = 0;
+  const stand = standing(man);
+  const shots = { 人:MAN(), 貓頭鷹:far ? [.1, .52, 1.12, .42, .36] : [.5, .56, 1.0, .5, .42], 找:far ? [[.44, .47, 1.12, .5, .4], [.5, .6, 1.3, .5, .42], [.46, .68, 1.5, .5, .4]] : [[.5, .46, 1.06, .5, .43], [.5, .6, 1.16, .5, .44], [.47, .67, 1.36, .5, .42]] }; /* 要找的東西都會在畫面中間，不會躲在按鈕後面 */
+  let shot = shots.貓頭鷹; [cam.x, cam.y, cam.k, cam.sx, cam.sy] = shot;
+  const EYES = [[.0665, .5165], [.888, .603]], eye = far ? EYES[0] : EYES[1];
+  const target = () => scr(...spec[at].at), full = Math.max(W, H);
+  loadSong('eagle');
+  tell(step.say[0], HOW.貓頭鷹);
+  function wake() { if (phase) return; phase = 1; moved(); sfxPlay('bird', SFX_VOL.bird * 2, .82); soon(260, () => { au.eyes(); owls = .01; sweep = 1; }); hint(''); const e = scr(...eye); pool.x = e.x; pool.y = e.y; busyTill = Math.max(busyTill, performance.now() + 900); tell(step.say[1], '', () => { shot = shots.找[0]; soon(1500, next); }); }
+  function next() { at++; age = stay = went = 0; phase = 2; shot = shots.找[at]; const s = spec[at]; if (s.sing) { au.stop('truck'); rainLoud(.12); voice = sing('eagle', { vol:.3, f:900, echo:.5, from:9.8 }); want.fog = .7; tell(s.lead, HOW.歌聲); } else tell(null, s.hint); }
+  function reach() {
+    if (phase !== 2) return; phase = 3; const s = spec[at], q = target(); moved(); lit.push({ at:s.at, r:0, to:s.r }); sfxPlay('drop', SFX_VOL.drop * .5); want.fog = [.8, .72, .6][at]; busyTill = 0; soul.hear(s.name);
+    if (!s.sing) { tell(s.say, '', () => soon(at ? 700 : 300, next)); return; }
+    shot = shots.人; if (voice) voice.to({ vol:.66, f:9000 }, 1);
+    tell(s.say[0], ''); soon(3600, () => { if (voice) voice.stop(.25); }); tell(s.say[1], '', () => soon(1500, choose));
+  }
+  function choose() { phase = 4; act.skip = null; ease.hidden = true; speak(step.ask[0], step.ask[1], step.picks); }
+  const a = { voice:() => !!voice && voice.playing(), off() { if (voice) voice.stop(.6); au.stop('truck'); },
+    down(e) { moved(); if (!phase) { const s = scr(...eye); if (dist(hand.x, hand.y, s.x, s.y) < Math.max(70, full * .11)) wake(); } else if (phase === 2 && dist(hand.x, hand.y, target().x, target().y) < full * .12) went = 99; },
+    move() { if (phase === 2) { moved(); went += dist(hand.x, hand.y, hand.ox, hand.oy); } },
+    state:() => ({ phase, at, target:phase === 2 ? target() : !phase ? scr(...eye) : null, lit:lit.length }),
+    frame(dt, t) {
+      age += dt; const go = Math.min(1, dt * (phase === 3 && shot === shots.人 ? 1.1 : 1.5)); ['x', 'y', 'k', 'sx', 'sy'].forEach((n, i) => { cam[n] += (shot[i] - cam[n]) * go; }); hold(cam.x, cam.y, cam.k, cam.sx, cam.sy);
+      if (owls) owls = Math.min(1, owls + dt * 1.1); sweep = Math.max(0, sweep - dt * .5);
+      /* 光跟著手走；找太久，光自己會慢慢靠過去 */
+      if (phase && phase < 4) { const lost = phase === 2 ? clamp((age - 9) / 9, 0, 1) : 0, q = at >= 0 ? target() : null; let gx = hand.fresh && phase === 2 ? hand.x : q && phase === 3 ? q.x : W * (.5 + Math.sin(t / 1500) * .22), gy = hand.fresh && phase === 2 ? hand.y : q && phase === 3 ? q.y : H * (.36 + Math.sin(t / 1100) * .06);
+        if (q && phase === 2) { const d = dist(gx, gy, q.x, q.y), pull = Math.max(lost, d < full * .2 ? .45 : 0); gx = mix(gx, q.x, pull); gy = mix(gy, q.y, pull); }
+        const s = Math.min(1, dt * 7); pool.x += (gx - pool.x) * s; pool.y += (gy - pool.y) * s; pool.k += (1 - pool.k) * Math.min(1, dt * 1.6); }
+      if (phase === 4) pool.k += (0 - pool.k) * Math.min(1, dt * 1.6);
+      for (const l of lit) l.r += (l.to - l.r) * Math.min(1, dt * 2);
+      for (const r of rings) r.a += dt; while (rings.length && rings[0].a > 2.4) rings.shift();
+      if (phase === 2) {
+        const q = target(), s = spec[at], d = dist(pool.x, pool.y, q.x, q.y); nearNow = clamp(1 - (d - full * .06) / (full * .5), 0, 1); const pan = clamp((q.x - pool.x) / W * 1.6, -.9, .9);
+        beat -= dt; if (beat < 0) { beat = s.every; rings.push({ x:s.at[0], y:s.at[1], a:0 }); if (s.sound) au[s.sound](mix(.22, 1, nearNow * nearNow), pan); }
+        if (s.loop) au.loop('truck', { f:mix(90, 210, nearNow), vol:mix(.05, .3, nearNow), hum:41 });
+        if (voice && voice.to) voice.to({ vol:mix(.34, .62, nearNow), f:mix(900, 6500, nearNow * nearNow), pan }, .25);
+        const ready2 = age > (s.sing ? 5.5 : 2.6) && (went > 40 || age > 9); if (d < full * .115) { if (ready2) stay += dt; if (stay > .42) reach(); } else stay = Math.max(0, stay - dt);
+      }
+      stand(clamp((cam.k - 1.25) / .5, 0, 1));
+    },
+    dig(dt, t) {
+      const big = Math.max(air.width, air.height), fl = 1 + Math.sin(t / 170) * .015;
+      for (const l of lit) { const q = scr(...l.at); hole(q.x * K, q.y * K, Math.max(1, l.r * big * fl * Math.min(1.6, T.k * .75 + .25)), .94); }
+      if (!phase) { for (const e of EYES) { const q = scr(...e); hole(q.x * K, q.y * K, big * mix(.045, .075, .5 + Math.sin(t / 900) * .5), .85); } }
+      if (owls) { hole(pool.x * K, pool.y * K, Math.max(1, big * .185 * pool.k)); for (const e of EYES) { const q = scr(...e); hole(q.x * K, (q.y + full * .012) * K, big * .075, .8 * owls); cone(e, .42 * owls * pool.k, 'dig'); } }
+    },
+    over(dt, t) {
+      pen.globalCompositeOperation = 'lighter';
+      const wink = !phase ? .55 + .45 * Math.sin(t / 620) : 1; for (const [i, e] of EYES.entries()) { const q = scr(...e), on = !phase ? (e === eye ? 1 : .5) : 1; for (const s of i ? [-.011, .010] : [-.0085, .0095]) glow(q.x + s * sizes().w * T.k, q.y, full * (!phase ? .02 : .019), '255,244,214', (!phase ? .5 : .72) * wink * on); glow(q.x, q.y, full * .085, '255,238,200', (!phase ? .16 : .2) * wink * on); }
+      if (owls && pool.k > .02) { for (const e of EYES) cone(e, .13 * owls * pool.k, 'lit'); glow(pool.x, pool.y, full * .185, '255,248,226', .2 * pool.k); }
+      for (const l of lit) { const q = scr(...l.at); glow(q.x, q.y, full * l.r, '255,248,226', .13); }
+      /* 還沒找到的東西，自己透出一點光；聲音像水紋一樣傳出來 */
+      if (phase === 2) { const q = target(), s = spec[at], more = clamp(age / 7, 0, 1); glow(q.x, q.y, full * mix(.045, .085, more), s.color, mix(.3, .62, more) * (.72 + .28 * Math.sin(t / 420))); }
+      pen.globalCompositeOperation = 'source-over';
+      for (const r of rings) { const q = scr(r.x, r.y), k = r.a / 2.4; pen.lineWidth = 1.7; for (let i = 0; i < 2; i++) { const rr = (full * (.02 + .15 * k) - i * 13) * K; if (rr <= 1) continue; pen.strokeStyle = `rgba(255,246,222,${(1 - k) * .42 * (i ? .5 : 1)})`; pen.beginPath(); pen.arc(q.x * K, q.y * K, rr, 0, TAU); pen.stroke(); } }
+    },
+    teach() { if (!phase) { const e = scr(...eye); return ['tap', e.x, e.y]; } if (phase === 2 && age > 5) { const q = target(); return ['tap', q.x, q.y]; } return ['', -99, -99]; },
+    skip() { if (!phase) wake(); else if (phase === 2) { const q = target(); hand.fresh = true; hand.x = q.x; hand.y = q.y; stay = 1; pool.x = q.x; pool.y = q.y; } } };
+  /* 貓頭鷹眼睛到光圈的那一長束光 */
+  function cone(e, a2, how) {
+    const q = scr(...e), x = q.x * K, y = q.y * K, px = pool.x * K, py = pool.y * K, d = Math.hypot(px - x, py - y); if (d < 8) return; const nx = -(py - y) / d, ny = (px - x) / d, r = Math.max(air.width, air.height) * .13 * pool.k, r0 = 3 * K;
+    const g = pen.createLinearGradient(x, y, px, py); if (how === 'dig') { g.addColorStop(0, `rgba(0,0,0,${a2})`); g.addColorStop(1, `rgba(0,0,0,${a2 * .55})`); } else { g.addColorStop(0, `rgba(255,246,218,${a2 * 1.7})`); g.addColorStop(.75, `rgba(255,246,218,${a2 * .7})`); g.addColorStop(1, 'rgba(255,246,218,0)'); }
+    pen.fillStyle = g; const n = lite ? 3 : 7, a0 = pen.globalAlpha; pen.globalAlpha = a0 * 1.7 / n; for (let i = 0; i < n; i++) { const w2 = 1.12 - i * .84 / n; pen.beginPath(); pen.moveTo(x + nx * r0, y + ny * r0); pen.lineTo(px + nx * r * w2, py + ny * r * w2); pen.lineTo(px - nx * r * w2, py - ny * r * w2); pen.lineTo(x - nx * r0, y - ny * r0); pen.closePath(); pen.fill(); } pen.globalAlpha = a0;
+  }
+  return a;
+};
+/* 牆上那個人影：妳的圖裡本來就有，鏡頭拉近時換成清楚的那一張 */
+const MAN = () => tall() ? [.4436, .715, 2.7, .5, .36] : [.4436, .715, 2.5, .5, .4];
+function standing(man) {
+  man.src = prop('singer'); man.alt = ''; man.draggable = false; man.className = 'thing fogman'; cast.append(man);
+  return (a, back = 0) => { const f = scr(.4436 + back * .012, .7446 - back * .004), high = .0424 * sizes().h * T.k * near.s * (1 - back * .16); man.style.transform = `translate(${f.x - high * .235}px,${f.y - high}px) scale(${high / 560})`; man.style.opacity = a; };
+}
+/* 手環：畫在畫面上的。編號是客人自己的（跟著巴士走的人才有），名字被雨水泡糊了 */
+function band(x, y, r, { a = 1, tilt = 0, shut = 1, words = true } = {}) {
+  const u = r * K; if (u < 1 || a <= .02) return; pen.save(); pen.globalAlpha = a; pen.translate(x * K, y * K); pen.rotate(tilt); const ry = u * .36, wide = u * .3, gap = (1 - shut) * .5;
+  const metal = (dark) => { const g = pen.createLinearGradient(-u, 0, u, 0); (dark ? [[0, '#1d262b'], [.5, '#39464c'], [1, '#161d21']] : [[0, '#39454b'], [.18, '#8d9a9d'], [.4, '#59676c'], [.62, '#c3cdce'], [.8, '#6b787c'], [1, '#2c363b']]).forEach(([k, c]) => g.addColorStop(k, c)); return g; };
+  const half = (from, to, dark) => { pen.beginPath(); pen.ellipse(0, -wide / 2, u, ry, 0, from, to); pen.ellipse(0, wide / 2, u, ry, 0, to, from, true); pen.closePath(); pen.fillStyle = metal(dark); pen.fill(); cloth(.5 * a * a); };
+  half(PI + gap, TAU - gap, true); half(0, PI, false);
+  pen.lineWidth = Math.max(.6, u * .012); for (const s of [-1, 1]) { pen.beginPath(); pen.ellipse(0, s * wide / 2, u, ry, 0, 0, PI); pen.strokeStyle = s < 0 ? 'rgba(236,246,248,.55)' : 'rgba(6,10,12,.7)'; pen.stroke(); }
+  if (words && u > 30) { const no = trip.mode === 'route' && trip.no || '110583201', q = u * .155; pen.fillStyle = 'rgba(12,18,21,.82)'; pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.font = `500 ${q}px "Noto Serif TC",serif`;
+    [...no].forEach((c, i) => { const k = (i - (no.length - 1) / 2) / no.length * 1.3, px = Math.sin(k) * u * .96, py = Math.cos(k) * ry; pen.save(); pen.translate(px, py - wide * .14); pen.transform(Math.cos(k), -Math.sin(k) * .36, 0, 1, 0, 0); pen.fillText(c, 0, 0); pen.restore(); });
+    pen.globalAlpha = a * .5; for (let i = 0; i < 3; i++) { const k = (i - 1) * .24, px = Math.sin(k) * u * .96, py = Math.cos(k) * ry + wide * .23; const g = pen.createRadialGradient(px, py, 0, px, py, q * .72); g.addColorStop(0, 'rgba(12,18,21,.75)'); g.addColorStop(1, 'rgba(12,18,21,0)'); pen.fillStyle = g; pen.fillRect(px - q, py - q, q * 2, q * 2); } }
+  pen.restore();
+}
+/* 跟唱歌的人說完話：他聽見、回答，然後走進霧裡，只留下手環 */
+acts.霧裡的人 = () => {
+  const man = new Image(), stand = standing(man), s = step, spot = [.4436, .7475]; let gone = 0, away = 0, beat = 0, lit = 0, got = null; hold(...MAN());
+  const voice = s.sings ? sing('eagle', { vol:.4, f:2600, echo:.35, from:26.2 }) : null; if (voice) { rainLoud(.12); soon(2600, () => voice.to({ vol:.78, f:12000 }, 1.6)); }
+  tell(s.say[0], ''); if (s.say[1]) tell(s.say[1]);
+  tell(null, '', () => soon(s.sings ? 7000 : 2600, leave));
+  function leave() { if (away) return; away = 1; busyTill = 0; if (voice) voice.to({ vol:.05, f:700 }, 1.6); for (let i = 0; i < 5; i++) soon(200 + i * 520, () => au.step(false, .4)); want.fog = .74; soon(1700, () => { if (voice) voice.stop(1.4); tell(s.last[0], ''); tell(s.last[1], HOW.手環, () => { lit = .01; au.ring(.5); act.skip = () => go('手環'); got = tag(HOW.手環, '', spot, () => go('手環'), true); }); }); }
+  return { off() { if (voice) voice.stop(.8); }, skip:() => { if (!away) leave(); }, state:() => ({ away, lit }),
+    down() { if (lit && dist(hand.x, hand.y, scr(...spot).x, scr(...spot).y) < 90) go('手環'); },
+    frame(dt) { hold(...MAN()); if (away) gone = Math.min(1, gone + dt / 2.6); if (lit) lit = Math.min(1, lit + dt); stand(1 - gone, gone); if (s.hurts && !away) { beat -= dt; if (beat < 0) { beat = 1.15; au.heart(.62); } } },
+    dig(dt, t) { const q = scr(.4436, .724), big = Math.max(air.width, air.height); if (gone < .99) hole(q.x * K, q.y * K, big * (.24 - .1 * gone) * (1 + Math.sin(t / 170) * .015), .96 * (1 - gone)); if (lit) { const p = scr(...spot); hole(p.x * K, (p.y + 26) * K, big * .085 * lit, .8); } },
+    over(dt, t) { if (gone) { const q = scr(.4436, .7205), rr = sizes().h * T.k * .052; for (let i = 0; i < 3; i++) glow(q.x, q.y, rr, '139,152,160', .62 * gone); } /* 他走了，霧把那裡補起來 */
+      if (!lit) return; const p = scr(...spot); band(p.x, p.y, Math.max(13, sizes().h * T.k * .0062), { a:lit, tilt:-.12, words:false }); pen.globalCompositeOperation = 'lighter'; glow(p.x, p.y, 70, '255,240,208', (.26 + .16 * Math.sin(t / 430)) * lit); },
+    teach:() => lit ? ['tap', scr(...spot).x, scr(...spot).y] : ['', -99, -99] };
+};
+/* 手環拿在手上。兩個選擇就放在手環旁邊 */
+const bandAt = () => ({ x:W * .5, y:H * (H < 520 ? .33 : tall() ? .34 : .37), r:Math.min(W * .3, H * (H < 520 ? .2 : .19), 190) });
+acts.撿手環 = () => {
+  let up = 0; hold(...MAN()); au.ring(.8); speak(step.say, step.ask, step.picks.map(([a, b, to], i) => [a, b, to, () => { const q = bandAt(); return { x:q.x + (i ? 1 : -1) * (tall() ? W * .23 : Math.min(W * .26, 330)), y:tall() ? q.y + q.r * .86 : H < 520 ? q.y + q.r * .5 : q.y + q.r * .7 }; }]));
+  return { frame(dt) { hold(...MAN()); up += (1 - up) * Math.min(1, dt * 2.6); }, dig() { const q = bandAt(); hole(q.x * K, q.y * K, q.r * 2.1 * K * up, .55); },
+    over(dt, t) { const q = bandAt(); pen.globalCompositeOperation = 'lighter'; glow(q.x, q.y, q.r * 2, '226,238,240', .13 * up); pen.globalCompositeOperation = 'source-over'; band(q.x, q.y + (1 - up) * 90 + Math.sin(t / 900) * 4, q.r * mix(.5, 1, up), { a:up, tilt:-.1 + Math.sin(t / 1300) * .04 }); } };
+};
+/* 戴上：扣住的那一下，霧就圍過來；有人喊那個名字，你的眼睛自己轉了過去 */
+acts.戴手環 = () => {
+  let shut = 0, up = 1, turn2 = 0, go2 = false, beat = .8; const a = MAN(), b = tall() ? [.6, .6, 2, .5, .4] : [.72, .58, 1.9, .5, .42]; hold(...a);
+  soon(420, () => { shut = .01; }); tell(step.say[0], ''); soon(760, () => { au.ring(1.4); au.wood(.8); });
+  tell(step.say[1], '', () => { want.fog = .8; }); tell(step.say[2], '', () => { go2 = true; au.gust(); }); finish();
+  return { frame(dt) { if (shut) shut = Math.min(1, shut + dt * 3); if (go2) { turn2 += (1 - turn2) * Math.min(1, dt * 1.5); up += (0 - up) * Math.min(1, dt * 1.8); } const k = turn2; hold(...a.map((v, i) => mix(v, b[i], k)), Math.sin(k * PI) * 26, 0); beat -= dt; if (beat < 0 && up > .1) { beat = go2 ? .7 : 1.1; au.heart(go2 ? .9 : .5); } },
+    dig() { const q = bandAt(); if (up > .02) hole(q.x * K, q.y * K, q.r * 2 * K * up, .5); if (go2) hole(W * .5 * K, H * .38 * K, Math.max(W, H) * .2 * K * turn2, .6); },
+    over() { const q = bandAt(); band(q.x, q.y, q.r * mix(1, .84, shut), { a:up, tilt:-.1, shut:mix(.25, 1, shut) }); } };
+};
+/* 放在貓頭鷹腳下：鏡頭跟著手環過去，那束光轉過來照著它 */
+acts.放手環 = () => {
+  let k = 0, lay2 = 0; const a = MAN(), b = tall() ? [.12, .56, 1.35, .42, H < 720 ? .22 : .29] : [.12, .56, 1.45, .3, .4], eye = [.0665, .5165], foot = [.118, .636];
+  tell(step.say[0], ''); soon(1900, () => { lay2 = .01; au.ring(.9); }); tell(step.say[1], '', () => { want.fog = .16; sfxPlay('bird', SFX_VOL.bird, .9); }); finish();
+  return { frame(dt) { k += (1 - k) * Math.min(1, dt * 1.35); if (lay2) lay2 = Math.min(1, lay2 + dt * .8); hold(...a.map((v, i) => mix(v, b[i], k))); },
+    dig() { const p = scr(...foot), e = scr(...eye), big = Math.max(air.width, air.height); hole(p.x * K, p.y * K, big * .2 * k); hole(e.x * K, e.y * K, big * .1 * k, .9); },
+    over(dt, t) { const p = scr(...foot), e = scr(...eye), r = Math.max(15, sizes().h * T.k * .017), q = bandAt(), m = clamp(k * 1.25, 0, 1), up = 1 - m;
+      pen.globalCompositeOperation = 'lighter'; for (const s of [-.0085, .0095]) glow(e.x + s * sizes().w * T.k, e.y, Math.max(W, H) * .03, '255,244,214', .75 * k); if (lay2) { const x = e.x * K, y = e.y * K, px = p.x * K, py = p.y * K, d = Math.hypot(px - x, py - y) || 1, nx = -(py - y) / d, ny = (px - x) / d, w = Math.max(W, H) * .062 * K, g = pen.createLinearGradient(x, y, px, py); g.addColorStop(0, `rgba(255,246,218,${.4 * lay2})`); g.addColorStop(1, `rgba(255,246,218,${.16 * lay2})`); pen.fillStyle = g; pen.beginPath(); pen.moveTo(x + nx * 3, y + ny * 3); pen.lineTo(px + nx * w, py + ny * w); pen.lineTo(px - nx * w, py - ny * w); pen.lineTo(x - nx * 3, y - ny * 3); pen.closePath(); pen.fill(); glow(p.x, p.y, Math.max(W, H) * .1, '255,246,218', (.3 + .06 * Math.sin(t / 500)) * lay2); }
+      pen.globalCompositeOperation = 'source-over'; band(mix(p.x, q.x, up * up), mix(p.y, q.y, up), mix(r, q.r, up * up), { tilt:mix(.1, -.1, up), words:up > .3 }); } };
+};
+/* ───── 小麻糬唱的歌：用到才下載，遠近、清不清楚都可以調 ───── */
+const SONGS = { eagle:'assets/sfx/song_eagle.mp3', satria:'assets/sfx/song_satria.mp3' }, songs = {};
+let singing = 0; /* 有人在唱歌的時候，風會自己變小 */
+function loadSong(n) {
+  if (!songs[n]) songs[n] = typeof SFX === 'undefined' || !SFX.ctx ? Promise.resolve(null) : fetch(SONGS[n]).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => SFX.ctx.decodeAudioData(b, ok, no))).catch(() => { delete songs[n]; return null; });
+  return songs[n];
+}
+/* vol 多大聲、f 越小越悶（像隔著霧）、echo 回音、from 從第幾秒唱起。拿回來的東西可以 to（慢慢變）、stop（停） */
+function sing(name, { vol = .3, f = 9000, echo = 0, from = 0, pan = 0, loop = true, to = 0 } = {}) {
+  let dead = false, n = null; singing++; place.dataset.song = '1'; const goal = { vol, f, pan };
+  loadSong(name).then(buf => {
+    if (dead || !buf || SFX.ctx.state !== 'running') return; const c = SFX.ctx, src = c.createBufferSource(), low = c.createBiquadFilter(), g = c.createGain(), side = c.createStereoPanner ? c.createStereoPanner() : c.createGain(), t = c.currentTime;
+    src.buffer = buf; src.loop = loop; if (to) src.loopEnd = to; low.type = 'lowpass'; low.frequency.value = goal.f; low.Q.value = .4; g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(goal.vol, t, .5); if (side.pan) side.pan.value = goal.pan;
+    src.connect(low).connect(g).connect(side).connect(c.destination);
+    if (echo) { const d = c.createDelay(1), back = c.createGain(), wet2 = c.createGain(); d.delayTime.value = .31; back.gain.value = .42; wet2.gain.value = echo; g.connect(d); d.connect(back).connect(d); d.connect(wet2).connect(side); }
+    src.start(t, from % buf.duration); n = { src, low, g, side };
+  });
+  return {
+    to(o, slow = .4) { Object.assign(goal, o); if (!n) return; const t = SFX.ctx.currentTime; if (o.vol !== undefined) n.g.gain.setTargetAtTime(o.vol, t, slow); if (o.f) n.low.frequency.setTargetAtTime(o.f, t, slow); if (o.pan !== undefined && n.side.pan) n.side.pan.setTargetAtTime(o.pan, t, slow); },
+    stop(slow = .4) { if (dead) return; dead = true; if (--singing < 1) delete place.dataset.song; if (!n) return; const t = SFX.ctx.currentTime; n.g.gain.cancelScheduledValues(t); n.g.gain.setValueAtTime(n.g.gain.value, t); n.g.gain.setTargetAtTime(0, t, slow); try { n.src.stop(t + slow * 6 + .1); } catch (e) {} },
+    playing:() => !!n && !dead,
+  };
+}
+
+/* 場景裡的歌聲：寫在那一段的 song 裡。wait 過多久才唱、until 唱幾秒就停（想不起來了） */
+let tune = null;
+function tuneOn(s) { tuneOff(); if (!s) return; loadSong(s.name); const mine2 = tune = { v:null }; later2(s.wait || 0, () => { if (tune !== mine2) return; mine2.v = sing(s.name, s); if (s.until) later2(s.until * 1000, () => { if (tune === mine2) mine2.v.stop(.06); }); }); }
+function tuneOff() { if (tune && tune.v) tune.v.stop(.5); tune = null; }
+const later2 = (ms, what) => setTimeout(what, ms);
+
+/* ───── 記住你在每個地方聽見什麼、說了什麼：最後印成你自己的試魂卡 ─────
+   句子都在上面的 SOUL。只記在自己的瀏覽器裡，不會送到別的地方 */
+const soul = (() => {
+  let all = {}, at = null, now2 = null; const key = {};
+  try { const o = JSON.parse(localStorage.getItem('mishou-soul')); if (o && typeof o === 'object') all = o; } catch (e) {}
+  for (const k in SAY) for (const s of [].concat(SAY[k])) key[s] = k;
+  const save = () => { try { localStorage.setItem('mishou-soul', JSON.stringify(all)); } catch (e) {} };
+  function begin(name) { at = SOUL[name] && SOUL[name].聽 ? name : null; now2 = at ? { 過:[], 聽:'', 說:'' } : null; }
+  function mark(k) { if (!now2) return; const s = SOUL[at]; if (!now2.過.includes(k)) now2.過.push(k); if (s.聽[k]) now2.聽 = s.聽[k]; if (s.說[k]) now2.說 = s.說[k]; }
+  const read = say => { if (now2) for (const s of [].concat(say)) if (typeof s === 'string' && key[s]) mark(key[s]); };
+  function keep2() { if (!now2) return; all[at] = { ...now2, 編號:trip.mode === 'route' ? trip.no : (all[at] || {}).編號 || '' }; save(); now2 = null; }
+  /* 闇島：被咬走的字，在卡片上就是一個洞 */
+  function dark(letters, eaten) { if (now2) { now2.句 = letters.map((c, i) => eaten.has(i) ? '\u3000' : c).join(''); now2.掉 = letters.filter((c, i) => eaten.has(i)).join('、'); } }
+  /* 打鬥沒有在場景裡走，打完才記 */
+  function visit(name, k) { begin(name); if (!now2) return; mark('開始'); if (k) mark(k); keep2(); }
+  const asks = name => { const r = all[name], s = SOUL[name]; return [...(s.放 || []).filter(o => !o.要 || o.要.some(k => r.過.includes(k))).slice(0, 3), ...(s.放 ? [SOUL.沒有] : [])]; };
+  function view(name) {
+    const r = all[name], s = SOUL[name]; if (!r || !s) return null; const o = r.放 !== undefined ? asks(name)[r.放] : null;
+    return { 地方:name, 圖:s.圖, 暗:s.暗, 看:o && o.看 || s.看, 編號:r.編號, 問:s.放 && !o ? asks(name).map(x => x.題) : null, 句:r.句 !== undefined ? r.句 : o ? o.句 : '', 出處:r.句 !== undefined ? '' : o ? o.出處 : '',
+      欄:[[SOUL.欄[0], r.聽], [SOUL.欄[1], r.說], r.句 !== undefined ? [SOUL.欄[3], r.掉 || SOUL.沒少] : [SOUL.欄[2], o ? o.寫 || o.題 : '']].filter(x => x[1] || s.放 && !o) };
+  }
+  window.mishouSoul = { get:view, list:() => [...RING, FAR].filter(z => all[z] && SOUL[z]), choose(name, i) { all[name].放 = i; save(); return view(name); }, visit, say:SOUL };
+  return { begin, mark, read, keep:keep2, dark, hear:mark };
+})();
 /* ───── 畫面：雨、霧、黑、光 ───── */
 let W = 0, H = 0, K = 1, last = 0;
 const tall = () => H > W;
@@ -3000,7 +3380,7 @@ function layout(moved) {
 }
 /* 畫面裡的選擇：放在它該在的地方，不出畫面、不互相擋住 */
 function seat() {
-  const top = roof(), low = Math.max(top + 120, (words.offsetTop || H * .7) - 6);
+  const top = roof(), low = Math.max(top + 120, (words.offsetTop || H * .7) - (H < 520 ? 6 : 14));
   const box = tags.map(t => { const s = typeof t.at === 'function' ? t.at() : scr(t.at[0], t.at[1]), w = t.b.offsetWidth, h = t.b.offsetHeight; return { t, w, h, x:clamp(s.x - w / 2, 10, W - w - 10), y:clamp(s.y - 18, top, low - h) }; });
   for (let n = 0; n < 24; n++) { let free = true;
     for (let i = 0; i < box.length; i++) for (let j = i + 1; j < box.length; j++) { const a = box[i], b = box[j], ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) + 8, oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) + 6;
@@ -3036,6 +3416,7 @@ function draw(t) {
     if (act.teach && idle > 1.6 && !ghost.classList.contains('on')) { const [how, x, y] = act.teach(); ghost.className = how + ' on'; ghost.style.left = x + 'px'; ghost.style.top = y + 'px'; }
     if (act.skip && idle > 14) ease.classList.add('on');
   }
+  lean3(dt, t, calm);
   pen.globalCompositeOperation = 'source-over'; pen.globalAlpha = 1;
   pen.clearRect(0, 0, w, h);
   if (act && act.frame) act.frame(dt, t);
@@ -3282,7 +3663,7 @@ const put = (e, [x, y, w, h], fs) => { Object.assign(e.style, { left:x + 'px', t
 function layPage(S, n, read) {
   const l = make('news-leaf'), P = NEWS[NAMES[n]]; put(l, [0, 0, S.w, S.h]);
   for (const it of S.pages[n]) {
-    if (it.k === '頭') { const e = put(make('news-top', l), it.r); make('v', e, '靡獸國', 'b'); make('v', e, '餘火節', 'i'); continue; }
+    if (it.k === '頭') { const e = put(make('news-top', l), it.r); make('v', e, '靡獸國日報', 'b'); make('v', e, '餘火節', 'i'); continue; }
     if (it.k === '簽' || it.k === '橫') { put(make('news-label', l, it.t), it.r); continue; }
     if (it.k === '邊') { put(make('news-label v', l, it.t), it.r); continue; }
     if (it.k === '填') { const [t, p] = NEWS.填[it.id], e = put(make('news-fill v', l), it.r); make('', e, t, 'b').style.fontSize = it.hs + 'px'; make('', e, p, 'p').style.fontSize = it.fs + 'px'; continue; }
@@ -3326,7 +3707,7 @@ acts.挑書籤 = () => {
   function back2() { near = -1; au.paper(.4); place.classList.remove('near'); ask(); }
   function keep2() { busy = true; speak([], MARKSAY.怎麼收, [[MARKSAY.藏[0], '', () => away2('藏')], [MARKSAY.拿[0], '', () => away2('拿')]]); seat2(); }
   function away2(how) {
-    if (over) return; const b = all[near]; seat2(); over = true; au.fold(); place.classList.remove('near'); speak([MARKSAY[how][1]], '', []); beginTrip({ free:how === '藏', start:names[near] }, '書籤');
+    if (over) return; const b = all[near]; seat2(); over = true; au.fold(); place.classList.remove('near'); speak([MARKSAY[how][1]], '', []); beginTrip({ free:how === '藏', start:names[near] }, '試魂卡');
     b.style.transition = 'transform 1.3s cubic-bezier(.5,0,.8,.5),opacity 1.1s .2s'; b.style.transform = how === '藏' ? `translate(${W * .7 - 100}px,${H * .85 - 100}px) rotate(38deg) scale(.16)` : `translate(${W / 2 - 200}px,${H * .85 - 200}px) rotate(-6deg) scale(.24)`; b.style.opacity = 0; soon(2900, () => go('查驗'));
   }
   all.forEach((b, i) => { b.style.transform = `translate(${W / 2 - 200}px,${H}px) scale(.24)`; soon(60 + i * 90, () => b.classList.add('on')); }); speak([], '', []); soon(80, () => { seat2(); au.turn(); }); soon(still ? 100 : 1300, ask);
@@ -3405,7 +3786,7 @@ acts.讀報紙 = () => {
   function leave() {
     if (busy) return; busy = true; over = true; picked.push(near.id); near = null; au.fold(); speak([], '', []); place.classList.remove('near');
     sheet.style.transition = 'transform .8s cubic-bezier(.6,0,.9,.6)'; sheet.style.transform = `translate(${W / 2 - S.w * .16}px,${H * 1.08}px) scale(.32) rotate(-9deg)`;
-    soon(still ? 0 : 780, () => { rainLoud(1); beginTrip(fateOf(picked), '報紙'); go('查驗'); });
+    soon(still ? 0 : 780, () => { rainLoud(1); beginTrip(fateOf(picked), '靡獸國日報'); go('查驗'); });
   }
   const me = {
     skip:null,
@@ -3540,7 +3921,7 @@ map3.addEventListener('click', e => {
 /* 兩場打鬥：玩過、離開，就算走完這一站（輸贏都算，不會卡住）；剛進去就出來不算 */
 { const room = $('game-room'); let since = 0; if (room) new MutationObserver(() => {
   const on = room.classList.contains('open'); if (on && !since) since = performance.now();
-  else if (!on && since) { const enough = performance.now() - since > (window.mishouEnough || 20000) || /打不開|斷了/.test($('game-wait').textContent); since = 0; const z = stopNow(); if (z === '霏煙' || z === '衛霓') { if (enough) { trip.played = z; leftStop(); } else setTimeout(() => { if (!here && !trip.moving) sayMap(fill(TRIP.到了)); }, 900); } }
+  else if (!on && since) { const enough = performance.now() - since > (window.mishouEnough || 20000) || /打不開|斷了/.test($('game-wait').textContent); since = 0; const z = stopNow(); if (z === '霏煙' || z === '衛霓') { if (enough) { if (z === '霏煙') window.mishouSoul.visit(z); trip.played = z; leftStop(); } else setTimeout(() => { if (!here && !trip.moving) sayMap(fill(TRIP.到了)); }, 900); } }
 }).observe(room, { attributes:true, attributeFilter:['class'] }); }
 
 /* ───── 雨夜 ⇄ 地圖 ───── */
@@ -3554,6 +3935,48 @@ again.addEventListener('click', e => {
 });
 paintTrip();
 window.mishouTrip = () => ({ mode:trip.mode, at:trip.at, order:[...trip.order], now:stopNow(), moving:trip.moving, played:trip.played });
+/* ───── 手感：玻璃、水紋、滑鼠的光、手機輕輕震一下 ───── */
+/* 有字的時候才有玻璃；字變多變少，玻璃是長高、縮矮，不是跳一下 */
+let glassHigh = 0;
+function glassFit() {
+  const full = !!(sayBox.textContent || askBox.textContent || pickBox.firstChild), was = words.classList.contains('full'), h = words.offsetHeight; words.classList.toggle('full', full);
+  if (full && was && glassHigh && Math.abs(h - glassHigh) > 3 && !still) { words.style.setProperty('--rise-time', '0s'); words.style.setProperty('--rise', h - glassHigh + 'px'); void words.offsetWidth; words.style.setProperty('--rise-time', '.5s'); words.style.setProperty('--rise', '0px'); }
+  if (full) glassHigh = h;
+}
+new MutationObserver(glassFit).observe(words, { childList:true, subtree:true, characterData:true });
+/* 按鈕：滑鼠在哪裡，光就在哪裡；按下去有一圈水紋 */
+const PRESS = '#place-picks button,#place-back,#place-ease,#place-door button,#feiyan-door button,#card-box button,#game-back';
+addEventListener('pointermove', e => { const b = e.pointerType !== 'touch' && e.target.closest && e.target.closest(PRESS); if (!b) return; const r = b.getBoundingClientRect(); b.classList.add('press'); b.style.setProperty('--mx', e.clientX - r.left + 'px'); b.style.setProperty('--my', e.clientY - r.top + 'px'); }, { passive:true });
+addEventListener('pointerdown', e => {
+  const b = e.target.closest && e.target.closest(PRESS); if (!b || still) return; const r = b.getBoundingClientRect(); b.classList.add('press');
+  for (let i = 0; i < 2; i++) { const d = document.createElement('i'); d.className = 'drip'; d.setAttribute('aria-hidden', 'true'); d.style.setProperty('--x', e.clientX - r.left + 'px'); d.style.setProperty('--y', e.clientY - r.top + 'px'); b.append(d); setTimeout(() => d.remove(), 950); }
+}, { passive:true });
+/* 手機：東西碰到、敲到、心跳，手上也感覺得到（安卓才有，蘋果手機沒有開放） */
+const feel = p => { if (hand.touch && !still && navigator.vibrate && here) try { navigator.vibrate(p); } catch (e) {} };
+for (const [k, p] of Object.entries({ thud:26, wood:9, clink:[14, 40, 10], catch:16, splash:12, bite:7, heart:[22, 190, 14], buzz:[40, 60, 40], fold:10, turn:8 })) { const f = au[k]; au[k] = (...a) => { feel(p); return f(...a); }; }
+/* 站在那裡看：滑鼠往哪邊，圖就往反方向讓一點點；手機沒有滑鼠，自己慢慢飄 */
+function lean3(dt, t, calm) {
+  const on = here.pic && !act && !here.fog && !veil && step && !step.find && !step.lake && !step.glare && !calm && !lite && !still && !place.classList.contains('reading');
+  if (act || !here.pic) { if (near.s !== 1 || near.x || near.y) { near.s = 1; near.x = near.y = 0; pic.style.translate = pic.style.scale = ''; } return; }
+  const goal = on ? 1.03 : 1, go = Math.min(1, dt * 1.5), room = .013, mouse = hand.fresh && !hand.touch, gx = on ? (mouse ? .5 - hand.x / W : Math.sin(t / 5200) * .5) * 2 * room * W : 0, gy = on ? (mouse ? .5 - hand.y / H : Math.cos(t / 7100) * .4) * 2 * room * H : 0;
+  if (!on && near.s === 1 && !near.x) return;
+  const before = near.s; near.s += (goal - near.s) * go; if (Math.abs(near.s - goal) < .0004) near.s = goal; near.x += (gx - near.x) * Math.min(1, dt * 2.6); near.y += (gy - near.y) * Math.min(1, dt * 2.6);
+  if (!on && near.s === 1 && Math.hypot(near.x, near.y) < .4) near.x = near.y = 0;
+  const most = (near.s - 1) / 2, x = clamp(near.x, -most * W, most * W), y = clamp(near.y, -most * H, most * H);
+  pic.style.scale = near.s; pic.style.translate = `${(x - most * W).toFixed(2)}px ${(y - most * H).toFixed(2)}px`; if (before !== near.s && tags.length) seat();
+}
+/* 地圖卡片開著的時候：直接點別的光點就換過去，不用先關；手機左右滑也可以換 */
+{ const card = $('textscape'), inner = $('ts-inner'), hots = [...document.querySelectorAll('.hot')]; let at = -1, sx = 0, sy = 0, slid = 0;
+  const under = (x, y) => hots.find(h => { const r = h.getBoundingClientRect(); return Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2) < Math.max(27, r.width * .6); });
+  const mark = () => { const open2 = card.classList.contains('open'), a = inner.getBoundingClientRect(); hots.forEach((h, i) => { const r = h.getBoundingClientRect(), hid = r.bottom + 26 > a.top - 8 && r.left < a.right; h.classList.toggle('looking', open2 && i === at && !hid); }); };
+  hots.forEach((h, i) => h.addEventListener('click', () => { const was = card.classList.contains('open') && at >= 0 && at !== i; at = i; requestAnimationFrame(() => { if (was) { inner.classList.remove('next'); void inner.offsetWidth; inner.classList.add('next'); } mark(); }); }));
+  new MutationObserver(mark).observe(card, { attributes:true, attributeFilter:['class'] }); addEventListener('resize', mark);
+  card.addEventListener('click', e => { if (e.target.closest('button') || !card.classList.contains('open')) return; if (performance.now() - slid < 500) { e.stopPropagation(); return; } const h = under(e.clientX, e.clientY); if (h && h !== hots[at] && h.getAttribute('aria-disabled') !== 'true' && !h.classList.contains('stop-far')) { e.stopPropagation(); inner.style.setProperty('--way', 1); h.click(); return; } if (!h && !e.target.closest('#ts-inner')) closeZone(); /* 點旁邊空白的地方，卡片就收起來 */ }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !here && card.classList.contains('open') && !document.querySelector('#game-room.open,#cards.open')) closeZone(); });
+  card.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; }, { passive:true });
+  card.addEventListener('pointerup', e => { const dx = e.clientX - sx, dy = e.clientY - sy; if (e.pointerType === 'mouse' || Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6 || at < 0 || trip.mode === 'route') return; slid = performance.now(); inner.style.setProperty('--way', dx < 0 ? 1 : -1); hots[(at + (dx < 0 ? 1 : hots.length - 1)) % hots.length].click(); });
+  card.style.touchAction = 'pan-y';
+}
 /* ▲引擎 */
 })();
 </script>
@@ -3566,6 +3989,8 @@ window.mishouTrip = () => ({ mode:trip.mode, at:trip.at, order:[...trip.order], 
 const WIND = {
   第一頁: .42, 雨城: .13, 地圖: .24, 忘了: .3,
   中泱: .13, 遺窠: .2, 衛霓: .18, 汎托: .26, 古奔: .14, 霧桑: .3, 闇島: .42,
+  有人在唱歌: .06,
+  音樂在放: .55, /* 小麻糬彈的音樂在放的時候，風讓一點：這是「剩幾成」，不是音量 */
   飄雨的那夜: .13,
   遊戲: .3, 遊戲有歌: .1
 };
@@ -3579,7 +4004,7 @@ function where() {
   if (warn.classList.contains('show')) return warn.classList.contains('forgot') ? '忘了' : null; /* 警告聲響的時候風先停 */
   if (document.querySelector('#game-room.open')) return song ? '遊戲有歌' : '遊戲';
   if ($('place').dataset.hush) return null;
-  if ($('place').classList.contains('open')) return $('place').getAttribute('aria-label');
+  if ($('place').classList.contains('open')) return $('place').dataset.song ? '有人在唱歌' : $('place').getAttribute('aria-label');
   if ($('p3').classList.contains('in')) return '地圖';
   if ($('p2').classList.contains('in')) return '雨城';
   return '第一頁';
@@ -3602,7 +4027,7 @@ function start() {
 function blow() {
   start();
   if (!bed || SFX.ctx.state !== 'running') return;
-  const at = where(), loud = at ? WIND[at] || 0 : 0, dark = at === '闇島' ? 420 : 9000, now = SFX.ctx.currentTime;
+  const at = where(), loud = (at ? WIND[at] || 0 : 0) * (window.mishouTune && window.mishouTune().playing ? WIND.音樂在放 : 1), dark = at === '闇島' ? 420 : 9000, now = SFX.ctx.currentTime;
   if (loud !== going) { going = loud; bed.all.gain.cancelScheduledValues(now); bed.all.gain.setTargetAtTime(loud, now, at ? .9 : .05); }
   if (dark !== dull) { dull = dark; bed.soft.frequency.setTargetAtTime(dark, now, .8); }
 }
@@ -3619,6 +4044,103 @@ document.addEventListener('visibilitychange', () => { const c = SFX.ctx; if (c) 
 })();
 </script>
 <!-- ===== 每一頁的風聲 結束 ===== -->
+
+<!-- ===== 讀完第一頁的引言，開始放小麻糬彈的〈靡獸國〉。左上角的喇叭可以開、可以關。拿掉這一整段，就沒有音樂和喇叭 ===== -->
+<style>
+#tune{--ink:rgba(222,242,250,.9);--halo:rgba(0,0,0,.6);position:fixed;z-index:70;left:max(18px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));width:46px;height:46px;padding:0;border:0;background:none;color:var(--ink);cursor:none;opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 1.2s,color .6s;-webkit-tap-highlight-color:transparent}
+#tune.on{opacity:1;visibility:visible}
+/* 後面墊一層很淡的暗影：報紙攤到喇叭底下時，白色的喇叭還看得到；黑色的畫面上看不出來 */
+#tune::before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(4,8,11,.5) 25%,transparent 70%)}#tune.day::before{display:none}#tune svg{position:relative}
+#tune svg{display:block;width:24px;height:24px;margin:11px;overflow:visible;filter:drop-shadow(0 0 5px var(--halo));transition:transform .3s}
+#tune:hover svg,#tune:focus-visible svg{transform:scale(1.12)}
+#tune:focus-visible{outline:1px solid currentColor;outline-offset:-4px;border-radius:50%}
+#tune path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:opacity .35s}
+#tune .cut{opacity:0}
+#tune[aria-pressed=false] .wave{opacity:0}#tune[aria-pressed=false] .cut{opacity:1}#tune[aria-pressed=false] svg{opacity:.72}
+#tune.playing .wave{animation:tuneBreath 3.6s ease-in-out infinite}#tune.playing .far{animation-delay:.5s}
+@keyframes tuneBreath{50%{opacity:.35}}
+/* 旁邊的小字：滑鼠碰到、或剛按下去的時候才出現 */
+#tune b{position:absolute;left:44px;top:50%;transform:translateY(-50%);white-space:nowrap;font:500 13px/1.4 'Noto Serif TC',serif;letter-spacing:.16em;color:inherit;text-shadow:0 0 8px var(--halo),0 0 2px var(--halo);opacity:0;pointer-events:none;transition:opacity .4s}
+#tune.say b,#tune:focus-visible b{opacity:1}
+@media (hover:hover){#tune:hover b{opacity:1}}
+#tune.day{position:absolute;pointer-events:auto;--ink:#263b43;--halo:rgba(255,255,255,.85)}
+@media (max-width:760px),(pointer:coarse){#tune{cursor:pointer}}
+@media (min-width:1400px){#tune svg{width:28px;height:28px;margin:9px}#tune b{font-size:15px}}
+@media (prefers-reduced-motion:reduce){#tune.playing .wave{animation:none}}
+</style>
+<script>
+(() => {
+/* ───── 想調大調小改這裡（0 是沒有，1 是最大）。沒寫到的地方就是沒有音樂：
+   走進八個地方、打鬥、警鈴，都有自己的聲音，音樂會先讓開，回到地圖再接著放 ───── */
+const MUSIC = { 第一頁: .8, 雨城: .75, 飄雨的那夜: .55, 地圖: .7 };
+const FILE = 'assets/sfx/music_mishouguo.mp3';
+const WAIT = 1200;  /* 引言最後一個字出來以後，等幾毫秒才開始 */
+const REST = 7;     /* 彈完一遍，安靜幾秒再從頭 */
+const $ = id => document.getElementById(id), box = document.createElement('button');
+let on = true, buf = null, asking = 0, node = null, pos = 0, rest = 0, ready = 0, last = '', sayTimer = 0;
+try { on = sessionStorage.getItem('mishou-tune') !== '0'; } catch (e) {}
+box.id = 'tune'; box.type = 'button';
+box.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.4v5.2h3.4l4.6 3.9V5.5L6.9 9.4z"/><path class="wave" d="M14.6 9.1a4.2 4.2 0 0 1 0 5.8"/><path class="wave far" d="M17.2 6.5a7.9 7.9 0 0 1 0 11"/><path class="cut" d="M15 9.4l5.2 5.2M20.2 9.4L15 14.6"/></svg><b></b>';
+document.body.append(box);
+function face() { box.setAttribute('aria-pressed', on); box.setAttribute('aria-label', on ? '音樂開著，按一下關掉' : '音樂關著，按一下打開'); box.lastChild.textContent = on ? '音樂　開' : '音樂　關'; }
+face();
+/* 現在是哪一個畫面 */
+function where() {
+  if ($('border-warning').classList.contains('show')) return '警鈴';
+  if (document.querySelector('#game-room.open')) return '打鬥';
+  const place = $('place'); if (place.classList.contains('open')) return place.getAttribute('aria-label');
+  if ($('p3').classList.contains('in')) return '地圖';
+  if ($('p2').classList.contains('in')) return '雨城';
+  if (!introFinished) { ready = 0; return '引言'; }
+  ready = ready || performance.now() + WAIT;
+  return performance.now() < ready ? '引言' : '第一頁';
+}
+function load() {
+  if (buf || asking || !SFX.ctx) return; asking = 1;
+  fetch(FILE).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => SFX.ctx.decodeAudioData(b, ok, no))).then(b => { buf = b; }).catch(() => { setTimeout(() => { asking = 0; }, 8000); });
+}
+function play(loud) {
+  const c = SFX.ctx, src = c.createBufferSource(), g = c.createGain(), now = c.currentTime;
+  if (pos > buf.duration - 6) pos = 0;
+  src.buffer = buf; g.gain.setValueAtTime(pos ? 0 : loud, now); if (pos) g.gain.setTargetAtTime(loud, now, .7); /* 從頭彈：第一個音就清楚；接著彈：慢慢出來 */
+  src.connect(g).connect(c.destination); src.start(0, pos);
+  const me = node = { src, g, loud, at:now };
+  src.onended = () => { if (node !== me) return; node = null; pos = 0; rest = SFX.ctx.currentTime + REST; };
+}
+function hush(slow) {
+  if (!node) return; const { src, g, at } = node, now = SFX.ctx.currentTime; node = null; pos += now - at;
+  g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(0, now, slow / 4); src.stop(now + slow);
+}
+function put(at) { /* 地圖的左上角已經有「靡獸國」三個字，喇叭就站在它旁邊 */
+  const map = at === '地圖', home = map ? $('map-title') : document.body;
+  if (box.parentNode !== home) home.append(box); /* 住進標題裡，手機上地圖自己晃的時候才會一起晃 */
+  box.classList.toggle('day', map); box.style.left = box.style.top = '';
+  if (!map) return;
+  const t = document.createRange(); t.selectNodeContents(home.querySelector('.mt1')); const r = t.getBoundingClientRect(), m = home.getBoundingClientRect();
+  box.style.left = r.right - m.left + 'px'; box.style.top = r.top - m.top + r.height / 2 - 23 + 'px';
+}
+function tick() {
+  const at = where(), loud = MUSIC[at] || 0, c = SFX.ctx;
+  if (at !== last) { last = at; put(at); if (at === '警鈴' || at === '引言') { hush(.15); pos = rest = 0; } } /* 忘光了，下次從頭彈 */
+  box.classList.toggle('on', loud > 0 && !$('textscape').classList.contains('open'));
+  if (on && (introStarted || loud)) load();
+  if (!c || c.state !== 'running') return;
+  if (!on || !loud) hush(on ? 1.6 : .5);
+  else if (!node) { if (buf && c.currentTime >= rest) play(loud); }
+  else if (node.loud !== loud) { node.loud = loud; node.g.gain.cancelScheduledValues(c.currentTime); node.g.gain.setTargetAtTime(loud, c.currentTime, .8); }
+  box.classList.toggle('playing', !!node);
+}
+box.addEventListener('pointerdown', e => e.stopPropagation());
+box.addEventListener('click', e => {
+  e.stopPropagation(); on = !on; rest = 0; face(); try { sessionStorage.setItem('mishou-tune', on ? '1' : '0'); } catch (x) {}
+  box.classList.add('say'); clearTimeout(sayTimer); sayTimer = setTimeout(() => box.classList.remove('say'), 1700); tick();
+});
+addEventListener('resize', () => put(last)); if (document.fonts) document.fonts.ready.then(() => put(last));
+setInterval(tick, 250);
+window.mishouTune = () => ({ on, at:last, playing:!!node, pos:node ? pos + SFX.ctx.currentTime - node.at : pos, loud:node ? node.loud : 0, ready:!!buf });
+})();
+</script>
+<!-- ===== 讀完引言的音樂 結束 ===== -->
 
 <!-- ===== 小螢幕上字不要疊在一起 ===== -->
 <style>
@@ -3655,9 +4177,17 @@ document.addEventListener('visibilitychange', () => { const c = SFX.ctx; if (c) 
 #cards-one img{display:block;min-height:0;max-width:100%;max-height:calc(100vh - 134px);max-height:calc(100svh - 134px);aspect-ratio:4/5;width:auto;background:#0b1418;box-shadow:0 12px 50px rgba(0,0,0,.6);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
 #cards-do{display:flex;gap:10px;justify-content:center}#cards-do .save{border-color:rgba(255,226,170,.62)!important;color:rgba(255,238,206,.98)!important}
 #cards-tell{min-height:20px;margin:10px 0 0;font-size:13px;line-height:20px;letter-spacing:.08em;text-align:center;color:rgba(206,228,236,.8)}
+#cards-ask{display:none;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:660px;text-align:center}
+#cards-ask p{margin:0;font-size:17px;line-height:1.7;letter-spacing:.08em;text-wrap:balance}#cards-ask p small{display:block;font-size:14px;color:rgba(206,228,236,.8)}
+#cards-ask div{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+#cards.asking #cards-top{z-index:2;border:0;pointer-events:none}#cards.asking #cards-shut{visibility:visible;pointer-events:auto}#cards.asking #cards-ask{display:flex}#cards.asking #cards-do,#cards.asking #cards-tell{display:none}
+#cards.asking #cards-one img{max-height:calc(100vh - 290px);max-height:calc(100svh - 290px)}
+#cards-one img{transition:opacity .45s,filter .9s}#cards-one img.mist{opacity:.08;filter:blur(14px)}
+@media (max-width:480px){#cards-ask div{display:grid;grid-template-columns:1fr 1fr;width:100%}#cards-ask div button.word{padding:7px 6px;font-size:14px;white-space:normal;text-wrap:balance}#cards.asking #cards-one img{max-height:calc(100svh - 318px)}#cards-ask p{font-size:16px}}
+@media (prefers-reduced-motion:reduce){#cards-one img{transition:none}}
 @media (max-width:760px){.cards-row{grid-template-columns:repeat(3,1fr);gap:9px}#cards-all,#cards-top{padding-left:14px;padding-right:14px}}
 @media (max-width:420px){#cards-do{gap:6px}#cards button.word{padding:8px 11px;font-size:14px;letter-spacing:.03em}}
-@media (max-height:520px) and (orientation:landscape){#cards-top{height:58px}#cards-all{top:58px}#cards-one{display:none;flex-flow:row wrap;align-content:center}#cards-one img{max-height:calc(100svh - 24px)}#cards-side{width:190px}#cards-do{flex-direction:column}.cards-row{grid-template-columns:repeat(6,1fr)}}
+@media (max-height:520px) and (orientation:landscape){#cards-top{height:58px}#cards-all{top:58px}#cards-all{padding-top:12px}#cards-all h3{margin:14px 0 9px}#cards-one{display:none;flex-flow:row wrap;align-content:center}#cards-one img{max-height:calc(100svh - 24px)}#cards-side{width:190px}#cards-do{flex-direction:column}#cards.asking #cards-one img{max-height:calc(100svh - 24px)}#cards.asking #cards-side{width:min(320px,44vw)}#cards-ask{gap:7px}#cards-ask p{font-size:14.5px;line-height:1.5}#cards-ask p small{font-size:13px}#cards-ask div{gap:6px}#cards-ask div button.word{min-height:38px;padding:4px 10px;font-size:13.5px}.cards-row{grid-template-columns:repeat(6,1fr)}}
 #card-door{pointer-events:auto;margin:6px 0 0 4px;padding:9px 8px;border:0;background:none;font:inherit;font-size:12px;letter-spacing:.14em;color:rgba(40,62,72,.82);text-shadow:0 0 10px rgba(255,255,255,.8);text-decoration:underline;text-underline-offset:5px;text-decoration-color:rgba(40,62,72,.35);cursor:none}
 #card-door:hover,#card-door:focus-visible{color:#13242b;text-decoration-color:currentColor;outline:none}
 #trip-again[hidden]+#card-door{margin-left:-8px}
@@ -3667,7 +4197,7 @@ document.addEventListener('visibilitychange', () => { const c = SFX.ctx; if (c) 
 <div id="cards" role="dialog" aria-modal="true" aria-label="圖卡" aria-hidden="true">
   <div id="cards-top"><h2>圖卡</h2><button id="cards-shut" class="word" type="button">關上</button></div>
   <div id="cards-all"></div>
-  <div id="cards-one"><img alt=""><div id="cards-side"><div id="cards-do"><button class="word save" type="button" data-do="save">存成圖片</button><button class="word" type="button" data-do="last">上一張</button><button class="word" type="button" data-do="next">下一張</button><button class="word" type="button" data-do="back">關上</button></div><p id="cards-tell" aria-live="polite"></p></div></div>
+  <div id="cards-one"><img alt=""><div id="cards-side"><div id="cards-ask"><p></p><div></div></div><div id="cards-do"><button class="word save" type="button" data-do="save">存成圖片</button><button class="word" type="button" data-do="last">上一張</button><button class="word" type="button" data-do="next">下一張</button><button class="word" type="button" data-do="back">關上</button></div><p id="cards-tell" aria-live="polite"></p></div></div>
 </div>
 <script>
 (() => {
@@ -3677,8 +4207,9 @@ const CARDS = [["q01", "短句", "闇島", "傳說，越過邊境後是巨大的
 const SAY = { 名:'圖卡', 說:'挑一張喜歡的，存成圖片帶走。', 短句:'霧中短句卡', 地理:'地理檔案卡', 鑑定:'面具水晶鑑定卡', 羊皮:'羊皮卷密件', 長按:'也可以長按圖片，存進相簿', 好了:'存好了，圖片在下載的資料夾裡' };
 const box = document.getElementById('cards'), all = document.getElementById('cards-all'), one = document.getElementById('cards-one'), img = one.querySelector('img'), tell = document.getElementById('cards-tell'), cur = document.getElementById('cur');
 const finger = matchMedia('(pointer:coarse)').matches, act = n => one.querySelector(`[data-do=${n}]`);
-let list = [], at = 0, only = false, back = null, blob = null;
-const label = c => `${SAY[c[1]]}：${c[3]}`;
+let list = [], at = 0, only = false, back = null, blob = null, turn = 0;
+const soul = () => window.mishouSoul, mine = z => soul() && soul().get(z) ? [['我的' + z, '試魂', z]] : [];
+const label = c => c[1] === '試魂' ? `${soul().say.名}：${c[2]}` : `${SAY[c[1]]}：${c[3]}`;
 /* 全部的卡：第一次打開才排，小圖滑到才下載 */
 function lay() {
   if (all.firstChild) return; const add = (tag, text, to = all) => { const e = document.createElement(tag); if (text) e.textContent = text; to.append(e); return e; };
@@ -3689,20 +4220,20 @@ function lay() {
   }
 }
 function show() {
-  const c = list[at], name = c[0]; box.classList.add('one'); blob = null; tell.textContent = finger ? SAY.長按 : '';
+  const c = list[at], name = c[0], n = ++turn; box.classList.remove('asking'); img.classList.remove('mist'); if (c[1] === '試魂') return showMine(c, n); box.classList.add('one'); blob = null; tell.textContent = finger ? SAY.長按 : '';
   img.style.background = `#0b1418 url("cards/${name}.webp") center/cover`; img.src = `cards/${name}.jpg`; img.alt = label(c); act('last').hidden = act('next').hidden = list.length < 2;
   fetch(`cards/${name}.jpg`).then(r => r.ok ? r.blob() : null).then(b => { if (list[at] === c) blob = b; }).catch(() => {}); /* 先拿好，按下去才能馬上存 */
 }
 async function save() {
-  const c = list[at], name = `靡獸國_${SAY[c[1]]}_${c[2]}_${c[0]}.jpg`, got = blob;
+  const c = list[at], name = c[1] === '試魂' ? `靡獸國_${soul().say.名}_${c[2]}.jpg` : `靡獸國_${SAY[c[1]]}_${c[2]}_${c[0]}.jpg`, got = blob; if (!got && c[1] === '試魂') return;
   /* 手機：打開分享，選「儲存影像」就進相簿；電腦：直接下載 */
   if (finger && got && navigator.canShare) { const file = new File([got], name, { type:'image/jpeg' }); if (navigator.canShare({ files:[file] })) { try { await navigator.share({ files:[file] }); return; } catch (e) { if (e.name === 'AbortError') return; } } }
   const a = document.createElement('a'); a.href = got ? URL.createObjectURL(got) : `cards/${c[0]}.jpg`; a.download = name; document.body.append(a); a.click(); a.remove(); if (got) setTimeout(() => URL.revokeObjectURL(a.href), 8000);
   tell.textContent = finger ? SAY.長按 : SAY.好了;
 }
 function open() { back = document.activeElement; box.classList.add('open'); box.setAttribute('aria-hidden', 'false'); if (cur) cur.style.display = 'none'; }
-function close() { box.classList.remove('open'); box.setAttribute('aria-hidden', 'true'); if (cur) cur.style.display = ''; setTimeout(() => { if (!box.classList.contains('open')) box.classList.remove('one'); }, 500); if (back && back.isConnected) back.focus({ preventScroll:true }); }
-function leaveOne() { if (only) return close(); box.classList.remove('one'); const b = all.querySelector(`[data-card="${list[at][0]}"]`); if (b) b.focus({ preventScroll:true }); }
+function close() { box.classList.remove('open'); box.setAttribute('aria-hidden', 'true'); if (cur) cur.style.display = ''; setTimeout(() => { if (!box.classList.contains('open')) box.classList.remove('one', 'asking'); }, 500); if (back && back.isConnected) back.focus({ preventScroll:true }); }
+function leaveOne() { if (only) return close(); box.classList.remove('one', 'asking'); if (list[at][1] === '試魂') layMine(); const b = all.querySelector(`[data-card="${list[at][0]}"]`); if (b) b.focus({ preventScroll:true }); }
 const step = n => { at = (at + n + list.length) % list.length; show(); };
 one.addEventListener('click', e => { const d = e.target.dataset.do; if (d === 'save') save(); else if (d === 'last') step(-1); else if (d === 'next') step(1); else if (d === 'back') leaveOne(); });
 document.getElementById('cards-shut').addEventListener('click', close);
@@ -3715,11 +4246,53 @@ addEventListener('keydown', e => {
 }, true);
 /* 一次看幾張：走完一個地方，拿到那個地方的圖卡；雨夜挑到的那張，也能帶走 */
 function some(cards) { if (!cards.length) return; list = cards; at = 0; only = true; open(); show(); act('save').focus({ preventScroll:true }); }
-window.mishouSlip = place => some([...CARDS.filter(c => c[2] === place && c[1] === '地理'), ...CARDS.filter(c => c[2] === place && c[1] !== '地理')]);
+window.mishouSlip = place => some([...mine(place), ...CARDS.filter(c => c[2] === place && c[1] === '地理'), ...CARDS.filter(c => c[2] === place && c[1] !== '地理')]);
 window.mishouCard = id => some(CARDS.filter(c => c[0] === id));
+/* ───── 你自己的試魂卡：在這個地方聽見什麼、說了什麼、最放不下什麼，當場印成一張 ───── */
+const pics = {}, pic = src => pics[src] || (pics[src] = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete pics[src]; ok(null); }; i.src = src; }));
+const words = window.Intl && Intl.Segmenter ? new Intl.Segmenter('zh-Hant', { granularity:'word' }) : null;
+async function print(v, wide = 1080) {
+  const c = document.createElement('canvas'), k = wide / 1080, q = c.getContext('2d'), W = 1080, H = 1350, L = 132, R = W - 132; c.width = wide; c.height = Math.round(H * k); q.scale(k, k);
+  const face = (size, weight = 400) => `${weight} ${size}px "Noto Serif TC",serif`, all2 = Object.values(v).flat(3).join('') + '試魂卡《靡獸國》第章・編號'; try { await Promise.all([300, 400, 500].map(w => document.fonts.load(face(40, w), all2))); } catch (e) {}
+  const put = (text, x, y, size, color, gap = 0, weight = 400, side = 1) => { q.font = face(size, weight); q.fillStyle = color; q.textBaseline = 'alphabetic'; const l = [...text], w = l.reduce((a, t) => a + q.measureText(t).width + gap, -gap); let at2 = side < 0 ? x - w : x; for (const t of l) { q.fillText(t, at2, y); at2 += q.measureText(t).width + gap; } return w; };
+  const wide2 = (text, size, gap, weight) => { q.font = face(size, weight); return [...text].reduce((a, t) => a + q.measureText(t).width + gap, 0); };
+  /* 換行：先在標點換，一句太長才在詞和詞中間換 */
+  const wrap = (text, size, gap, max, weight) => { const out = []; for (const para of text.split('\n')) { let line = ''; for (const part of para.match(/[^，。！？；、…]*[，。！？；、…]+|[^，。！？；、…]+/g) || []) { if (line && wide2(line + part, size, gap, weight) > max + size * .5) { out.push(line); line = ''; } if (wide2(line + part, size, gap, weight) <= max + size * .5) { line += part; continue; } const bits = words ? [...words.segment(part)].map(x => x.segment) : [...part]; for (const b of bits) { if (line && wide2(line + b, size, gap, weight) > max && !/^[，。！？；、…]/.test(b)) { out.push(line); line = ''; } line += b; } } if (line) out.push(line); } return out; };
+  /* 底：那個地方的圖，靠近你放不下的那一處 */
+  q.fillStyle = '#0a1216'; q.fillRect(0, 0, W, H); const i = v.圖 && await pic(`assets/places/${v.圖}.webp`);
+  if (i) { const [px, py, z] = v.看, s = Math.max(W / i.width, H / i.height) * z, w = i.width * s, h = i.height * s, x = Math.min(0, Math.max(W - w, W * .5 - px * w)), y = Math.min(0, Math.max(H * .74 - h, H * .3 - py * h)); q.drawImage(i, x, y, w, h); q.fillStyle = v.暗 ? `rgba(34,50,57,${v.暗})` : 'rgba(70,86,92,.34)'; q.fillRect(0, 0, W, H);
+    if (y + h < H) { const e = y + h, g = q.createLinearGradient(0, e - 420, 0, e); g.addColorStop(0, 'rgba(10,18,22,0)'); g.addColorStop(1, 'rgba(10,18,22,1)'); q.fillStyle = g; q.fillRect(0, e - 420, W, 421); } }
+  const puff = (x, y, r, a) => { const g = q.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(176,190,192,${a})`); g.addColorStop(1, 'rgba(176,190,192,0)'); q.fillStyle = g; q.fillRect(x - r, y - r, r * 2, r * 2); };
+  if (i) { puff(180, 640, 480, .2); puff(900, 560, 430, .16); puff(560, 820, 560, .16); }
+  const down = q.createLinearGradient(0, 0, 0, H); [[0, .5], [.16, .16], [.36, .2], [.56, .7], [.76, .9], [1, .95]].forEach(([p, a]) => down.addColorStop(p, `rgba(8,15,19,${i ? a : 0})`)); q.fillStyle = down; q.fillRect(0, 0, W, H);
+  { const n = 180, g = document.createElement('canvas'); g.width = g.height = n; const e = g.getContext('2d'), d = e.createImageData(n, n); for (let j = 0; j < d.data.length; j += 4) { d.data[j] = d.data[j + 1] = d.data[j + 2] = Math.random() * 255; d.data[j + 3] = 15; } e.putImageData(d, 0, 0); q.fillStyle = q.createPattern(g, 'repeat'); q.fillRect(0, 0, W, H); }
+  const line = (y, a = .2) => { q.fillStyle = `rgba(226,222,206,${a})`; q.fillRect(L, y, R - L, 1.5); }, pale = 'rgba(236,234,222,.96)', gold = 'rgba(206,190,150,.92)';
+  put(soul().say.名, L, 137, 28, 'rgba(232,232,222,.92)', 11); put(v.編號 ? `${v.地方}・編號 ${v.編號}` : v.地方, R, 137, 23, gold, 3, 400, -1); line(170);
+  /* 下面三行，排好才知道大字能放多高 */
+  const rows = v.欄.map(([a, b]) => [a, b, b ? wrap(b, 31, 2, R - L - 236, 400) : ['']]), tall = r => Math.max(1, r[2].length) * 46 + 32, foot = 1150; let y = foot - 26 - rows.reduce((a, r) => a + tall(r), 0); const top = y; line(top - 6, .16);
+  for (const r of rows) { y += 50; put(r[0], L, y - 1, 24, gold, 4); if (r[1]) r[2].forEach((t, n) => put(t, L + 236, y + n * 46, 31, pale, 2)); else { q.fillStyle = 'rgba(226,222,206,.24)'; q.fillRect(L + 236, y + 4, 300, 1.5); } y += tall(r) - 50; }
+  if (v.句) { let size = 62, l; let best = null; for (; size > 41; size -= 2) { const t = wrap(v.句, size, size * .1, R - L - 30, 500), many = size > 54 ? 3 : size > 46 ? 4 : 5; if (t.length > many) continue; const short = t.filter(x => x.replace(/[，。！？；、…\s]/g, '').length < 4).length; if (!best || short < best.short) best = { size, t, short }; if (!short) break; } size = best ? best.size : 42; l = best ? best.t : wrap(v.句, 42, 4, R - L - 30, 500); const h = size * 1.72, from = v.出處 ? 92 : 40; let ly = top - from - (l.length - 1) * h - 24; q.shadowColor = 'rgba(4,10,13,.9)'; q.shadowBlur = 24 * k; l.forEach((t, n) => put(t, L + 16, ly + n * h, size, pale, size * .1, 500)); q.shadowBlur = 0; q.fillStyle = 'rgba(226,222,206,.3)'; q.fillRect(L - 32, ly - size, 1.5, (l.length - 1) * h + size * 1.15); q.beginPath(); q.arc(L - 31.2, ly - size - 22, 5, 0, 7); q.fillStyle = 'rgba(206,190,150,.8)'; q.fill(); if (v.出處) put(`《靡獸國》${v.出處}`, L + 16, top - 44, 23, 'rgba(206,190,150,.78)', 2); }
+  line(foot); put('realm-of-fading-beasts.github.io', L, foot + 42, 25, 'rgba(226,228,220,.74)', 2); put('REALM OF FADING BEASTS', R, foot + 40, 14, 'rgba(206,190,150,.62)', 2, 400, -1);
+  return c;
+}
+let lastUrl = '';
+async function showMine(c, n) {
+  const v = soul().get(c[2]), ask = !!v.問; box.classList.add('one'); blob = null; tell.textContent = finger && !ask ? SAY.長按 : ''; img.alt = label(c); act('last').hidden = act('next').hidden = list.length < 2; box.classList.toggle('asking', ask);
+  if (ask) { const [p, d] = document.getElementById('cards-ask').children; p.textContent = ''; const s = document.createElement('small'); s.textContent = soul().say.空白; p.append(s, soul().say.問); d.textContent = '';
+    v.問.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'word'; b.textContent = t; b.addEventListener('click', () => { soul().choose(c[2], i); img.classList.add('mist'); setTimeout(() => { if (list[at] === c) { show(); act('save').focus({ preventScroll:true }); } }, 480); }); d.append(b); }); if (box.classList.contains('open')) d.firstChild.focus({ preventScroll:true }); }
+  const paper = await print(v); if (n !== turn) return; paper.toBlob(b => { if (n !== turn || !b) return; blob = b; if (lastUrl) URL.revokeObjectURL(lastUrl); const u = lastUrl = URL.createObjectURL(b); img.style.background = '#0b1418'; img.src = u; }, 'image/jpeg', .9);
+}
+/* 地圖上的「圖卡」：最上面放自己的 */
+async function layMine() {
+  let row = document.getElementById('cards-mine'); if (row) { row.previousSibling.remove(); row.remove(); } if (!soul()) return;
+  const h = document.createElement('h3'); row = document.createElement('div'); row.id = 'cards-mine'; h.textContent = soul().say.我的; all.firstChild.after(h, row); const have = soul().list(); if (!have.length) { row.textContent = soul().say.還沒有; return; }
+  row.className = 'cards-row'; const cards = have.map(z => mine(z)[0]);
+  for (const c of cards) { const b = document.createElement('button'), i = new Image(); b.type = 'button'; b.dataset.card = c[0]; b.setAttribute('aria-label', label(c)); i.alt = ''; b.append(i); row.append(b); b.addEventListener('click', () => { list = cards; at = cards.indexOf(c); show(); }); }
+  for (const [n, c] of cards.entries()) { const p = await print(soul().get(c[2]), 432); if (!row.isConnected) return; row.children[n].firstChild.src = p.toDataURL('image/jpeg', .85); }
+}
 /* 地圖左上角的入口 */
 const door = document.createElement('button'); door.id = 'card-door'; door.type = 'button'; door.textContent = SAY.名; document.getElementById('map-title').append(door);
-door.addEventListener('click', e => { e.stopPropagation(); lay(); only = false; box.classList.remove('one'); open(); document.getElementById('cards-shut').focus({ preventScroll:true }); });
+door.addEventListener('click', e => { e.stopPropagation(); lay(); layMine(); only = false; box.classList.remove('one'); open(); document.getElementById('cards-shut').focus({ preventScroll:true }); });
 })();
 </script>
 <!-- ===== 圖卡 結束 ===== -->
