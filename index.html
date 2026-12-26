@@ -2507,7 +2507,7 @@ door.id = 'place-door';
 door.innerHTML = '<button type="button"></button>';
 $('ts-quote').after(door);
 const picture = p => p.src || `assets/places/${p.pic}.webp`;
-const PROPS = ['p1', 'p2', 'p3', 'p4', 'crate', 'crate2', 'fish', 'owl', 'singer', 'mask_banyan', 'mask_yew'], prop = n => `hands/${n}.webp`;
+const PROPS = ['p1', 'p2', 'p3', 'p4', 'crate', 'crate2', 'fish', 'owl', 'singer', 'mask_banyan', 'mask_yew'], prop = n => `hands/${({'mask_yew': 'mask_yew2', 'singer': 'singer2', 'news_owl': 'news2_owl', 'news_mask': 'news2_mask', 'news_dancers': 'news2_dancers', 'news_lantern': 'news2_lantern'})[n] || n}.webp`;
 document.querySelectorAll('.hot').forEach(b => b.addEventListener('click', () => {
   const p = PLACES[b.dataset.zone];
   door.classList.toggle('show', !!p);
@@ -3248,8 +3248,8 @@ acts.聽霧 = () => {
 /* 牆上那個人影：妳的圖裡本來就有，鏡頭拉近時換成清楚的那一張 */
 const MAN = () => tall() ? [.4436, .715, 2.7, .5, .36] : [.4436, .715, 2.5, .5, .4];
 function standing(man) {
-  man.src = prop('singer'); man.alt = ''; man.draggable = false; man.className = 'thing fogman'; cast.append(man);
-  return (a, back = 0) => { const f = scr(.4436 + back * .012, .7446 - back * .004), high = .0424 * sizes().h * T.k * near.s * (1 - back * .16); man.style.transform = `translate(${f.x - high * .235}px,${f.y - high}px) scale(${high / 560})`; man.style.opacity = a; };
+  man.src = prop('singer'); man.alt = ''; man.draggable = false; man.className = 'thing fogman'; man.style.transformOrigin = '0 0'; man.style.filter = 'none'; cast.append(man);
+  return (a, back = 0) => { const f = scr(.4426 + back * .012, .7672 - back * .004), high = .052 * sizes().h * T.k * near.s * (1 - back * .16); man.style.transform = `translate(${f.x - high * .2214}px,${f.y - high}px) scale(${high / 560})`; man.style.opacity = a; };
 }
 /* 手環：畫在畫面上的。編號是客人自己的（跟著巴士走的人才有），名字被雨水泡糊了 */
 function band(x, y, r, { a = 1, tilt = 0, shut = 1, words = true } = {}) {
@@ -3644,7 +3644,7 @@ const SHEET = {
     { k:'填', id:'由來', r:[300,432,340,182], hs:26, fs:12.5 },
     { k:'填', id:'抗雨', r:[26,432,254,182], hs:22, fs:12.5 },
   ],[
-    { k:'文', id:'日期', big:1, r:[724,26,250,588], head:[106,20,120,560,104], body:[24,20,60,560,25] },
+    { k:'文', id:'日期', big:1, r:[724,26,250,588], head:[106,20,120,560,104], body:[16,20,86,560,25] },
     { k:'文', id:'燈籠', r:[330,26,374,588], img:['lantern',0,0,374,320,'50% 46%'], head:[318,332,56,256,24], body:[0,332,308,256,17] },
     { k:'文', id:'天氣', r:[26,26,284,380], img:['owl',0,0,284,210,'50% 20%'], head:[214,222,70,158,22], body:[100,222,100,158,18] },
     { k:'填', id:'選拔', r:[26,426,284,188], hs:24, fs:13 },
@@ -3664,12 +3664,12 @@ const SHEET = {
     { k:'填', id:'選拔', r:[20,432,220,164], hs:23, fs:13.5 },
     { k:'填', id:'抗雨', r:[20,614,220,166], hs:21, fs:13 },
   ],[
-    { k:'文', id:'日期', big:1, r:[372,20,208,420], head:[88,10,110,400,92], body:[14,10,56,400,22] },
+    { k:'文', id:'日期', big:1, r:[372,20,208,420], head:[88,10,110,400,92], body:[8,10,76,400,22] },
     { k:'文', id:'天氣', r:[20,20,334,420], img:['owl',0,0,334,236,'50% 20%'], head:[258,250,76,170,24], body:[130,250,112,170,19] },
     { k:'文', id:'燈籠', r:[20,460,560,320], zoom:[20,460,392,320], img:['lantern',290,0,270,320,'50% 46%'], head:[216,0,62,320,29], body:[0,0,204,320,17] },
   ]] },
 };
-const SPIDER = [.578, .262]; /* 那位手臂上有蜘蛛的舞孃，在照片的哪裡 */
+const SPIDER = [.438, .300]; /* 那位手臂上有蜘蛛的舞孃，在照片的哪裡 */
 /* 三個選擇湊起來：讀得夠仔細（看得到小角落、一個一個看面具、留住日期或燈籠，三樣有兩樣）就能自由走動；不然就從這裡上車 */
 const START = { 咖啡廳:{ 日期:'中泱', 燈籠:'霏煙', 天氣:'霧桑', 看:'古奔' }, 面具師:{ 日期:'汎托', 燈籠:'遺窠', 天氣:'中泱', 看:'衛霓' }, 小角落:{ 日期:'霏煙', 燈籠:'霏煙', 天氣:'霏煙', 看:'霏煙' } };
 function fateOf([a, b, c]) { const keen = (a === '小角落') + (b === '合照') + (c !== '天氣'); return { free:keen > 1, start:START[a][b === '合照' ? '看' : c] }; }
