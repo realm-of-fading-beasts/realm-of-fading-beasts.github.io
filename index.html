@@ -2147,7 +2147,7 @@ html.on-trip #map-title .mt2{display:none}
 .shard:nth-of-type(2) .shard-light{animation-delay:-1.4s;border-radius:56% 44% 42% 58%/46% 58% 42% 54%}.shard:nth-of-type(3) .shard-light{animation-delay:-2.8s}.shard:nth-of-type(4) .shard-light{animation-delay:-4.2s;border-radius:42% 58% 50% 50%/60% 48% 52% 40%}
 @keyframes shardBreath{0%,100%{opacity:.72;transform:scale(.95) rotate(-3deg)}50%{opacity:1;transform:scale(1.06) rotate(4deg)}}
 .shard img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;opacity:calc(.82 + var(--p,0)*.18)}
-.shard span{position:relative;padding:3px 10px;max-width:9em;word-break:keep-all;text-shadow:0 0 12px rgba(3,8,12,1),0 0 4px rgba(3,8,12,1),0 1px 3px rgba(3,8,12,.9)}.shard.drawn span{align-self:flex-end}
+.shard span{position:relative;padding:3px 10px;max-width:9em;word-break:keep-all;text-shadow:0 0 12px rgba(3,8,12,1),0 0 4px rgba(3,8,12,1),0 1px 3px rgba(3,8,12,.9)}.shard.drawn span{align-self:flex-end;transform:translateY(88%)}
 .shard:focus-visible,.puddle:focus-visible{outline:1px solid rgba(214,247,254,.65);outline-offset:4px;border-radius:12px}
 .puddle{position:absolute;z-index:4;border:0;padding:0;background:none;opacity:0;visibility:hidden;touch-action:none;cursor:none;transition:opacity 1.2s ease,left 1s cubic-bezier(.3,.05,.2,1),top 1s cubic-bezier(.3,.05,.2,1)}
 .puddle.on{opacity:1;visibility:visible}
@@ -4023,6 +4023,7 @@ const SHARD = {
     湯:['桌上的一碗熱湯', '你看見桌上有一碗冒著熱氣的湯，有人輕輕地把它推到你面前。'],
     房:['一間很亮的大房子', '你看見一間很亮的大房子，每一盞燈都開著，卻只聽得見自己的腳步聲。'],
   },
+  圖:{ 山:'shard_hill', 海:'shard_sea', 湯:'shard_soup', 房:'shard_house' }, /* Codex 12/27 畫的 */
   名:'有人在叫你的名字，但是雨聲太大，你怎麼也聽不清楚。',
 };
 const RICH = {
@@ -4083,7 +4084,8 @@ PLACES['鶯仙廟'] = { scene:1, pic:'city', src:'assets/city.webp', wide:[.5, .
   岔路:{ act:'岔路', dusk:.5, 說:['前面有兩條路，你想走哪一邊？', '你又走到了另一個路口。', '這裡安靜得只聽得見自己的腳步聲。'], 錯:['貓頭鷹的眼睛亮了起來，你又走回了原本的路口。', '你又回到了這裡，也許應該避開那些眼睛。'], 左:'走左邊', 右:'走右邊' },
   窄巷:{ pic:'alley', dusk:.3, rainy:40, act:'動手', do:{ way:'走', how:'按住，往前走', secs:6, clear:1, cam:[[.56, .62, 1.32, .5, .44], [.597, .69, 2.15, .5, .44]] }, say:['窄巷兩旁種滿了綠樹，這裡竟然連一隻貓頭鷹都沒有。'], after:['眼前的門牌相當別緻，牆面、屋頂與門都流露出自然的氣息。'], picks:[['按門鈴', '', '門鈴', [.655, .66]]] },
   門鈴:{ pic:'alley', dusk:.2, rainy:40, buzz:2, look:[.597, .69, 2.15, .5, .44], say:['對講機那頭傳來了一個聲音：「哪位啊？」', '你張開嘴巴，卻說不出自己是誰。', '過了一會兒，門自己打開了。'], picks:[['走進去', '', '涼亭']] },
-  涼亭:{ pic:'garden', dusk:.12, rainy:24, 家:1, say:['首先映入眼簾的是小橋與假山水，你沒想到裡面竟然這樣寬敞。', '一位年輕女子領著你到涼亭坐下：「請稍坐，桌上的茶跟甜點都能隨意使用。」', '有一位客人戴著新的面具走了出來，她拿出鏡子摸著自己的臉，看了很久很久。'], picks:[['喝一口茶', '', '鶯仙']] },
+  涼亭:{ pic:'garden_in', dusk:.06, rainy:36, look:[.5, .42, 1.12, .5, .4], say:['首先映入眼簾的是小橋與假山水，你沒想到裡面竟然這樣寬敞。'], picks:[['走過小橋', '', '坐下']] },
+  坐下:{ pic:'garden', dusk:.12, rainy:24, 家:1, say:['一位年輕女子領著你到涼亭坐下：「請稍坐，桌上的茶跟甜點都能隨意使用。」', '有一位客人戴著新的面具走了出來，她拿出鏡子摸著自己的臉，看了很久很久。'], picks:[['喝一口茶', '', '鶯仙']] },
   鶯仙:{ pic:'garden', dusk:.18, rainy:24, 家:1, say:['一位素雅的女子搧著扇子走來，她的眼眸讓人聯想到湛藍的海洋。', '「要做什麼樣的？」她問。'], ask:'', picks:[['讓人喜歡的面具', '', '喜歡'], ['讓人害怕的面具', '', '害怕'], ['讓人看不見我的面具', '', '看不見'], ['不換面具，只想聽清楚自己的名字', '', '聽名字']] },
   喜歡:{ pic:'garden', 家:1, dusk:.2, rainy:24, act:'動手', set:{ 新面具:'喜歡' }, do:{ way:'蹲', how:'按住，讓她替你戴上', secs:3, 家:1 }, after:['你走出去的時候，每一個人都對你微笑。', '你也想對他們笑，卻感覺不到自己的嘴角。'], picks:() => story.askMask() },
   害怕:{ pic:'garden', 家:1, dusk:.2, rainy:24, act:'動手', set:{ 新面具:'害怕' }, do:{ way:'蹲', how:'按住，讓她替你戴上', secs:3, 家:1 }, after:['你走出去的時候，路上的人都低下頭讓開了路。', '再也沒有人敢推你，也沒有人敢跟你說話。'], picks:() => story.askMask() },
@@ -4097,7 +4099,7 @@ PLACES['鶯仙廟'] = { scene:1, pic:'city', src:'assets/city.webp', wide:[.5, .
 
 /* ───── 第四幕：光丘獎。兩張圖是 Codex 照小麻糬的靈光燈籠和小說第三章畫的（12/27），玩家是混進去的其中一員 ───── */
 PLACES['光丘獎'] = { scene:1, pic:'city', src:'assets/city.webp', wide:[.5, .5], rain:120, dusk:.3, sound:'rain', steps:{
-  開始:{ look:[.495, .47, 1.5, .5, .4], say:['光丘獎的頒獎典禮就在今晚，面具師協會找了許多臨時端茶的人。', '你混在他們裡面，跟著大家走過了石橋。', '「需拿下面具是對整個協會的尊重。」門口的人說。'], picks:[['拿下面具，走進去', '', '大廳']] },
+  開始:{ look:[.495, .47, 1.5, .5, .4], say:['又到了一年一度的光丘獎，面具師協會找了許多臨時端茶的人。', '你混在他們裡面，跟著大家走過了石橋。', '「需拿下面具是對整個協會的尊重。」門口的人說。'], picks:[['拿下面具，走進去', '', '大廳']] },
   大廳:{ act:'大廳', pic:'hall_stage', look:[.51, .33, 1.16, .5, .36], dusk:.06, rainy:1, say:['在中泱，你第一次看見這麼多人露出自己的臉。', '燈暗了下來，金銀翅膀的吊燈慢慢亮起，和諧且溫暖。', '安睦言走到台上，他拿著講稿的手微微顫抖著。', '原來人人都羨慕的銀面具師，也會害怕。'], picks:[['繼續端茶', '', '端茶']] },
   端茶:{ act:'動手', pic:'hall_stage', dusk:.06, rainy:1, do:{ way:'遞', how:'把茶端過去，慢一點才不會灑出來', gentle:1, to:[.685, .74], cam:[[.68, .7, 1.7, .5, .42], [.685, .7, 1.8, .5, .42]] }, after:() => ['客人接過茶杯，你認出他是那天黑色轎車上的男人。', hero.做過.第三層 === '換' ? '他也認出了你：「你就是那天向我低頭的人吧？」' : hero.做過.第三層 === '守' ? '他也認出了你：「你就是那天不肯低頭的人吧？」' : '他打量了你很久：「我好像在哪裡看過你。」', '「我缺一個人幫我看著工人，有房子住，也有新的面具。」他把一張名片放在茶盤上。'], ask:'你想怎麼做？', picks:[['低頭收下名片', '你會有房子，也有新的面具', '收下'], ['收下名片，什麼都不說', '', '不說'], ['把名片推回去', '', '不收'], ['問他，上一個人去哪裡了', '', '問他']] },
   收下:{ act:'動手', pic:'hall_stage', dusk:.06, rainy:1, mark:['光丘獎', '換', 0, '你低頭收下了有錢人的名片。'], set:{ 有錢:1 }, do:{ way:'蹲', how:'按住，低下頭', secs:3, cam:[[.685, .7, 1.8, .5, .42], [.685, .84, 2, .5, .42]] }, after:['你低下頭收下名片，從此有了房子和新的面具。', '後來你也有了自己的名片，上面把你的名字印錯了一個字，卻沒有人發現。'], picks:[['收拾茶杯', '', '走廊']] },
@@ -4316,8 +4318,8 @@ function rideView(dt, t, stop) {
 }
 /* 面具師協會的大廳：先是暗的，吊燈慢慢亮起來 */
 function hallView(lit) { const k = smooth(clamp(lit, 0, 1)); pen.fillStyle = `rgba(3,7,11,${.93 * (1 - k)})`; pen.fillRect(0, 0, W * K, H * K); }
-/* 霏煙還沒有涼亭的圖之前，先從窄巷遠遠看著裡面的茶桌 */
-const GARDEN = { pic:'alley', look:[.4, .3, 2.2, .5, .42] };
+/* 鶯仙廟的涼亭（Codex 12/27 畫的）：坐在茶桌前面往外看 */
+const GARDEN = { pic:'garden_tea', look:[.505, .44, 1.15, .5, .38] };
 const picOf = s => prop(s.pic === 'garden' ? GARDEN.pic : s.pic);
 
 /* ───── 每一個選擇，都用手做出來 ─────
