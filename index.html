@@ -2183,6 +2183,17 @@ html.on-story #feiyan-door{display:none!important}
 @media (max-height:520px) and (orientation:landscape){.name-box{top:30%;gap:9px}.name-box input{padding:8px;font-size:21px}.recall{top:32%}.recall-name{margin-bottom:6px}.recall-line{font-size:18px;line-height:1.7}.recall-line.title{font-size:30px}.recall.last{top:27%}}
 @media (max-width:760px),(pointer:coarse){.shard,.puddle,.name-box button,#trip-end{cursor:pointer}}
 @media (prefers-reduced-motion:reduce){.shard-light{animation:none}}
+#place-cast .bowl{z-index:3;opacity:0;width:640px;transform-origin:0 0;-webkit-mask-image:radial-gradient(ellipse 33% 27% at 49% 65%,#000 52%,rgba(0,0,0,.35) 80%,transparent);mask-image:radial-gradient(ellipse 33% 27% at 49% 65%,#000 52%,rgba(0,0,0,.35) 80%,transparent)}
+/* 四種人看到的世界：懼光魔在暗的地方看得特別清楚，顏色卻快不見了；有錢的人看什麼都亮一點、暖一點 */
+#place-pic{transition:opacity 1.4s ease,transform 3.2s cubic-bezier(.3,.1,.2,1),filter 1.6s ease}#place-pic.held{transition:opacity 1.4s ease,filter 1.6s ease}
+#place[data-sees="魔"] #place-pic{filter:brightness(1.5) contrast(.94) saturate(.3)}#place[data-sees="魔"][data-at="霏煙"] #place-pic,#place[data-sees="魔"][data-at="大石旁"] #place-pic{filter:brightness(1.08) contrast(.9) saturate(.3)}
+#place[data-sees="富"] #place-pic{filter:brightness(1.1) saturate(1.1) sepia(.12)}
+/* 調茶：一種一種的茶葉和花草 */
+.jar{position:absolute;z-index:4;width:78px;height:64px;margin:-32px 0 0 -39px;padding:34px 0 0;border:1px solid transparent;border-radius:14px;background:none;color:rgba(232,246,252,.96);font:inherit;font-size:15px;letter-spacing:.1em;line-height:1.5;text-align:center;opacity:0;visibility:hidden;touch-action:none;cursor:none;transition:opacity .7s ease,border-color .3s,background .3s}
+.jar.on{opacity:1;visibility:visible}.jar span{padding:1px 7px;border-radius:9px;background:rgba(5,11,16,.6);text-shadow:0 1px 3px rgba(2,5,8,.9);white-space:nowrap}
+.jar:hover,.jar.near,.jar:focus-visible{border-color:rgba(255,226,170,.5);background:radial-gradient(closest-side,rgba(255,226,170,.16),rgba(255,226,170,0));outline:none}.jar.dim{opacity:.32}.jar.in{opacity:0;visibility:hidden}
+@media (max-height:520px) and (orientation:landscape){.jar{height:52px;margin-top:-28px;padding-top:26px;font-size:14px;width:66px;margin-left:-33px}}
+@media (max-width:760px),(pointer:coarse){.jar{cursor:pointer}}
 /* ▲伍航的故事 */
 /* iPhone、iPad 會看最邊邊固定不動的東西是什麼顏色，拿去塗螢幕上下兩條，而且同一個東西換顏色它不會重看，要換一個東西才會。所以夜色、米白各放一組細條輪流出現（1227 在 iPhone 上量過五種做法） */
 .edge{position:fixed;left:0;right:0;height:4px;z-index:9999;pointer-events:none;display:none}.edge.top{top:0}.edge.bottom{bottom:0}.edge.night{background:#070d12}.edge.day{background:#d8d8d2}
@@ -2618,6 +2629,12 @@ const au = (() => {
     eyes: () => { tone({ dur:1.5, f:74, to:148, type:'triangle', vol:.2, soft:.5 }); tone({ at:.1, dur:1.7, f:222, to:297, vol:.045, soft:.7 }); puffOf({ at:.2, dur:1.4, f:400, to:2600, q:.7, vol:.05, soft:.8 }); },
     /* 金屬手環扣上、放下 */
     ring: (v = 1) => { [1870, 2790, 4130].forEach((f, i) => tone({ dur:.7 - i * .17, f, vol:.06 * v / (i + 1), soft:.001 })); puffOf({ dur:.03, f:3400, q:1, vol:.1 * v }); },
+    /* 有人在叫你的名字：兩個音往下掉，像傍晚有人喊你回家 */
+    call: (v = 1, pan = 0) => { if (v < .02) return; for (const [k, a] of [[1, 1], [2, .26], [3, .1]]) { tone({ dur:.6, f:392 * k, to:390 * k, vol:.075 * v * a, soft:.13, pan }); tone({ at:.5, dur:1.4, f:330 * k, to:318 * k, vol:.085 * v * a, soft:.15, pan }); } puffOf({ at:.02, dur:1.7, f:900, to:640, q:2.2, vol:.022 * v, soft:.3, pan }); },
+    /* 風裡的歌：只有紋靈獸聽得見，很遠很輕 */
+    song: (v = 1, pan = 0) => { const P = [[[0, 392, .9], [.85, 440, .5], [1.3, 523, 1.4], [2.7, 440, .8], [3.5, 392, .6], [4.1, 330, 2]], [[0, 330, .8], [.8, 392, .8], [1.6, 440, 1.5], [3.1, 392, .7], [3.8, 330, .6], [4.4, 294, 2.1]], [[0, 294, 1.1], [1.1, 330, .6], [1.7, 392, 1.5], [3.2, 330, .7], [3.9, 294, 2.2]]], p = P[Math.floor(Math.random() * 3)]; for (const [at, f, d] of p) for (const [k, a] of [[1, 1], [2, .2], [.5, .42]]) tone({ at, dur:d * 1.4, f:f * k * .994, to:f * k, vol:.05 * v * a, soft:.17, pan }); puffOf({ dur:6, f:420, to:780, q:1.1, vol:.03 * v, soft:2, pan }); },
+    /* 門自己打開 */
+    hinge: () => { tone({ dur:.07, f:240, to:120, type:'triangle', vol:.2 }); puffOf({ dur:.05, f:1500, to:600, q:2, vol:.2 }); tone({ at:.22, dur:1.5, f:176, to:128, type:'sawtooth', vol:.012, soft:.5 }); puffOf({ at:.25, dur:1.6, f:300, to:900, q:.8, vol:.05, soft:.7 }); },
     brake: () => { tone({ dur:1.3, f:640, to:380, type:'sawtooth', vol:.012, soft:.3 }); puffOf({ at:1.2, dur:.7, f:3000, to:900, q:.6, vol:.09, soft:.02 }); },
   };
 })();
@@ -2627,6 +2644,7 @@ const rainLoud = v => { const l = SFX.loops && SFX.loops.rain; if (l) l.g.gain.s
 function open(name, from = '開始') {
   const going = !!here; if (going) clear(); /* 從一幕直接換到下一幕 */
   here = PLACES[name]; visit++; soul.begin(name); if (from === '開始' && story.event(name) && (story.event(name).先 || hero.待 === name)) from = '事件';
+  sense.enter(name); from = sense.gate(name, from); /* 他是哪一種人，看到的就不一樣（8a.js） */
   startedBy = document.activeElement;
   place.setAttribute('aria-label', name); place.dataset.at = name;
   place.setAttribute('aria-hidden', 'false');
@@ -2645,7 +2663,7 @@ function open(name, from = '開始') {
   if (here.sound === 'windLeaves') sfxPlay('windLeaves', SFX_VOL.windLeaves);
   hand.x = innerWidth / 2; hand.y = innerHeight * .55; hand.fresh = false;
   resize();
-  go(from);
+  go(from); sense.arrive();
   $('place-back').focus({ preventScroll:true });
   if (!going) { last = 0; requestAnimationFrame(draw); }
 }
@@ -2654,13 +2672,13 @@ const inStreet = () => !!here && (!!here.night || !!here.scene && !trip.mode); /
 let shown = '';
 function show(src) {
   if (src === shown) return; if (shown) now.dark = 1; shown = src; const mine = visit;
-  pic.onload = () => { if (mine === visit && shown === src) { pic.classList.add('in'); layout(true); if (!act) look(); } };
+  pic.onload = () => { if (mine === visit && shown === src) { pic.classList.add('in'); layout(true); if (!act || step.act === '說話' || step.do && step.do.cam === null) look(); /* 圖比字慢載好的時候，重新對一次位置 */ } };
   pic.src = src; if (pic.complete && pic.naturalWidth) pic.onload();
 }
 function close(keepQuiet) { if (window.closeZone && story.on()) closeZone(); /* 回到地圖時，上一站的介紹卡也收起來，才不會擋住下一站 */
   if (!here) return;
   clear(); au.hush();
-  const night = inStreet(); here = null; visit++;
+  const night = inStreet(); here = null; visit++; sense.leave();
   place.classList.remove('open');
   place.setAttribute('aria-hidden', 'true');
   document.documentElement.classList.remove('in-game', 'in-place');
@@ -2693,7 +2711,7 @@ function go(name) {
   want.mist = step.haze || here.mist || 0;
   want.fog = step.fog !== undefined ? step.fog : here.fog || 0;
   want.dark = step.lit ? .12 : step.clear ? 0 : step.dusk || here.dusk || here.dark || 0;
-  want.glare = step.glare ? 1 : 0; want.warm = 0;
+  want.glare = step.glare ? 1 : 0; want.warm = 0; sense.tune();
   if (step.play === 'brake') au.brake(); else if (step.play) sfxPlay(step.play, SFX_VOL[step.play] * 1.6);
   if (step.備) faceReady();
   if (step.buzz) for (let i = 0; i < step.buzz; i++) au.buzz(i * .7);
@@ -3548,6 +3566,7 @@ function draw(t) {
   }
   ripples = ripples.filter(r => r.r < 260);
   if (act && act.over) act.over(dt, t);
+  sense.paint(dt, t);
   pen.globalCompositeOperation = 'source-over'; pen.globalAlpha = 1;
   if (lens.length) wet(dt);
   if (veil) wear(w, h, dt, t);
@@ -4054,7 +4073,7 @@ const PUDDLE = {
   亮:['發亮的面具', ['你戴上了發亮的面具，旁邊的人竟然讓開了一條路。']], 舊:['舊的面具', ['面具的背面刻著看不懂的花紋，摸起來還是溫的，剛剛才有人戴過。', '你把它藏進了寬大的上衣裡。']],
   不:'都不撿', 夠:'這樣就好', 沒撿:'你沒有把面具撿起來，跟大家一樣什麼都沒有戴。',
 };
-const GRAB = { 傘:'那把傘', 鑰匙:'那把很小的鑰匙', 木珠:'那條木珠鍊子', 舊:'那個舊面具', 手環:'那個有編號的手環' };
+const GRAB = { 手套:'伍航的手套', 傘:'那把傘', 鑰匙:'那把很小的鑰匙', 木珠:'那條木珠鍊子', 舊:'那個舊面具', 手環:'那個有編號的手環' };
 
 Object.assign(PLACES['飄雨的那夜'].steps, {
   開始:{ pic:'night_port', act:'抓碎片', dusk:.42, haze:.55 },
@@ -4106,10 +4125,10 @@ PLACES['鶯仙廟'] = { scene:1, pic:'city', src:'assets/city.webp', wide:[.5, .
   涼亭:{ pic:'garden_in', dusk:.06, rainy:36, look:[.5, .42, 1.12, .5, .4], say:['首先映入眼簾的是小橋與假山水，你沒想到裡面竟然這樣寬敞。'], picks:[['走過小橋', '', '坐下']] },
   坐下:{ pic:'garden', dusk:.12, rainy:24, 家:1, say:['一位年輕女子領著你到涼亭坐下：「請稍坐，桌上的茶跟甜點都能隨意使用。」', '有一位客人戴著新的面具走了出來，她拿出鏡子摸著自己的臉，看了很久很久。'], picks:[['喝一口茶', '', '鶯仙']] },
   鶯仙:{ pic:'garden', 備:1, dusk:.18, rainy:24, 家:1, say:['一位素雅的女子搧著扇子走來，她的眼眸讓人聯想到湛藍的海洋。', '「要做什麼樣的？」她問。'], ask:'', picks:[['讓人喜歡的面具', '', '喜歡'], ['讓人害怕的面具', '', '害怕'], ['讓人看不見我的面具', '', '看不見'], ['不換面具，只想聽清楚自己的名字', '', '聽名字']] },
-  喜歡:{ pic:'garden', 家:1, dusk:.2, rainy:24, act:'動手', set:{ 新面具:'喜歡' }, do:{ way:'按', how:'按住，讓她替你戴上', secs:4, 家:1, face:'喜歡' }, after:['你走出去的時候，每一個人都對你微笑。', '你也想對他們笑，卻感覺不到自己的嘴角。'], picks:() => story.askMask() },
-  害怕:{ pic:'garden', 家:1, dusk:.2, rainy:24, act:'動手', set:{ 新面具:'害怕' }, do:{ way:'按', how:'按住，讓她替你戴上', secs:4, 家:1, face:'害怕' }, after:['你走出去的時候，路上的人都低下頭讓開了路。', '再也沒有人敢推你，也沒有人敢跟你說話。'], picks:() => story.askMask() },
-  看不見:{ pic:'garden', 家:1, dusk:.2, rainy:24, act:'動手', set:{ 新面具:'看不見' }, do:{ way:'按', how:'按住，讓她替你戴上', secs:4, 家:1, face:'看不見' }, after:['你走在人群裡，沒有一個人發現你。', '你忽然想起，連叫你名字的那個人可能也找不到你了。'], picks:() => story.askMask() },
-  聽名字:{ pic:'garden', 家:1, dusk:.2, rainy:10, act:'動手', set:{ 聽過名字:1 }, do:{ way:'閉眼', how:'按住，閉上眼睛仔細聽', secs:4.4, hum:1, 家:1 }, after:['「我的生意是不勉強人的，只做有緣人。」她收起了扇子。', '你聽見那個聲音很輕很遠，像是傍晚的時候有人喊你回家吃飯。'], picks:() => story.askMask() },
+  喜歡:{ pic:'garden', 家:1, dusk:.2, rainy:24, act:'動手', set:{ 新面具:'喜歡' }, note:['鶯仙廟', '你在鶯仙廟換上了讓人喜歡的面具。'], do:{ way:'按', how:'按住，讓她替你戴上', secs:4, 家:1, face:'喜歡' }, after:['你走出去的時候，每一個人都對你微笑。', '你也想對他們笑，卻感覺不到自己的嘴角。'], picks:() => story.askMask() },
+  害怕:{ pic:'garden', 家:1, dusk:.2, rainy:24, act:'動手', set:{ 新面具:'害怕' }, note:['鶯仙廟', '你在鶯仙廟換上了讓人害怕的面具。'], do:{ way:'按', how:'按住，讓她替你戴上', secs:4, 家:1, face:'害怕' }, after:['你走出去的時候，路上的人都低下頭讓開了路。', '再也沒有人敢推你，也沒有人敢跟你說話。'], picks:() => story.askMask() },
+  看不見:{ pic:'garden', 家:1, dusk:.2, rainy:24, act:'動手', set:{ 新面具:'看不見' }, note:['鶯仙廟', '你在鶯仙廟換上了讓人看不見你的面具。'], do:{ way:'按', how:'按住，讓她替你戴上', secs:4, 家:1, face:'看不見' }, after:['你走在人群裡，沒有一個人發現你。', '你忽然想起，連叫你名字的那個人可能也找不到你了。'], picks:() => story.askMask() },
+  聽名字:{ pic:'garden', 家:1, dusk:.2, rainy:10, act:'動手', set:{ 聽過名字:1 }, note:['鶯仙廟', '你沒有換面具，只想聽清楚自己的名字。'], do:{ way:'閉眼', how:'按住，閉上眼睛仔細聽', secs:4.4, hum:1, 家:1 }, after:['「我的生意是不勉強人的，只做有緣人。」她收起了扇子。', '你聽見那個聲音很輕很遠，像是傍晚的時候有人喊你回家吃飯。'], picks:() => story.askMask() },
   別人的面具:{ pic:'garden', 家:1, dusk:.24, rainy:24, say:() => ['她的扇子忽然停了下來，看著你身上那個別人的面具。', hero.舊 ? '「它還認得自己的主人。」她說。' : '「別人丟掉的東西，戴久了會忘記自己的臉。」她說。'], ask:'你要把它交給她嗎？', picks:[['交給她', '', '交出面具'], ['留在身上', '', '留著面具']] },
   交出面具:{ pic:'garden', 家:1, dusk:.2, rainy:24, act:'動手', set:() => ({ 舊:0, 亮:0, 交出:1 }), do:{ way:'遞', how:'把面具放到她的手上', item:() => hero.舊 ? 'mask_banyan' : 'mask_yew2', at:[.5, .4], 家:1 }, after:['她用手帕把面具仔細地包好，收進了木盒裡。', '你覺得身上輕了許多，雨聲好像也變小了。'], picks:() => story.leaveTemple() },
   留著面具:{ pic:'garden', 家:1, dusk:.34, rainy:60, say:['你把面具往上衣裡面藏得更深，她沒有再說什麼。', '你離開的時候，背後的燈一盞一盞熄滅了。'], picks:() => story.leaveTemple() },
@@ -4118,13 +4137,14 @@ PLACES['鶯仙廟'] = { scene:1, pic:'city', src:'assets/city.webp', wide:[.5, .
 
 /* ───── 第四幕：光丘獎。兩張圖是 Codex 照小麻糬的靈光燈籠和小說第三章畫的（12/27），玩家是混進去的其中一員 ───── */
 PLACES['光丘獎'] = { scene:1, pic:'city', src:'assets/city.webp', wide:[.5, .5], rain:120, dusk:.3, sound:'rain', steps:{
-  開始:{ look:[.495, .47, 1.5, .5, .4], say:['又到了一年一度的光丘獎，面具師協會找了許多臨時端茶的人。', '你混在他們裡面，跟著大家走過了石橋。', '「需拿下面具是對整個協會的尊重。」門口的人說。'], picks:[['拿下面具，走進去', '', '大廳']] },
+  開始:{ look:[.495, .47, 1.5, .5, .4], say:['又到了一年一度的光丘獎，面具師協會找了許多臨時端茶的人。', '你混在他們裡面，跟著大家走過了石橋。', '「需拿下面具是對整個協會的尊重。」門口的人說。'], picks:[['拿下面具，走進去', '', '調茶']] },
+  調茶:{ act:'調茶', pic:'hall_way', look:() => innerHeight > innerWidth ? [.62, .4, 1.12, .5, .42] : [.6, .42, 1.12, .5, .44], dusk:.38, rainy:1 },
   大廳:{ act:'大廳', pic:'hall_stage', look:[.51, .33, 1.16, .5, .36], dusk:.06, rainy:1, say:['在中泱，你第一次看見這麼多人露出自己的臉。', '燈暗了下來，金銀翅膀的吊燈慢慢亮起，和諧且溫暖。', '安睦言走到台上，他拿著講稿的手微微顫抖著。', '原來人人都羨慕的銀面具師，也會害怕。'], picks:[['繼續端茶', '', '端茶']] },
-  端茶:{ act:'動手', pic:'hall_stage', dusk:.06, rainy:1, do:{ way:'遞', how:'把茶端過去，慢一點才不會灑出來', gentle:1, to:[.685, .74], cam:[[.68, .7, 1.7, .5, .42], [.685, .7, 1.8, .5, .42]] }, after:() => ['客人接過茶杯，你認出他是那天黑色轎車上的男人。', hero.做過.第三層 === '換' ? '他也認出了你：「你就是那天向我低頭的人吧？」' : hero.做過.第三層 === '守' ? '他也認出了你：「你就是那天不肯低頭的人吧？」' : '他打量了你很久：「我好像在哪裡看過你。」', '「我缺一個人幫我看著工人，有房子住，也有新的面具。」他把一張名片放在茶盤上。'], ask:'你想怎麼做？', picks:[['低頭收下名片', '你會有房子，也有新的面具', '收下'], ['收下名片，什麼都不說', '', '不說'], ['把名片推回去', '', '不收'], ['問他，上一個人去哪裡了', '', '問他']] },
+  端茶:{ act:'動手', pic:'hall_stage', dusk:.06, rainy:1, do:{ way:'遞', how:'把茶端過去，慢一點才不會灑出來', gentle:1, to:[.685, .74], cam:[[.68, .7, 1.7, .5, .42], [.685, .7, 1.8, .5, .42]] }, after:() => [(hero.茶 === '好' ? '客人喝了一口，又把杯子遞過來要你再倒，' : hero.茶 === '壞' ? '客人喝了一口就皺起眉頭，' : '客人接過茶杯，') + '你認出他是那天黑色轎車上的男人。', hero.記得他 ? '他的左手少了一截小指，一發現你在看，馬上用手帕遮住。' : hero.做過.第三層 === '換' ? '他也認出了你：「你就是那天向我低頭的人吧？」' : hero.做過.第三層 === '守' ? '他也認出了你：「你就是那天不肯低頭的人吧？」' : '他打量了你很久：「我好像在哪裡看過你。」', '「我缺一個人幫我看著工人，有房子住，也有新的面具。」他把一張名片放在茶盤上。'], ask:'你想怎麼做？', picks:[['低頭收下名片', '你會有房子，也有新的面具', '收下'], ['收下名片，什麼都不說', '', '不說'], ['把名片推回去', '', '不收'], ['問他，上一個人去哪裡了', '', '問他']] },
   收下:{ act:'動手', pic:'hall_stage', dusk:.06, rainy:1, mark:['光丘獎', '換', 0, '你低頭收下了有錢人的名片。'], set:{ 有錢:1 }, do:{ way:'蹲', how:'按住，低下頭', secs:3, cam:[[.685, .7, 1.8, .5, .42], [.685, .84, 2, .5, .42]] }, after:['你低下頭收下名片，從此有了房子和新的面具。', '後來你也有了自己的名片，上面把你的名字印錯了一個字，卻沒有人發現。'], picks:[['收拾茶杯', '', '走廊']] },
   不說:{ act:'動手', pic:'hall_stage', dusk:.06, rainy:1, mark:['光丘獎', '走', 0, '你收下名片，什麼都沒有說。'], do:{ way:'走', how:'按住，端著茶盤離開', secs:3, cam:[[.685, .7, 1.8, .5, .42], [.53, .4, 1.25, .5, .42]] }, after:['你把名片收進口袋，沒有答應也沒有拒絕。', '那張名片在你口袋裡放了很久，邊角都被雨水泡爛了。'], picks:[['收拾茶杯', '', '走廊']] },
   不收:{ act:'動手', pic:'hall_stage', dusk:.06, rainy:1, mark:['光丘獎', '守', 0, '你把有錢人的名片推了回去。'], do:{ way:'站', how:'按住，把名片推回去', secs:3.6, cam:[[.685, .7, 1.8, .5, .42], [.53, .4, 1.25, .5, .42]] }, after:['你把名片推了回去，茶盤上只剩下一圈水漬。', '男人冷笑了一聲，再也沒有看你一眼。'], picks:[['收拾茶杯', '', '走廊']] },
-  問他:{ act:'動手', pic:'hall_stage', dusk:.06, rainy:1, mark:['光丘獎', '記', 0, '你問有錢人，上一個人去了哪裡。'], do:{ way:'寫', how:'按住，在心裡記下來', text:'他說，他們都回山上了', cam:[[.685, .7, 1.8, .5, .42], [.53, .4, 1.25, .5, .42]] }, after:['「他們都回山上了吧。」男人喝了一口茶，沒有看著你的眼睛。', '你想起了伍航，他說的卻是從山上走下來。'], picks:[['收拾茶杯', '', '走廊']] },
+  問他:{ act:'動手', pic:'hall_stage', dusk:.06, rainy:1, mark:() => ['光丘獎', '記', 0, hero.記得他 ? '你認出了有錢人的左手，問他上一個人去了哪裡。' : '你問有錢人，上一個人去了哪裡。'], do:{ way:'寫', how:'按住，在心裡記下來', text:() => hero.記得他 ? '上一個人的手，被機器壓傷了' : '他說，他們都回山上了', cam:[[.685, .7, 1.8, .5, .42], [.53, .4, 1.25, .5, .42]] }, after:() => hero.記得他 ? ['你一直看著他的左手，男人把手帕握得更緊了。', '「他的手被機器壓傷，我就叫他回山上了。」他小聲地說。'] : ['「他們都回山上了吧。」男人喝了一口茶，沒有看著你的眼睛。', '你想起了伍航，他說的卻是從山上走下來。'], picks:[['收拾茶杯', '', '走廊']] },
   走廊:{ act:'大廳', pic:'hall_way', look:() => innerHeight > innerWidth ? [.62, .4, 1.12, .5, .42] : [.6, .42, 1.12, .5, .44], dusk:.1, rainy:1, 走廊:1, say:() => ['典禮結束後，你一個人走過懸掛得獎面具師相片的走廊。', '你在一件作品上，看見了跟伍航的舊面具一樣的花紋。', '那不是破爛的面具，是有人一刀一刀刻給家人的。', ...(hero.看過.includes('鶯仙廟') ? [] : ['你收拾茶盤的時候，發現底下壓著一張試魂卡。'])], picks:[['離開面具師協會', '', () => story.leaveScene()]] },
 } };
 
@@ -4149,10 +4169,10 @@ const EVENTS = {
       ['記', '在本子上寫下老人說的話', '', { way:'寫', how:'按住，慢慢地寫', text:'他只是來看孫子' }, ['你寫下了老人說的話，而不是他的編號。', '登記的人看不懂，只好把那一頁撕掉。'], '在中泱，你寫下了一位老人說的話。'],
       ['走', '低著頭走過去', '', { way:'走', how:'按住，離開', secs:3 }, ['你低著頭從他們身邊走過，聽見本子又翻了一頁。'], '在中泱，你從一位老人的身邊走過。'],
       ['換', '說出老人住在哪裡', '他們就不會問你的面具', { way:'站', how:'按住，指給他們看', secs:2.6 }, ['你說出了老人住在哪裡，他們便不再問你的面具。', '老人看著你，一句話也沒有說。'], '在中泱，你說出了一位老人的住處。', 1]] },
-  霧桑:{ 叫:'鐵工廠裡傳來一聲慘叫', look:[.515, .42, 1.6, .5, .42], fog:.2, 說:['你走進鐵工廠，看見伍航的手被機器壓住了。', '即使他痛得說不出話，機器仍然沒有停下來。'],
+  霧桑:{ 叫:'鐵工廠裡傳來一聲慘叫', 手套:'他的手上沒有手套，那雙手套還在你的口袋裡。', 設:{ 做:() => hero.手套 ? { 手套:0, 還了手套:1 } : {} }, look:[.515, .42, 1.6, .5, .42], fog:.2, 說:['你走進鐵工廠，看見伍航的手被機器壓住了。', '即使他痛得說不出話，機器仍然沒有停下來。'],
     看:{ 紋靈獸:'你就站在隔壁那一台，工頭要你做自己的事就好。', 窮:'機器的開關就在你手邊，工頭卻對你搖了搖頭。', 有錢:'工頭正帶著你參觀，他笑著說：「這是小事。」', 懼光魔:'工頭轉過頭來小聲地問你：「要停嗎？」' },
     選:[['守', '把機器停下來', '', { way:'拉', how:'拉住開關，往下拉', down:1 }, ['你用力拉下開關，整座工廠瞬間安靜了下來。', '工頭罵了你一頓，伍航的手卻保住了。'], '在霧桑，你為了伍航把機器停下來。'],
-      ['做', '用鐵棍把機器撬開', '', { way:'敲', how:'點一下，撬開一點', n:5, sound:'thud' }, ['你用鐵棍把機器一點一點撬開，和旁邊的人一起把他拉了出來。', '你撕下自己的袖子，替他把傷口包好。'], '在霧桑，你撬開機器，替伍航包好了傷口。'],
+      ['做', '用鐵棍把機器撬開', '', { way:'敲', how:'點一下，撬開一點', n:5, sound:'thud' }, () => ['你用鐵棍把機器一點一點撬開，和旁邊的人一起把他拉了出來。', hero.還了手套 ? '你撕下自己的袖子替他把傷口包好，又把手套還給了他。' : '你撕下自己的袖子，替他把傷口包好。'], '在霧桑，你撬開機器，替伍航包好了傷口。'],
       ['走', '繼續做自己的事', '', { way:'走', how:'按住，繼續工作', secs:3 }, ['你低著頭繼續工作，機器的聲音大得蓋過了一切。'], '在霧桑，你聽見伍航的慘叫，繼續低著頭工作。'],
       ['換', '接下他的位子', '薪水會多一半', { way:'站', how:'按住，把手舉起來', secs:2.6 }, ['工頭問誰要接伍航的位子，薪水多一半，你舉起了手。', '隔天，站在那台機器前面的人變成了你。'], '在霧桑，你接下了伍航的位子。', 1]] },
   遺窠:{ 叫:'「晃」的門口來了一群客人', look:[.66, .5, 1.4, .5, .42], 亮:1, 說:['電視上說燈籠很浪費，客人們抱著燈籠來到「晃」的門口要退錢。', '臉上沾著工作痕跡的少年站在門口，不知道該怎麼辦。'],
@@ -4195,7 +4215,7 @@ PLACES['大石旁'] = { scene:1, pic:'feiyan', wide:[.5, .8], tall:[.62, .8], ra
   說出來:{ look:[.47, .72, 1.6, .5, .42], say:['你說完之後低下了頭，年長的男人卻要你把頭抬起來。', '「還來得及還給他。」他說。'], picks:[['道別', '', '離開']] },
   花紋:{ look:[.47, .72, 1.6, .5, .42], say:['「山上的孩子學會拿刀之後，第一個面具都是刻給家人的。」年長的男人說。'], picks:[['道別', '', '離開']] },
   聽著:{ look:[.47, .72, 1.6, .5, .42], say:['你靜靜地聽他們說話，原來低頭是後來的人訂的規矩。'], picks:[['道別', '', '離開']] },
-  離開:{ look:[.6, .6, 1.2, .5, .45], say:['霧慢慢散開了一些，你看見了回去的路。'], picks:[['離開大石旁', '', () => story.leaveScene()]] },
+  離開:{ look:[.6, .6, 1.2, .5, .45], say:() => [...(hero.茶 === '好' ? ['安睦言走過你身邊的時候停下腳步，他好像還記得那杯茶的味道。'] : []), '霧慢慢散開了一些，你看見了回去的路。'], picks:[['離開大石旁', '', () => story.leaveScene()]] },
 } };
 
 /* ───── 第七幕：藥草浴，夢回戰場 ───── */
@@ -4206,14 +4226,17 @@ PLACES['藥草浴'] = { scene:1, pic:'feiyan', wide:[.5, .8], tall:[.62, .8], ra
 
 /* ───── 第八幕：面具下的名字 ───── */
 PLACES['大石前'] = { scene:1, pic:'feiyan', wide:[.5, .8], tall:[.62, .8], rain:30, dusk:.3, sound:'rain', steps:{
-  開始:{ look:[.5, .72, 1.3, .5, .42], say:['你從夢裡醒來，發現自己站在霏煙的石頭前面。', '「跨過去之前要摘下面具。」烏依雅說：「在這裡不能有任何謊言。」'], picks:[['摘下面具，跨過石頭', '', '跨過']] },
-  跨過:{ act:'動手', dusk:.3, do:{ way:'走', how:'按住，跨過地上的石頭', secs:4, clear:1, cam:[[.5, .72, 1.3, .5, .42], [.71, .74, 2, .5, .42]] }, after:['一個孩子從茅草屋裡跑了出來，脖子上戴著一條木珠鍊子。', '「你有沒有看到我爸爸？」他抬起頭問你。', '你想起了那一夜，伍航也這樣問過你。'], ask:'你怎麼回答他？', picks:() => [['把看到的都告訴他', '', '說實話'], ['說爸爸過得很好', '', '說很好'], ...(hero.舊 ? [['把爸爸的面具交給他', '', '給面具']] : hero.木珠 ? [['把木珠鍊子交給他', '', '給木珠']] : []), ['什麼都沒有說', '', '沒有說']] },
+  開始:{ look:[.5, .72, 1.3, .5, .42], say:() => [hero.放下 ? '你從夢裡醒來，手上已經沒有武器，發現自己站在霏煙的石頭前面。' : '你從夢裡醒來，發現自己站在霏煙的石頭前面。', '「跨過去之前要摘下面具。」烏依雅說：「在這裡不能有任何謊言。」'], picks:() => hero.新面具 ? [['摘下面具', '', '摘面具']] : [['摘下面具，跨過石頭', '', '跨過']] },
+  摘面具:{ act:'動手', look:[.5, .72, 1.3, .5, .42], dusk:.3, do:{ way:'按', how:'按住，把面具摘下來', secs:6.4, off:1, cam:null }, say:['你伸手去摘面具，它卻緊緊貼在你的臉上。'], after:['你終於把面具摘了下來，風吹在臉上的感覺竟然有些陌生。'], picks:[['跨過石頭', '', '跨過']] },
+  跨過:{ act:'動手', dusk:.3, do:{ way:'走', how:'按住，跨過地上的石頭', secs:4, clear:1, cam:[[.5, .72, 1.3, .5, .42], [.71, .74, 2, .5, .42]] }, after:['一個孩子從茅草屋裡跑了出來，脖子上戴著一條木珠鍊子。', '「你有沒有看到我爸爸？」他抬起頭問你。', '你想起了那一夜，伍航也這樣問過你。'], ask:'你怎麼回答他？', picks:() => [['把看到的都告訴他', '', '說實話'], ['說爸爸過得很好', '', '說很好'], ...(hero.舊 ? [['把爸爸的面具交給他', '', '給面具']] : hero.木珠 ? [['把木珠鍊子交給他', '', '給木珠']] : hero.手套 ? [['把爸爸的手套交給他', '', '給手套']] : []), ['什麼都沒有說', '', '沒有說']] },
   說實話:{ act:'動手', dusk:.3, mark:['孩子', '守', 0, '你把看到的一切，都告訴了伍航的孩子。'], do:{ way:'蹲', how:'按住，蹲下來跟他說', secs:3, cam:[[.71, .74, 2, .5, .42], [.71, .84, 2.1, .5, .46]] }, after:() => ['你蹲下來，把那一夜看到的事都告訴了他。', ...story.father('孩子聽完沒有哭，他把每一個字都記在心裡。')], picks:[['抬起頭', '', '名字']] },
   說很好:{ act:'動手', dusk:.3, mark:['孩子', '走', 0, '你告訴伍航的孩子，爸爸過得很好。'], do:{ way:'蹲', how:'按住，摸摸他的頭', secs:3, cam:[[.71, .74, 2, .5, .42], [.71, .84, 2.1, .5, .46]] }, after:() => ['「你爸爸過得很好。」你說，孩子開心地笑了。', ...story.father('從那天起，他每天傍晚都會跑到石頭前面等。')], picks:[['抬起頭', '', '名字']] },
   給面具:{ act:'動手', dusk:.3, mark:['孩子', '做', 0, '你把伍航的面具交給了他的孩子。'], set:{ 舊:0 }, do:{ way:'遞', how:'把面具放到他的手上', item:'mask_banyan', at:[.5, .42], cam:[[.71, .74, 2, .5, .42], [.71, .8, 2.1, .5, .46]] }, after:() => ['孩子摸著面具背面的花紋，那是他自己刻的。', ...story.father('「爸爸沒有戴面具，會被登記的。」他小聲地說。')], picks:[['抬起頭', '', '名字']] },
   給木珠:{ act:'動手', dusk:.3, mark:['孩子', '做', 0, '你把木珠鍊子交給了伍航的孩子。'], set:{ 木珠:0 }, do:{ way:'遞', how:'把木珠鍊子放到他的手上', at:[.5, .42], cam:[[.71, .74, 2, .5, .42], [.71, .8, 2.1, .5, .46]] }, after:() => ['孩子把兩條木珠鍊子放在一起，它們一模一樣。', ...story.father('他把鍊子緊緊握在手裡，很久都沒有說話。')], picks:[['抬起頭', '', '名字']] },
+  給手套:{ act:'動手', dusk:.3, mark:['孩子', '做', 0, '你把伍航的手套交給了他的孩子。'], set:{ 手套:0 }, do:{ way:'蹲', how:'按住，把手套放進他的手裡', secs:3, cam:[[.71, .74, 2, .5, .42], [.71, .84, 2.1, .5, .46]] }, after:() => ['孩子把手伸進手套裡，那雙手套對他來說還太大了。', ...story.father('他戴著爸爸的手套，很久都捨不得脫下來。')], picks:[['抬起頭', '', '名字']] },
   沒有說:{ act:'動手', dusk:.3, mark:['孩子', '走', 0, '伍航的孩子問你的時候，你什麼都沒有說。'], do:{ way:'站', how:'按住，看著他', secs:3, cam:[[.71, .74, 2, .5, .42], [.71, .74, 1.8, .5, .42]] }, set:{ 沒說:1 }, after:() => ['你張開嘴巴，最後還是什麼都沒有說。', ...story.father('孩子等了很久，才自己走回了茅草屋。')], picks:[['抬起頭', '', '名字']] },
-  名字:{ look:[.5, .55, 1.15, .5, .42], rainy:8, dusk:.2, say:['一路上遇過的人，一個一個從霧裡走過來叫你。', '雨聲慢慢變小，這一次你終於聽清楚了。'], picks:[['寫下那個名字', '', '寫名字']] },
+  名字:{ look:[.5, .55, 1.15, .5, .42], rainy:8, dusk:.2, say:() => hero.新面具 ? ['一路上遇過的人，一個一個從霧裡走過來，卻沒有人認得你的臉。', '他們好像在叫你，那個聲音卻小得幾乎聽不見。'] : ['一路上遇過的人，一個一個從霧裡走過來叫你。', '雨聲慢慢變小，這一次你終於聽清楚了。', ...(hero.聽過名字 ? ['那是你用記憶換工作以前，最捨不得的那個人。'] : [])], picks:() => hero.新面具 ? [['閉上眼睛仔細聽', '', '找聲音']] : [['寫下那個名字', '', '寫名字']] },
+  找聲音:{ act:'動手', look:[.5, .55, 1.15, .5, .42], rainy:8, dusk:.2, do:{ way:'閉眼', how:'按住，不要睜開眼睛', secs:7, call:1, cam:null }, after:['你聽了很久很久，才在雨聲裡找到自己的名字。'], picks:[['寫下那個名字', '', '寫名字']] },
   寫名字:{ act:'寫名字', dusk:.3, rainy:4, 問:'那是你的名字', 空:'寫在這裡', 好:'就是這個名字' },
   回想:{ act:'回想', dusk:.62, rainy:4 },
 } };
@@ -4236,11 +4259,177 @@ const ENDING = {
   提燈的人:['即使燈光刺痛了你的雙手，你仍然提著燈站在門口。', '你記得黑暗的樣子，所以你不想讓別人再走進去。'],
 };
 const STORYSAY = { 終:'烏依雅在霏煙等你', 結束:'第一部　完', 回:'回地圖', 再:'重新走一次飄雨的那夜', 打:'睜開眼睛', 選邊:['戰場上，兩邊的人都看著你。', '你想站在哪一邊？'], 蠍:['站在紋靈獸的旁邊', '', '蠍'], 人:['站在人類的旁邊', '', '人'], 對魔:['對上懼光魔', '', '魔'], 對人:['對上人類', '', '類'], 海邊:['守住霏煙海邊', '一場打鬥', '海'], 做過:'你記得自己做過的事' };
+/* ───── 換了新面具：到哪裡都比較順利，叫他名字的聲音卻越來越小。沒有換的人，聲音越來越近（每走完一個地方說一句，說三次） ───── */
+const MASKSAY = {
+  喜歡:['旁邊的人看見你的面具，笑著替你讓出了一個位置。', '每一個人都對你點頭，好像早就認識你。', '你還沒有開口，就有人笑著問你需要什麼。'],
+  害怕:['旁邊的人看見你的面具，連忙低著頭往後退。', '你一走近，擋在前面的人就自己讓開了。', '孩子看見你的面具，趕緊躲到大人的背後。'],
+  看不見:['你從人群中間走過，竟然沒有一個人回頭。', '有人從你身邊擦肩而過，卻好像什麼也沒看見。', '你站在旁邊聽了很久，誰也沒有發現你。'],
+};
+const VOICE = {
+  小:['你停下來聽了一會兒，叫你名字的聲音好像又更小了。', '雨聲裡隱約有人在說話，你卻分不出那是不是你的名字。', '你已經很久沒有聽見那個聲音了。'],
+  近:['你又聽見有人輕輕地叫了你一聲。', '那個聲音近了一些，你幾乎聽得出是誰。', '你一邊走一邊聽著那個聲音，心裡安穩了許多。'],
+};
+/* ───── 四種人，看到四個不一樣的世界。先＝做動作之前、後＝做完之後；同一種人最多出現三次 ───── */
+const GATE = {
+  窮:{ how:'按住，用雙手捧住碗', 句:[['你走了很久，身上的衣服還是濕的。', '路邊的婦人把一碗熱湯推到你面前，她自己的碗裡卻只剩下一半。'], ['有人在背後叫住了你。', '一位老人把碗遞給你，他手環上的編號已經磨得看不清楚了。'], ['下工的人們圍著爐火，往旁邊挪出了一個位置。', '你們一人喝一口，誰也沒有問你從哪裡來。']] },
+  靈:{ how:'按住，仔細聽', 句:[['風忽然轉了方向，裡面好像有人在唱歌。', '你聽不懂歌詞，腳步卻自己跟著歌聲走了過去。'], ['身旁的人都說那只是風聲。', '你卻聽見那首歌繞過了屋角，又往前走了一段。'], ['風裡的歌聲又出現了。', '你不知不覺地跟著哼了起來，路過的人紛紛回頭看你。']] },
+  魔:{ how:'按住，瞇起眼睛', 句:[['燈光照在你的臉上，你的眼睛感到一陣刺痛。', '你躲進陰影裡，暗處的東西竟然一樣一樣清楚了起來。'], ['路上的燈亮得你睜不開眼睛。', '你沿著暗處往前走，沒有燈的地方反而走得更快。'], ['你已經不想再抬頭看燈了。', '你待在沒有光的地方，心裡反而感到安穩。']] },
+  富:{ 門:['你還沒有伸手，車門就有人替你打開了。', '你走到哪裡，門都會自己打開。', '門又自己打開了，你想不起來自己多久沒有敲過門。'], 路:'走在前面的人連忙退到兩旁，替你讓出了一條路。', 走:'走進去' },
+  走:'往前走',
+};
+/* ───── 光丘獎：替客人調一壺茶。三種茶葉、七種花草（小說第三章）；聞＝碰一下會說的話 ───── */
+const TEA = {
+  說:['走廊的桌上，擺著三種不同焙度的茶葉和七種花草。', '安睦言想喝的是：「淡雅一點的，但若有點苦味後能回甘就更好了。」', '年輕的製茶師忙不過來，要你照著他的話，替台下的客人也調一壺。'],
+  教:'碰一下聞一聞，再拖進杯子裡', 放:'放進杯子裡', 倒水:'倒進熱水', 倒:'按住，慢慢地倒', 先茶:'先挑一種茶葉', 滿:'杯子裡已經放滿了',
+  茶葉:{ 輕焙:'聞起來很淡，像清晨的霧。', 中焙:'聞起來像剛烘好的堅果。', 重焙:'聞起來很濃，像燒過的木頭。' },
+  花草:{ 菊花:'淡淡的花香。', 艾草:'聞起來有一點苦。', 玫瑰:'香得蓋過了其他的味道。', 薄荷:'一股涼意衝進了鼻子。', 甘草:'放進嘴裡，過一會兒才覺得甜。', 桂花:'甜甜的香氣，很輕。', 迷迭香:'味道很重，像下過雨的松林。' },
+  好:['淡雅的香氣夾雜一絲苦味，吞下後在喉間又飄出一絲甘美。', '年輕的製茶師嚐了一口，對你點了點頭。'],
+  太濃:'你嚐了一口，味道太濃了，一點也不淡雅。', 不苦:'你嚐了一口，香氣很淡雅，卻少了一點苦味。', 不甘:'你嚐了一口，苦味一直留在舌頭上，沒有回甘。',
+  再:'倒掉，重新調一壺', 就這:'就端這一壺', 端:'把茶端出去',
+};
 /* ▲伍航的故事 */
+/* ═════ 四種人，看到四個不一樣的世界（字在 8_故事的字.js 的 GATE） ═════
+   紋靈獸：風裡有人在唱歌，一條一條的風往出事的地方吹。懼光魔：暗的地方特別清楚，燈光刺眼。
+   有錢的人類：門自己打開、路自己讓開，雨也淋不太到。窮的人類、善良的人類：沒有特別的能力，路上有人分他一碗湯。
+   闇島：四種人都一樣，什麼都不加。 */
+const LAMPS = { /* 圖上哪裡有燈：[左右, 上下, 多亮] */
+  中泱:[[.135, .46, 1], [.81, .46, 1], [.49, .44, 1.5]], 古奔:[[.652, .51, 1.4]], 霧桑:[[.065, .55, 1.1], [.895, .62, 1.1], [.51, .4, 1]], 遺窠:[[.81, .265, 1.5], [.565, .33, 1.1]], 階梯:[[.81, .265, 1.5], [.565, .33, 1.1]],
+  汎托:[[.875, .2, 1.5], [.42, .24, .8]], 衛霓:[[.93, .19, 1.3], [.79, .55, 1.2], [.855, .715, 1], [.065, .4, .9]], 霏煙:[[.855, .21, 1.7]], 大石旁:[[.855, .21, 1.7]],
+};
+const sense = (() => {
+  const GROUP = { 紋靈獸:'靈', 懼光魔:'魔', 有錢的人類:'富', 善良的人類:'窮', 窮的人類:'窮' }, OUTSIDE = ['霏煙', '衛霓']; /* 沒有門的地方 */
+  let name = '', kind = '', age = 9, crowd = null, songIn = 4, singing = 0, force = 0, came = 0;
+  const winds = Array.from({ length:12 }, (_, i) => ({ y:.1 + i / 12 * .66 + rnd(-.03, .03), s:rnd(0, 9), v:rnd(.07, .15), x:rnd(-.3, 1.2), l:rnd(.16, .36), a:rnd(.45, 1) }));
+  const covers = z => story.on() && (EIGHT.includes(z) && z !== FAR || z === '階梯' || z === '大石旁');
+  function enter(z) { name = z; kind = covers(z) ? GROUP[story.who()] || '' : ''; place.dataset.sees = kind; age = 9; crowd = null; songIn = 1.2; singing = 0; force = 0; came = 0; }
+  function leave() { kind = ''; place.dataset.sees = ''; crowd = null; }
+  /* 剛走到一個新的地方：先遇到一件只有他這種人才會遇到的事。同一種人最多三次，中間隔一個地方 */
+  function gate(z, from) {
+    if (!kind || !EIGHT.includes(z) || hero.看過.includes(z) || hero.待 === z || (from !== '開始' && from !== '事件')) return from;
+    const [n, at] = hero.門[kind] || [0, -9], seen = story.seen(); if (n > 2 || seen - at < 2) return from;
+    hero.門[kind] = [n + 1, seen]; story.save(); const G = GATE[kind], go2 = [[kind === '富' ? G.走 : GATE.走, '', from]];
+    here.steps.路上 = kind === '富' ? { dusk:.12, say:[OUTSIDE.includes(z) ? G.路 : G.門[n]], picks:go2 }
+      : { act:'動手', dusk:kind === '魔' ? .5 : .4, say:[G.句[n][0]], after:[G.句[n][1]], picks:go2, do:{ 窮:{ way:'按', secs:2.8, bowl:1 }, 靈:{ way:'按', secs:3.4, sing:1 }, 魔:{ way:'閉眼', secs:2.8, squint:.62 } }[kind] };
+    if (here.steps.路上.do) Object.assign(here.steps.路上.do, { how:G.how, cam:null }); return '路上';
+  }
+  /* 走進來的那一刻 */
+  function arrive() { if (!kind) return; age = 0; if (kind === '富') { if (OUTSIDE.includes(name)) crowd = [shadow('p2'), shadow('p3')]; else au.hinge(); } }
+  /* 每走一步：雨有多大、有多暗 */
+  function tune() {
+    if (kind === '魔') want.dark *= .42; else if (kind === '富') { want.rain *= .3; want.warm = .7; want.dark *= .8; } else if (kind === '窮') want.rain *= 1.15;
+  }
+  const loud = v => { force = v; };
+  function paint(dt, t) {
+    if (!kind) return; age += dt; const w = air.width, h = air.height, big = Math.max(W, H), quiet = clamp(1 - now.dark * 1.05, .12, 1);
+    if (kind === '靈') {
+      const busy = other(); songIn -= dt; if (songIn < 0) { songIn = rnd(12, 17); if (!busy) { singing = 1; const g = goal(); au.song(force ? .5 + force * .6 : .62, (g.x / W - .5) * 1.2); } } if (force && songIn > 6.4) songIn = 6.4;
+      singing = Math.max(0, singing - dt / 6.5); came = Math.min(1, came + dt / 2.5); const g = goal(), up = (.34 + Math.sin(Math.min(1, singing * 1.4) * PI / 2) * .5 + force * .5) * came * (step && step.act && step.act !== '動手' && step.act !== '說話' ? .5 : 1);
+      pen.globalCompositeOperation = 'lighter'; pen.lineCap = 'round';
+      for (const q of lite ? winds.slice(0, 6) : winds) {
+        if (!still) q.x += q.v * dt * (1 + singing * .7 + force); if (q.x - q.l > 1.05) { q.x = -.05; q.y = rnd(.08, .78); }
+        const at = x => { const near2 = Math.exp(-Math.pow((x - g.x / W) / .3, 2)) * (.45 + force * .4); return mix(q.y + Math.sin(x * 6 + q.s) * .045 + Math.sin(x * 13 + t / 1500 + q.s) * .012, g.y / H, near2); }, x0 = q.x - q.l, gr = pen.createLinearGradient(x0 * w, 0, q.x * w, 0);
+        gr.addColorStop(0, 'rgba(220,238,232,0)'); gr.addColorStop(.7, `rgba(226,242,234,${.42 * q.a * up})`); gr.addColorStop(1, 'rgba(255,246,222,0)'); pen.strokeStyle = gr; pen.lineWidth = Math.max(1, (1.1 + q.a * 1.5) * K); pen.beginPath();
+        for (let i = 0; i <= 16; i++) { const x = x0 + q.l * i / 16; i ? pen.lineTo(x * w, at(x) * h) : pen.moveTo(x * w, at(x) * h); } pen.stroke(); const hx = q.x - q.l * .16; glow(hx * W, at(hx) * H, 7 + 5 * q.a, '255,246,220', .5 * up * q.a);
+      }
+      pen.globalCompositeOperation = 'source-over';
+    }
+    if (kind === '魔') {
+      const first = still ? 0 : Math.exp(-age * 1.5), squint = act && act.state && step.do && step.do.squint ? 1.5 : 1; pen.globalCompositeOperation = 'lighter';
+      for (const [x, y, a] of step && step.act === '巴士' ? [] : LAMPS[name] || []) { const p = scr(x, y); if (p.x < -W * .3 || p.x > W * 1.3 || p.y < -H * .3 || p.y > H * 1.2) continue; const v = a * quiet * squint * (1 - Math.min(1, now.fog * 1.1) * .55) * (still ? 1 : 1 + Math.sin(t / 1300 + x * 9) * .08); glow(p.x, p.y, big * .2 * Math.sqrt(v), '255,248,230', Math.min(.42, .26 * v)); glow(p.x, p.y, big * .07 * Math.sqrt(v), '255,250,238', Math.min(.5, .36 * v)); glow(p.x, p.y, big * .022 * Math.sqrt(v), '255,253,246', Math.min(.8, .6 * v)); 
+        for (const s of [-1, 1]) { const long = big * .2 * Math.sqrt(v), gr = pen.createLinearGradient(p.x * K, 0, (p.x + s * long) * K, 0); gr.addColorStop(0, `rgba(255,250,236,${.24 * Math.min(1, v)})`); gr.addColorStop(1, 'rgba(255,250,236,0)'); pen.fillStyle = gr; pen.beginPath(); pen.moveTo(p.x * K, (p.y - 3) * K); pen.lineTo((p.x + s * long) * K, p.y * K); pen.lineTo(p.x * K, (p.y + 3) * K); pen.fill(); } }
+      pen.globalCompositeOperation = 'source-over'; if (first > .01) { pen.fillStyle = `rgba(246,246,238,${.52 * first})`; pen.fillRect(0, 0, w, h); }
+    }
+    if (kind === '富' && age < 3.2) {
+      if (crowd) { const e = smooth(clamp(age / 2.6, 0, 1)); crowd.forEach((q, i) => q.set(W / 2 + (i ? 1 : -1) * mix(W * .1, W * .6, e), H * .9 * (tall() ? .75 : 1), Math.sin(clamp(age / 2.8, 0, 1) * PI) * .92, 1.1)); }
+      else doors(still ? clamp(age / .5, 0, 1) : clamp((age - .35) / 2.3, 0, 1), w, h);
+    }
+  }
+  const other = () => !!(step && step.song) || !!tune || !!act && ['聽霧', '霧裡的人'].includes(step.act); /* 已經有別的歌在唱，就不要再加 */
+  const goal = () => { const e = EVENTS[name], p = e ? e.look : [.6, .55]; const s = scr(p[0], p[1]); return { x:clamp(s.x, W * .15, W * .85), y:clamp(s.y, H * .2, H * .6) }; };
+  /* 兩扇門：中間先透出光，再往兩旁打開 */
+  function doors(k, w, h) {
+    const e = smooth(k), edge = w / 2 * (1 - e); if (edge < 1) return; pen.globalCompositeOperation = 'source-over';
+    for (const s of [-1, 1]) {
+      const x0 = s < 0 ? 0 : w - edge, g = pen.createLinearGradient(s < 0 ? 0 : w, 0, s < 0 ? edge : w - edge, 0); g.addColorStop(0, '#0b0d0e'); g.addColorStop(.75, '#17181a'); g.addColorStop(.97, '#2a2622'); g.addColorStop(1, '#5d4a34'); pen.beginPath(); pen.rect(x0, 0, edge, h); pen.fillStyle = g; pen.fill(); cloth(.8);
+      for (const [a, b, c, d] of [[.16, .84, .07, .4], [.16, .84, .47, .92]]) { const l = x0 + edge * a, r = x0 + edge * b; pen.strokeStyle = 'rgba(214,190,150,.16)'; pen.lineWidth = Math.max(1, 1.6 * K); pen.strokeRect(l, h * c, r - l, h * (d - c)); pen.strokeStyle = 'rgba(0,0,0,.45)'; pen.strokeRect(l + 3 * K, h * c + 3 * K, Math.max(0, r - l - 6 * K), h * (d - c) - 6 * K); }
+    }
+    pen.globalCompositeOperation = 'lighter'; const seam = Math.max(.12, 1 - e), wide = w * (.02 + e * .3), g = pen.createLinearGradient(w / 2 - edge * 0 - wide, 0, w / 2 + wide, 0); g.addColorStop(0, 'rgba(255,214,150,0)'); g.addColorStop(.5, `rgba(255,232,190,${.55 * seam * Math.min(1, age * 3)})`); g.addColorStop(1, 'rgba(255,214,150,0)'); pen.fillStyle = g; pen.fillRect(w / 2 - wide, 0, wide * 2, h); pen.globalCompositeOperation = 'source-over';
+  }
+  return { enter, leave, gate, arrive, tune, paint, loud, state:() => ({ kind, name, age, singing }) };
+})();
+
+/* ───── 光丘獎：替客人調一壺茶。碰一下聞一聞，拖進杯子裡，再倒進熱水。調錯了可以重來，越錯提示越清楚 ───── */
+acts.調茶 = () => {
+  let phase = 0, full = 0, stream = 0, tries = 0, held = null, sniffed = null, lack = '', shade = 0; const inside = [], TINT = { 輕焙:'#a9b08a', 中焙:'#9a7d55', 重焙:'#5d4331', 菊花:'#cfc6a0', 艾草:'#8a9a86', 玫瑰:'#a98a8c', 薄荷:'#9db5a4', 甘草:'#b99a6a', 桂花:'#c9ab6a', 迷迭香:'#8f95ac' };
+  const names = [...Object.keys(TEA.茶葉), ...Object.keys(TEA.花草)], smell = n => TEA.茶葉[n] || TEA.花草[n];
+  const all = names.map((n, i) => { const leaf = i < 3, b = make('jar', spotBox, '', 'button'); b.type = 'button'; b.dataset.grab = n; b.dataset.id = n; make('', b, n, 'span'); const o = { n, i, leaf, b, x:0, y:0, hx:0, hy:0, sx:0, sy:0, far:0, inCup:false, a:rnd(0, TAU), sink:0, fx:0, fy:0 }; b.addEventListener('click', e => { e.stopPropagation(); if (!e.detail && phase === 1) sniff(o); }); return o; });
+  const cup = () => ({ x:W * .5, y:mix(roof(), low(), tall() ? .27 : W < 900 ? .5 : .42), r:Math.min(W * (tall() ? .17 : .13), (low() - roof()) * (tall() ? .16 : .27), 130) }), low = () => clamp((words.offsetTop || H * .72), roof() + 150, H * .78);
+  function size() { /* 直的手機：杯子在上面，三種茶葉一排、七種花草兩排；橫的：茶葉在左邊、花草在右邊 */
+    const c = cup(), top = roof(), bot = low(); all.forEach(o => { const k = o.i - 3;
+      if (tall()) { const y0 = c.y + c.r * 1.55, step2 = Math.min(76, (bot - y0) / 3); if (o.leaf) { o.hx = W * (.2 + o.i * .3); o.hy = y0 + step2 * .45; } else { const row = k < 4 ? 0 : 1; o.hx = row ? W * (.22 + (k - 4) * .28) : W * (.13 + k * .247); o.hy = y0 + step2 * (1.45 + row); } }
+      else { const gap = Math.min(92, (bot - top) / 3.1), mid = (top + bot) / 2, dx = Math.max(c.r * 1.9, Math.min(W * .2, 270)); if (o.leaf) { o.hx = W * .5 - dx - (o.i === 1 ? Math.min(60, W * .04) : 0); o.hy = mid + (o.i - 1) * gap; } else { const col = k < 3 ? 0 : k < 6 ? 1 : 2; o.hx = W * .5 + dx + col * Math.min(120, W * .095); o.hy = mid + (col === 2 ? 0 : (k % 3 - 1) * gap); } }
+      if (!o.inCup && o !== held) { o.x = o.hx; o.y = o.hy; } }); }
+  const seatOf = o => { o.b.style.left = o.x + 'px'; o.b.style.top = o.y + 'px'; };
+  const tea = () => inside.find(o => o.leaf), herbs = () => inside.filter(o => !o.leaf);
+  function buttons(list) { pickBox.textContent = ''; for (const [t, what] of list) { const b = make('', pickBox, t, 'button'); b.type = 'button'; b.addEventListener('click', e => { e.stopPropagation(); what(); }); } pickBox.classList.toggle('on', !!list.length); layout(); }
+  const pourBtn = () => tea() && herbs().length ? [[TEA.倒水, pour]] : [];
+  function ask(text) { phase = 1; hint(text === undefined ? TEA.教 : text); buttons(pourBtn()); size(); }
+  function sniff(o) { if (o.inCup) return; moved(); sniffed = o; all.forEach(q => q.b.classList.toggle('near', q === o)); au.tap(0); hint(`${o.n}：${smell(o.n)}`); buttons([[TEA.放, () => drop(o)], ...pourBtn()]); }
+  function drop(o) {
+    if (o.inCup || phase !== 1) return; if (o.leaf && tea()) { const old = tea(); inside.splice(inside.indexOf(old), 1); back(old); } if (!o.leaf && herbs().length > 2) { hint(TEA.滿); o.b.classList.remove('near'); buttons(pourBtn()); return; }
+    o.inCup = true; o.sink = 0; const c = cup(); o.fx = rnd(-.45, .45); o.fy = rnd(-.25, .25); o.x = c.x + o.fx * c.r; o.y = c.y; inside.push(o); o.b.classList.add('in'); o.b.classList.remove('near'); sniffed = null; moved(); sfxPlay('drop', SFX_VOL.drop * .32, 1.3); hint(tea() ? '' : TEA.先茶); buttons(pourBtn());
+  }
+  function back(o) { o.inCup = false; o.b.classList.remove('in', 'near'); }
+  function pour() { if (phase !== 1) return; phase = 2; buttons([]); hint(TEA.倒); all.forEach(o => { o.b.classList.toggle('dim', !o.inCup); o.b.classList.remove('call', 'near'); }); idle = 0; }
+  function taste() {
+    phase = 3; hand.down = false; au.stop('pour'); tries++; all.forEach(o => o.b.classList.remove('on')); const has = n => inside.some(o => o.n === n), strong = !has('輕焙') || has('玫瑰') || has('迷迭香') || has('薄荷'); lack = strong ? '濃' : !has('艾草') ? '艾草' : !has('甘草') ? '甘草' : '';
+    me.skip = null; ease.hidden = true; hero.茶 = lack ? tries > 1 ? '普通' : '壞' : '好'; story.save(); if (!lack) { me.done = true; soon(500, () => au.clink()); speak(TEA.好, '', [[TEA.端, '', '大廳']]); return; }
+    speak([{ 濃:TEA.太濃, 艾草:TEA.不苦, 甘草:TEA.不甘 }[lack]], '', [[TEA.再, '', again2], [TEA.就這, '', '大廳']]);
+  }
+  function again2() { inside.splice(0).forEach(back); full = 0; all.forEach(o => { o.b.classList.remove('dim'); o.b.classList.add('on'); }); me.skip = () => { hero.茶 = '普通'; story.save(); go('大廳'); }; ease.hidden = false; speak([], '', []); ask(); help(); }
+  /* 調錯一次：缺的那一種會發光。調錯兩次：該放的三種都會發光 */
+  function help() { const glow2 = tries > 1 ? ['輕焙', '艾草', '甘草'] : lack === '濃' ? ['輕焙'] : [lack]; all.forEach(o => o.b.classList.toggle('call', glow2.includes(o.n))); }
+  const dried = (o, k, a) => { const c = TINT[o.n], r = (o.leaf ? 12 : 10) * k * Math.max(K, .62); pen.save(); pen.translate(o.x * K, (o.inCup ? o.y : o.y - 15) * K); pen.rotate(o.a); pen.scale(1, .82); pen.globalAlpha = a; pen.fillStyle = c;
+    if (o.leaf) for (let i = 0; i < 6; i++) { pen.save(); pen.rotate(i * 1.1 + o.i); pen.beginPath(); pen.ellipse(r * .55, 0, r * .72, r * .2, .3, 0, TAU); pen.fill(); pen.restore(); }
+    else { for (let i = 0; i < 5; i++) { pen.save(); pen.rotate(i / 5 * TAU); pen.beginPath(); pen.ellipse(0, -r * .82, r * (o.n === '迷迭香' || o.n === '艾草' ? .28 : .52), r * .84, 0, 0, TAU); pen.fill(); pen.restore(); } pen.fillStyle = 'rgba(120,88,44,.8)'; pen.beginPath(); pen.arc(0, 0, r * .28, 0, TAU); pen.fill(); } pen.restore(); pen.globalAlpha = 1; };
+  TEA.說.forEach(s => tell(s, '')); tell(null, undefined, () => { all.forEach((o, i) => soon(i * 70, () => o.b.classList.add('on'))); ask(); });
+  const me = {
+    skip:() => { hero.茶 = '普通'; story.save(); go('大廳'); }, size, fit() { if (phase < 2) size(); },
+    state:() => ({ phase, tries, lack, full, inside:inside.map(o => o.n), cup:cup(), jars:all.map(o => [o.n, o.x, o.y]) }),
+    down(e, grab) {
+      if (phase === 0) { rush(); return; } if (phase === 3) { hurry(); return; } moved(); if (phase === 2) return; const o = grab && all.find(q => q.n === grab.dataset.grab); if (o && !o.inCup) { held = o; o.sx = hand.x; o.sy = hand.y; o.far = 0; }
+    },
+    up() { if (!held) return; const o = held, c = cup(); held = null; if (o.far < 12) { sniff(o); return; } if (Math.hypot(o.x - c.x, (o.y - c.y) * 1.3) < c.r * 1.45) drop(o); },
+    key(k, on) { if (phase === 2 && (k === ' ' || k === 'Enter')) { hand.down = on; return true; } if (k === ' ' && on && phase !== 1) { phase ? hurry() : rush(); return true; } return false; },
+    frame(dt) {
+      if (pic.naturalWidth) look(); const on = phase === 2 && hand.down; if (on) { moved(); full = Math.min(1, full + dt / 2.7); if (full >= 1) taste(); }
+      stream += ((on ? 1 : 0) - stream) * Math.min(1, dt * 12); if (stream > .1) au.loop('pour', { f:mix(900, 1900, full), q:1.4, type:'bandpass', vol:.11 * stream }); else au.stop('pour');
+      const t = tea(), dark = t ? { 輕焙:.12, 中焙:.5, 重焙:.95 }[t.n] : 0; shade += (dark - shade) * Math.min(1, dt * 2);
+      if (held) { moved(); held.far = Math.max(held.far, Math.hypot(hand.x - held.sx, hand.y - held.sy)); if (held.far > 11) { held.x += (hand.x - held.x) * Math.min(1, dt * 16); held.y += (hand.y - (hand.touch ? 30 : 0) - held.y) * Math.min(1, dt * 16); } }
+      for (const o of all) { if (!o.inCup && o !== held) { o.x += (o.hx - o.x) * Math.min(1, dt * 6); o.y += (o.hy - o.y) * Math.min(1, dt * 6); } if (!o.inCup) seatOf(o); }
+    },
+    over(dt, t) {
+      if (phase < 1) return; const c = cup(), R = c.r * K, X = c.x * K, Y = c.y * K, color = k => `rgb(${Math.round(mix(182, 62, k))},${Math.round(mix(172, 34, k))},${Math.round(mix(118, 18, k))})`, el = (x, y, a, b) => { pen.beginPath(); pen.ellipse(x, y, Math.max(.1, a), Math.max(.1, b), 0, 0, TAU); };
+      let g = pen.createRadialGradient(X, Y + R * .25, R * .2, X, Y + R * .25, R * 1.75); g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); pen.fillStyle = g; el(X, Y + R * .28, R * 1.75, R * 1.1); pen.fill();
+      g = pen.createLinearGradient(X - R * 1.4, 0, X + R * 1.4, 0); g.addColorStop(0, '#5b4a3a'); g.addColorStop(.4, '#7a644d'); g.addColorStop(1, '#2f251c'); pen.fillStyle = g; el(X, Y + R * .3, R * 1.38, R * .8); pen.fill(); cloth(); pen.strokeStyle = 'rgba(214,190,150,.24)'; pen.lineWidth = 1.4; pen.stroke();
+      g = pen.createLinearGradient(X - R, 0, X + R, 0); g.addColorStop(0, '#6f8580'); g.addColorStop(.32, '#a9bab2'); g.addColorStop(.7, '#5f736f'); g.addColorStop(1, '#33433f'); pen.fillStyle = g; pen.beginPath(); pen.ellipse(X, Y, R, R * .62, 0, 0, PI); pen.bezierCurveTo(X - R * .96, Y + R * .5, X - R * .5, Y + R * .84, X, Y + R * .84); pen.bezierCurveTo(X + R * .5, Y + R * .84, X + R * .96, Y + R * .5, X + R, Y); pen.fill(); cloth(); el(X, Y, R, R * .62); pen.fillStyle = '#a3b1a9'; pen.fill(); cloth();
+      g = pen.createLinearGradient(X - R, 0, X + R, 0); g.addColorStop(0, '#27332f'); g.addColorStop(.6, '#566963'); g.addColorStop(1, '#83968e'); pen.fillStyle = g; el(X, Y + R * .01, R * .93, R * .56); pen.fill(); cloth();
+      pen.save(); el(X, Y + R * .01, R * .93, R * .56); pen.clip(); const lv = mix(.62, .9, Math.sqrt(full)), ty = Y + R * mix(.2, .03, full); if (full > .005) { g = pen.createRadialGradient(X - R * .2, ty - R * .1, 1, X, ty, R); g.addColorStop(0, color(Math.max(0, shade - .1))); g.addColorStop(1, color(Math.min(1, shade + .2))); pen.fillStyle = g; pen.globalAlpha = clamp(full * 9, 0, .96); el(X, ty, R * lv, R * lv * .6); pen.fill(); cloth(.6 * clamp(full * 9, 0, 1)); pen.globalAlpha = 1; pen.strokeStyle = 'rgba(255,240,206,.22)'; pen.lineWidth = 1.2; pen.stroke();
+        pen.fillStyle = 'rgba(255,248,226,.13)'; el(X - R * .34, ty - R * .16, R * .26, R * .07); pen.fill(); if (stream > .1) for (let i = 0; i < 3; i++) { const q = (t / 500 + i / 3) % 1; pen.strokeStyle = `rgba(255,240,210,${.3 * (1 - q) * stream})`; el(X + R * .1, ty, R * q * .7, R * q * .4); pen.stroke(); } }
+      for (const o of inside) { o.sink += dt; o.a += dt * .12 * (full > 0 ? 1 : 0); o.x = c.x + (o.fx + (full ? Math.sin(t / 1700 + o.i) * .05 : 0)) * c.r; o.y = c.y + (o.fy * .9 + .05) * c.r; dried(o, mix(.8, 1.15, clamp(o.sink / 2.5, 0, 1)), full > .1 ? .8 : 1); } pen.restore();
+      if (stream > .02) { g = pen.createLinearGradient(0, 0, 0, ty); g.addColorStop(0, 'rgba(196,186,150,0)'); g.addColorStop(.3, 'rgba(206,196,160,.55)'); g.addColorStop(1, 'rgba(220,210,176,.8)'); pen.strokeStyle = g; pen.lineWidth = (3.4 + Math.sin(t / 60) * .7) * Math.max(K, .6) * stream; pen.lineCap = 'round'; pen.beginPath(); pen.moveTo(X + R * .34, 0); pen.quadraticCurveTo(X + R * .13, Y * .4, X + R * .1, ty); pen.stroke(); }
+      for (const o of all) if (!o.inCup && o.b.classList.contains('on') && phase < 3) { if (o.b.classList.contains('call')) { pen.globalCompositeOperation = 'lighter'; glow(o.x, o.y - 8, 52, '255,214,150', .4 + Math.sin(t / 420) * .14); pen.globalCompositeOperation = 'source-over'; } dried(o, o === held ? 1.25 : 1, phase === 2 ? .3 : .96); }
+      if (full > .06) for (let i = 0; i < 5; i++) { const q = (t / 5200 + i / 5) % 1; pen.globalAlpha = .15 * Math.sin(q * PI) * Math.min(1, full * 3); const s = R * (.5 + q); pen.drawImage(puff, X - s / 2 + Math.sin(q * 5 + i * 2) * R * .3, Y - R * .2 - q * R * 1.9 - s / 2, s, s * 1.2); } pen.globalAlpha = 1;
+    },
+    teach:() => phase === 2 ? ['press', cup().x, cup().y] : phase === 1 && !inside.length ? ['press', all[0].x, all[0].y] : ['', -99, -99],
+    off() { au.stop('pour'); },
+  };
+  return me;
+};
 
 /* ═════ 伍航的故事：玩家一路上怎麼做，就決定他是誰（字在 8_故事的字.js，規則跟小麻糬改過的架構第二版一樣） ═════ */
 const val = v => typeof v === 'function' ? v() : v;
-const FRESH = () => ({ 碎片:'', 做過:{}, 害:{}, 句:{}, 順:[], 看過:[], at:'', 起點:'中泱', 下一幕:'', 編號:'110' + String(Math.floor(Math.random() * 1e6)).padStart(6, '0'), 舊:0, 亮:0, 傘:0, 鑰匙:0, 木珠:0, 手套:0, 他有:0, 答應:0, 沒說:0, 有錢:0, 新面具:'', 終:'', 名:'', 完:0 });
+const FRESH = () => ({ 碎片:'', 做過:{}, 害:{}, 句:{}, 順:[], 看過:[], at:'', 起點:'中泱', 下一幕:'', 編號:'110' + String(Math.floor(Math.random() * 1e6)).padStart(6, '0'), 舊:0, 亮:0, 傘:0, 鑰匙:0, 木珠:0, 手套:0, 還了手套:0, 記得他:0, 他有:0, 答應:0, 沒說:0, 有錢:0, 新面具:'', 臉:'', 聽過名字:0, 聽數:0, 門:{}, 茶:'', 放下:0, 終:'', 名:'', 完:0 });
 const hero = FRESH(), EIGHT = ['古奔', '霏煙', '中泱', '霧桑', '遺窠', '衛霓', '汎托', '闇島'];
 try { const o = JSON.parse(localStorage.getItem('mishou-hero')); if (o && o.做過) Object.assign(hero, o); } catch (e) {}
 
@@ -4260,8 +4449,12 @@ const story = (() => {
   }
   function did(s) { /* 做完一個選擇：記下來 */
     const m = val(s.mark), x = val(s.set); if (m) { const [k, kind, bad, line] = m; hero.做過[k] = kind; hero.害[k] = bad ? 1 : 0; hero.句[k] = line; hero.順 = [...hero.順.filter(z => z !== k), k]; if (k === '第四層') hero.鑰匙 = (hero.做過.第一層 === '守' || kind === '做') && hero.做過.第三層 === '守' && !bad ? 1 : 0; }
+    const q = val(s.note); if (q) { hero.句[q[0]] = q[1]; hero.順 = [...hero.順.filter(z => z !== q[0]), q[0]]; }
     if (x) Object.assign(hero, x); save();
   }
+  /* 換了新面具：到哪裡都順利，叫他名字的聲音卻越來越小。沒有換的人，聲音越來越近 */
+  const smile = z => hero.新面具 && hero.聽數 < 3 && z !== '衛霓' && z !== '霏煙' /* 船上和森林裡沒有人群 */ ? [MASKSAY[hero.新面具][hero.聽數]] : [];
+  function echo(wait) { if (!hero.新面具 && !hero.聽過名字) return []; const n = hero.聽數++, list = VOICE[hero.新面具 ? '小' : '近']; save(); soon(wait, () => au.call(hero.新面具 ? [.42, .18, .05][n] || 0 : [.34, .62, .95][Math.min(n, 2)])); return n < 3 ? [list[n]] : []; }
   const on = () => !!trip.mode && !hero.完, done = z => !!hero.做過[z];
   /* 接下來該演哪一幕 */
   function due() {
@@ -4282,12 +4475,13 @@ const story = (() => {
   const leaveTemple = () => [['道別', '', hero.看過.includes('光丘獎') ? () => leaveScene() : '報紙']];
   const askMask = () => hero.舊 || hero.亮 ? [['抬起頭', '', '別人的面具']] : leaveTemple();
   const guilty = () => harm() > 0 || !!(hero.舊 || hero.亮);
-  const grip = () => hero.舊 ? GRAB.舊 : hero.木珠 ? GRAB.木珠 : hero.鑰匙 ? GRAB.鑰匙 : hero.傘 ? GRAB.傘 : GRAB.手環;
+  const grip = () => hero.舊 ? GRAB.舊 : hero.木珠 ? GRAB.木珠 : hero.手套 ? GRAB.手套 : hero.鑰匙 ? GRAB.鑰匙 : hero.傘 ? GRAB.傘 : GRAB.手環;
   const father = no => ['守', '做'].includes(hero.做過.霧桑) ? ['話才剛說完，伍航從霧裡走了過來，孩子飛快地跑進他的懷裡。'] : [no];
   /* 藥草浴裡醒來的那個戰場 */
   function fight(way) { const old = window.mishouRoles ? way : ({ '身分:蠍:人':'開打', '身分:蠍:魔':'衛霓' })[way]; if (!old) { hero.終 = '名'; save(); open('大石前'); return; } way = old; hero.終 = '名'; save(); fighting = true; const go2 = window.mishouEnter; close(true); go2(way); }
   const AFTER = { 放過對手:'你放過了倒下的對手。', 放下武器:'你放下了手上的武器。', '把篝火添大，守到天亮':'你守著篝火直到天亮。', '離火光遠一點，陪他們等到天亮':'你陪他們等到了天亮。' };
-  window.mishouChose = c => { if (!AFTER[c]) return; hero.句.戰場 = '在七十年前的戰場，' + AFTER[c]; hero.順 = [...hero.順.filter(z => z !== '戰場'), '戰場']; save(); };
+  AFTER.打到一半放下武器 = '打到一半的時候，你放下了手上的武器。'; AFTER.打到一半收手 = '打到一半的時候，你停下來不打了。';
+  window.mishouChose = c => { if (!AFTER[c]) return; hero.放下 = c.includes('放下武器') || c.includes('收手') ? 1 : 0; hero.句.戰場 = '在七十年前的戰場，' + AFTER[c]; hero.順 = [...hero.順.filter(z => z !== '戰場'), '戰場']; save(); };
   let fighting = false; function afterFight() { if (!fighting) return false; fighting = false; setTimeout(() => { if (!here) open('大石前'); }, 700); return true; }
   function battle() {
     const w = who(), f = way => () => fight(way), one = way => [[STORYSAY.打, '', f(way)]];
@@ -4298,12 +4492,13 @@ const story = (() => {
   /* 八個地方，每個地方發生一件事 */
   for (const [z, e] of Object.entries(EVENTS)) {
     const s = PLACES[z].steps, base = { ...(e.fog !== undefined ? { fog:e.fog } : {}), ...(e.亮 ? { clear:1 } : {}), dusk:.26 }, far = e.look, near2 = [far[0], far[1], far[2] * 1.16, far[3], far[4]];
-    s.事件 = { ...base, look:far, say:() => [...e.說, e.看[short()]], ask:'你想怎麼做？', picks:() => e.選.map(([k, t, n]) => [t, n, '事件' + k]) };
-    for (const [k, , , d, after, line, bad] of e.選) s['事件' + k] = { ...base, act:'動手', mark:[z, k, bad || 0, line], do:{ cam:[far, near2], ...d }, after, picks:() => e.後 ? [['往前走', '', '事件後']] : e.接 ? [e.接] : '完' };
+    const see = () => [...e.說, e.看[short()], ...(e.手套 && hero.手套 ? [e.手套] : smile(z))];
+    s.事件 = { ...base, get act() { return see().length > 3 ? '說話' : undefined; }, look:far, say:see, ask:'你想怎麼做？', picks:() => e.選.map(([k, t, n]) => [t, n, '事件' + k]) };
+    for (const [k, , , d, after, line, bad] of e.選) s['事件' + k] = { ...base, act:'動手', mark:[z, k, bad || 0, line], set:e.設 && e.設[k], do:{ cam:[far, near2], 順:1, ...d }, after:() => { const a = val(after); return [...a, ...echo(300 + a.length * 900)]; }, picks:() => e.後 ? [['往前走', '', '事件後']] : e.接 ? [e.接] : '完' };
     if (e.後) s.事件後 = { ...base, look:near2, say:e.後, picks:'完' };
   }
   const event = z => on() && EVENTS[z] && !done(z) ? EVENTS[z] : null;
-  return { save, begin, who, short, ending, did, on, done, due, ready4, saw, visited, seen, resume, backToMap, leaveNight, leaveScene, leaveTemple, askMask, guilty, grip, father, battle, event, afterFight, harm, fighting:() => fighting };
+  return { save, begin, echo, who, short, ending, did, on, done, due, ready4, saw, visited, seen, resume, backToMap, leaveNight, leaveScene, leaveTemple, askMask, guilty, grip, father, battle, event, afterFight, harm, fighting:() => fighting };
 })();
 
 /* ───── 共用的小東西 ───── */
@@ -4350,21 +4545,23 @@ const FACES = {
 }, faceNext = {}, faceSeen = (() => { try { return JSON.parse(localStorage.getItem('mishou-faces')) || {}; } catch (e) { return {}; } })();
 function faceRoll(kind) { if (!faceNext[kind]) { const seen = faceSeen[kind] || [], all = FACES[kind], left = all.filter(f => !seen.includes(f[0])), some = left.length ? left : all.filter(f => f[0] !== seen[seen.length - 1]); faceNext[kind] = some[Math.floor(Math.random() * some.length)]; } return faceNext[kind]; }
 function faceReady() { for (const k in FACES) new Image().src = prop(faceRoll(k)[0]); } /* 她問你要哪一種的時候，先把圖拿好 */
+const faceMine = () => Object.values(FACES).flat().find(f => f[0] === hero.臉) || FACES[hero.新面具 || '喜歡'][0]; /* 他在鶯仙廟換上的那一張 */
 function faceTake(kind) { const f = faceRoll(kind), seen = faceSeen[kind] || []; delete faceNext[kind]; faceSeen[kind] = seen.length >= FACES[kind].length ? [f[0]] : [...seen, f[0]]; try { localStorage.setItem('mishou-faces', JSON.stringify(faceSeen)); } catch (e) {} return f; }
 
 /* ───── 每一個選擇，都用手做出來 ─────
    way：按、走、站、蹲、閉眼、寫＝按住不放；拉＝往上（或往下）拉；遞＝把東西拖過去；敲＝點好幾下 */
 acts.動手 = () => {
-  const mine = step, D = mine.do, way = D.way, secs = D.secs || (way === '站' ? 3.8 : 3), press = '按走站蹲閉眼寫'.includes(way), cam = D.cam || (D.家 ? [GARDEN.look, [GARDEN.look[0], GARDEN.look[1], GARDEN.look[2] * 1.14, GARDEN.look[3], GARDEN.look[4]]] : null);
+  const mine = step, D = mine.do, way = D.way, easy = D.順 && hero.新面具 ? .55 : 1, secs = (D.secs || (way === '站' ? 3.8 : 3)) * easy, times = Math.max(3, Math.ceil((D.n || 5) * easy)), press = '按走站蹲閉眼寫'.includes(way), cam = D.cam || (D.家 ? [GARDEN.look, [GARDEN.look[0], GARDEN.look[1], GARDEN.look[2] * 1.14, GARDEN.look[3], GARDEN.look[4]]] : null);
   let phase = 0, p = 0, sp = 0, beat = 0, foot = 0, shut = 0, tug = 0, taps = 0, spill = 0, told = 0, rest = 0; const man = D.man ? shadow() : null, gift = D.gift ? new Image() : null;
   /* 她手上的面具：先看清楚它的樣子，按住以後慢慢靠過來，直到你從眼洞往外看 */
-  const face = D.face ? faceTake(D.face) : null, shell = face ? new Image() : null, holes = { x:0, y:0, w:0, dark:0 }; let born = 0, me0 = null;
+  const face = D.face ? faceTake(D.face) : D.off ? faceMine() : null, bowl = D.bowl ? new Image() : null, shell = face ? new Image() : null, holes = { x:0, y:0, w:0, dark:0 }; let born = 0, me0 = null;
   if (shell) { shell.src = prop(face[0]); shell.alt = ''; shell.draggable = false; shell.className = 'worn'; me0 = make('worn-back', cast, ''); cast.append(shell); }
+  if (bowl) { bowl.src = prop('shard_soup'); bowl.alt = ''; bowl.draggable = false; bowl.className = 'bowl'; cast.append(bowl); }
   if (gift) { gift.src = prop(D.gift); gift.alt = ''; gift.draggable = false; gift.className = 'umb'; cast.append(gift); }
   if (D.ride) { au.loop('bus', { f:150, vol:.13, hum:47 }); place.classList.add('riding'); }
   if (D.cam === undefined && !D.ride  && !D.家) look();
   /* 寫字：按住的時候，一個字一個字出現 */
-  const ink = way === '寫' ? [...D.text].map(c => { const s = document.createElement('span'); s.textContent = c; s.className = 'ink'; mem.append(s); return s; }) : [];
+  const ink = way === '寫' ? [...val(D.text)].map(c => { const s = document.createElement('span'); s.textContent = c; s.className = 'ink'; mem.append(s); return s; }) : [];
   /* 要遞出去的東西 */
   const thing = { x:0, y:0, held:0, set:0, el:null }; const item = val(D.item);
   if (way === '遞' && item) { const i = new Image(); i.src = prop(item); i.alt = ''; i.draggable = false; i.className = 'handed'; cast.append(i); thing.el = i; }
@@ -4376,7 +4573,7 @@ acts.動手 = () => {
     if (phase > 1) return; phase = 2; p = 1; me.skip = null; ease.hidden = true; ease.classList.remove('on'); moved(); ghost.className = ''; if (hand.touch || !hand.down) hand.down = false; lines.length = 0; busyTill = 0; rest = performance.now();
     if (gift) { gift.style.opacity = 1; au.catch(); } if (way === '拉') au.catch(); if (D.clear) au.step(true, 0); if (way === '遞') { au.wood(.6); if (thing.el) thing.el.classList.add('gone'); }
     if (D.sound === 'clink') au.clink(); if (D.down) au.stop('machine');
-    story.did(mine); speak(val(mine.after) || [], val(mine.ask) || '', val(mine.picks));
+    if (D.face) hero.臉 = face[0]; story.did(mine); speak(val(mine.after) || [], val(mine.ask) || '', val(mine.picks));
   }
   if (D.down) au.loop('machine', { f:320, vol:.12, hum:61 });
   const me = {
@@ -4384,7 +4581,7 @@ acts.動手 = () => {
     size() { thing.set = 0; }, fit() {},
     down(e) {
       if (phase === 0) { rush(); return; } if (phase === 2) { hurry(); return; } moved();
-      if (way === '敲') { taps++; tug = 1; p = taps / (D.n || 5); if (D.sound !== 'clink') au[D.sound || 'wood'](.7); else au.clink(); ripples.push({ x:hand.x, y:hand.y, r:0, a:.8 }); if (taps >= (D.n || 5)) soon(260, won); }
+      if (way === '敲') { taps++; tug = 1; p = taps / times; if (D.sound !== 'clink') au[D.sound || 'wood'](.7); else au.clink(); ripples.push({ x:hand.x, y:hand.y, r:0, a:.8 }); if (taps >= times) soon(260, won); }
       if (way === '拉') me.from = hand.y; if (way === '遞') { thing.held = 1; }
     },
     move() { if (phase !== 1) return; if (way === '拉' && me.from !== undefined && hand.down) { const far = (D.down ? hand.y - me.from : me.from - hand.y) / Math.min(230, H * .3); if (far > p) { p = Math.min(1, far); moved(); } if (p >= 1) won(); } },
@@ -4396,14 +4593,14 @@ acts.動手 = () => {
     frame(dt, t) {
       const on = phase === 1 && press && hand.down; if (on) moved();
       if (press && phase === 1) { const v = way === '站' || way === '走' ? 1 : 1.15; p = clamp(p + (on ? dt / secs * v : -dt / secs * .35), 0, 1); if (p >= 1) won(); }
-      if (phase === 1 && on) { foot -= dt; if (foot < 0) { if (way === '走') { foot = .56; told++; au.step(!!D.clear, told % 2 ? 1 : -1); } else if (way === '站') { foot = mix(.92, .62, p); au.heart(.35 + p * .5); } else if (way === '寫') { foot = rnd(.12, .3); au.tap(rnd(-.4, .4)); } else if (way === '閉眼') { foot = D.hum ? 1.5 : 3; D.hum ? au.drum(.14 + p * .24) : au.breath(); } else foot = 1.2; } }
+      if (phase === 1 && on) { foot -= dt; if (foot < 0) { if (way === '走') { foot = .56; told++; au.step(!!D.clear, told % 2 ? 1 : -1); } else if (way === '站') { foot = mix(.92, .62, p); au.heart(.35 + p * .5); } else if (way === '寫') { foot = rnd(.12, .3); au.tap(rnd(-.4, .4)); } else if (way === '閉眼') { foot = D.hum ? 1.5 : D.call ? 2 : 3; D.hum ? au.drum(.14 + p * .24) : D.call ? au.call(.12 + p * .9) : au.breath(); } else foot = 1.2; } }
       sp += (p - sp) * Math.min(1, dt * 5); tug = Math.max(0, tug - dt * 4); const e = smooth(clamp(sp, 0, 1));
       if (cam && pic.naturalWidth) { const shake = still ? 0 : way === '站' && on ? 1 + p * 2.6 : tug * 5, bob = still || way !== '走' || !on ? 0 : Math.sin(t / 95) * 3.4; frameAt(between(cam[0], cam[1], e), Math.sin(t / 31) * shake, Math.cos(t / 23) * shake * .7 + bob); }
       ink.forEach((s, i) => { const k = clamp(sp * ink.length * 1.12 - i, 0, 1); s.style.opacity = k; });
       if (man) { const up = way === '蹲' ? 1 - e * .8 : 1; man.set(W * (.5 + (tall() ? .3 : .25)) + (phase === 2 ? Math.min(1, (performance.now() - rest) / 2600) * W * .55 : 0), H * 1.2 * (tall() ? .72 : 1), up * (phase === 2 ? Math.max(0, 1 - (performance.now() - rest) / 2200) : 1), 1.16 - (way === '蹲' ? e * .5 : 0)); }
       if (gift && phase === 2) { const w = Math.min(330, W * .56), k = smooth(Math.min(1, (performance.now() - rest) / 1500)); gift.style.transform = `translate(${W / 2 - 230}px,${mix(-H * .5, Math.max(roof(), H * .1), k)}px) scale(${w / 460})`; }
       if (shell) {
-        born = Math.min(1, born + dt / 1.1); const [, ex, ey, gap] = face, near = Math.pow(sp, 2.4), off = phase === 2 ? (performance.now() - rest) / 1000 : 0, big = (tall() ? W * 1.5 : W * 1.04) / (gap * 2.2), small = Math.min(W * .62, H * .34) / (gap * 2.2), w = mix(small, big, near), high = w * 1.5;
+        born = Math.min(1, born + dt / (D.off ? .01 : 1.1)); const [, ex, ey, gap] = face, near = D.off ? 1 - smooth(clamp((sp - .12) / .88, 0, 1)) : Math.pow(sp, 2.4), off = phase === 2 ? (performance.now() - rest) / 1000 : 0, big = (tall() ? W * 1.5 : W * 1.04) / (gap * 2.2), small = Math.min(W * .62, H * .34) / (gap * 2.2), w = mix(small, big, near), high = w * 1.5;
         const x = W / 2 + (still ? 0 : Math.sin(t / 1500) * 3 * (1 - near)), y = mix(Math.max(roof() + 14 + high * ey * .86, H * (tall() ? .34 : .33)), H * (tall() ? .4 : .42), near) + (still ? 0 : Math.sin(t / 1100) * 4 * (1 - near)), go = smooth(clamp((off - .9) / 1.5, 0, 1));
         shell.style.width = big + 'px'; shell.style.transform = `translate(${x - w * ex}px,${y - high * ey}px) scale(${w / big})`; shell.style.opacity = smooth(born) * (1 - go); me0.style.opacity = smooth(born) * (1 - go);
         holes.x = x; holes.y = y; holes.w = w; holes.gap = gap; holes.dark = smooth(clamp((near - .45) / .5, 0, 1)) * (1 - go);
@@ -4415,7 +4612,10 @@ acts.動手 = () => {
         if (phase === 2) { thing.x += (g.x - thing.x) * Math.min(1, dt * 5); thing.y += (g.y - thing.y) * Math.min(1, dt * 5); }
         if (thing.el) { const w = Math.min(150, W * .3, H * .3); thing.el.style.width = w + 'px'; thing.el.style.transform = `translate(${thing.x - w / 2}px,${thing.y - w * .55}px) rotate(${clamp((hand.x - thing.x) * .06, -9, 9)}deg)`; }
       }
-      if (way === '閉眼') { const want2 = phase === 2 ? D.stay ? .8 : 0 : e; shut += (want2 - shut) * Math.min(1, dt * (phase === 2 ? .9 : 4)); if (here.sound === 'rain' && phase === 1) rainLoud(.6 * (1 - e * .7)); }
+      if (bowl) { /* 有人把碗遞過來：從旁邊慢慢來到你手上 */
+        born = Math.min(1, born + dt / 1.2); const off = phase === 2 ? (performance.now() - rest) / 1000 : 0, w = Math.min(W * (tall() ? 1.15 : .5), H * .78), q = w / 640, x = mix(W * (tall() ? .74 : .7), W * .5, e), y = mix(H * .36, H * (tall() ? .42 : .43), e) + (still ? 0 : Math.sin(t / 900) * 3); bowl.style.opacity = smooth(born) * (1 - smooth(clamp((off - 3.4) / 1.6, 0, 1))); bowl.style.transform = `translate(${x - w * .49}px,${y - w * .69}px) scale(${q})`; want.warm = e * 1.5; }
+      if (D.sing) sense.loud(phase === 2 ? 1 : .25 + e * .75);
+      if (way === '閉眼') { const want2 = phase === 2 ? D.stay ? .8 : 0 : e * (D.squint || 1); shut += (want2 - shut) * Math.min(1, dt * (phase === 2 ? .9 : 4)); if (here.sound === 'rain' && phase === 1) rainLoud(.6 * (1 - e * .7)); }
     },
     under(dt, t) { if (D.ride) rideView(dt, t, false); },
     dry:(x, y) => D.cloth && y < H * mix(0, .8, smooth(clamp(sp, 0, 1))) && Math.abs(x - W / 2) < W * .46,
@@ -4444,14 +4644,14 @@ acts.動手 = () => {
         if (D.gentle) { const r = Math.min(46, W * .1); spill = Math.max(0, spill - dt * .8); glow(thing.x, thing.y, r * 2.4, '255,196,120', .34); for (let q = 3; q > 0; q--) { pen.fillStyle = `rgba(${[0, 158, 128, 196][q]},${[0, 96, 74, 186][q]},${[0, 48, 38, 162][q]},.42)`; pen.beginPath(); pen.ellipse((thing.x + Math.sin(t / 130) * spill * 6 * q) * K, thing.y * K, r * (.5 + q * .2) * K, r * (.2 + q * .085) * K, Math.sin(t / 130) * spill * .12, 0, TAU); pen.fill(); } for (let i = 0; i < 3; i++) { const f = (t / 2600 + i / 3) % 1; glow(thing.x + Math.sin(f * 5 + i) * 9, thing.y - 16 - f * 62, 17, '226,226,214', .16 * Math.sin(f * PI)); } if (spill > .9) hint('慢一點，茶快要灑出來了'); }
         else for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, r = Math.min(40, W * .09); glow(thing.x + Math.cos(a) * r, thing.y + Math.sin(a) * r * .62, 7, '214,156,96', .95); }
         pen.globalCompositeOperation = 'source-over'; }
-      if (way === '敲' && phase < 2) { const n = D.n || 5, gap = Math.min(30, W * .07), y = Math.min(low() - 4, H * .56); pen.globalCompositeOperation = 'lighter'; for (let i = 0; i < n; i++) { const x = W / 2 + (i - (n - 1) / 2) * gap, on2 = i < taps; glow(x, y, on2 ? 20 : 8, '255,222,166', on2 ? .8 : .22); glow(x, y, 4, '255,246,224', on2 ? 1 : .45); } pen.globalCompositeOperation = 'source-over'; }
+      if (way === '敲' && phase < 2) { const n = times, gap = Math.min(30, W * .07), y = Math.min(low() - 4, H * .56); pen.globalCompositeOperation = 'lighter'; for (let i = 0; i < n; i++) { const x = W / 2 + (i - (n - 1) / 2) * gap, on2 = i < taps; glow(x, y, on2 ? 20 : 8, '255,222,166', on2 ? .8 : .22); glow(x, y, 4, '255,246,224', on2 ? 1 : .45); } pen.globalCompositeOperation = 'source-over'; }
       if (press && phase === 1 && p > .01 && way !== '寫') { /* 按住多久了：手指旁邊的一圈光 */
         const x = (hand.fresh ? hand.x : W / 2) * K, y = (hand.fresh ? hand.y : H * .5) * K, r = (hand.touch ? 44 : 25) * K; pen.lineWidth = Math.max(1.4, 2.4 * K); pen.strokeStyle = 'rgba(255,232,190,.2)'; pen.beginPath(); pen.arc(x, y, r, 0, TAU); pen.stroke(); pen.strokeStyle = 'rgba(255,232,190,.9)'; pen.beginPath(); pen.arc(x, y, r, -PI / 2, -PI / 2 + p * TAU); pen.stroke(); }
       if (shut > .004) { /* 眼皮 */
         const m = h * .56 * shut, sag = h * .13 * Math.min(1, shut * 1.4); pen.fillStyle = 'rgba(4,6,9,.98)'; pen.shadowColor = 'rgba(4,6,9,.95)'; pen.shadowBlur = 26 * K; pen.beginPath(); pen.moveTo(-20, -20); pen.lineTo(w + 20, -20); pen.lineTo(w + 20, m - sag); pen.quadraticCurveTo(w / 2, m + sag, -20, m - sag); pen.fill(); pen.beginPath(); pen.moveTo(-20, h + 20); pen.lineTo(w + 20, h + 20); pen.lineTo(w + 20, h - m + sag); pen.quadraticCurveTo(w / 2, h - m - sag, -20, h - m + sag); pen.fill(); pen.shadowBlur = 0; }
     },
     teach() { if (phase !== 1) return ['', -99, -99]; if (way === '拉') return ['', W * .5, D.down ? H * .3 : low() - H * .1]; if (way === '遞') return ['press', thing.x, thing.y]; return ['press', W * .5, H * (tall() ? .4 : .44)]; },
-    off() { place.classList.remove('riding'); if (way === '閉眼') rainLoud(.6); },
+    off() { place.classList.remove('riding'); if (D.sing) sense.loud(0); if (way === '閉眼') rainLoud(.6); },
   };
   return me;
 };
@@ -4550,6 +4750,7 @@ function talk(view, extra = {}) {
   function last2() { phase = 1; me.done = true; if (mine.停) { me.stop = true; au.brake(); soon(900, () => au.stop('bus')); } speak(keep3, val(mine.ask) || '', val(mine.picks)); }
   const me = { skip:null, stop:false, state:() => ({ phase }), down() { phase ? hurry() : rush(); }, key(k, on) { if (k === ' ' && on) { phase ? hurry() : rush(); return true; } }, ...extra }; view(me); return me;
 }
+acts.說話 = () => talk(me => {});
 acts.車上 = () => { au.loop('bus', { f:150, vol:.16, hum:47 }); return talk(me => { me.under = (dt, t) => rideView(dt, t, me.stop); }); };
 acts.大廳 = () => { let lit = step.走廊 ? .55 : 0; return talk(me => { me.over = (dt, t) => { lit = Math.min(1, lit + dt / 7); hallView(lit); }; }); };
 

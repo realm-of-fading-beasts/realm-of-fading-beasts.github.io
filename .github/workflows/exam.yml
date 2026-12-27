@@ -17,8 +17,9 @@ jobs:
       matrix:
         include:
           - { mac: macos-15, kind: iphone, part: "兩條" }
-          - { mac: macos-26, kind: safari, part: "對照" }
-          - { mac: macos-15, kind: ipad, part: "兩條 結局" }
+          - { mac: macos-15, kind: iphone, part: "調茶 四種" }
+          - { mac: macos-15, kind: iphone, part: "霧桑" }
+          - { mac: macos-26, kind: safari, part: "調茶 四種 後果" }
     env:
       PYTHONUTF8: "1"
       APPLE: ${{ matrix.kind }}
@@ -46,6 +47,10 @@ jobs:
             上下) python -W ignore 上下兩條.py $Z || F=1 ;;
             面具) python -W ignore 十張面具.py $Z 喜歡,害怕 || F=1 ;;
             八處) SECS=90 python -W ignore 自動八處.py $Z 霧桑,遺窠,古奔 1 || F=1 ;;
+            調茶) python -W ignore 調茶.py $Z 對 || F=1 ;;
+            四種) python -W ignore 四種人.py $Z 靈,魔,富,窮 遺窠 路上 || F=1 ;;
+            後果) python -W ignore 有後果.py $Z 石頭 || F=1 ;;
+            霧桑) SECS=420 python -W ignore 自動八處.py $Z 霧桑 1 || F=1 ;;
             打鬥) python -W ignore 身分打鬥.py $Z 人:魔 || F=1 ;;
             空白遊戲) (cd ../../exam && python -W ignore probe.py $APPLE 色塊 空白遊戲 新版 新版_畫質一倍) || F=1 ;;
           esac; done; exit $F
