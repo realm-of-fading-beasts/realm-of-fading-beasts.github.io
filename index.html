@@ -4253,7 +4253,7 @@ const ENDING = {
   無名工藝師:['你修好了許多別人早已放棄的東西，卻從來沒有留下名字。', '他們不知道那是誰做的，只記得那雙手很溫暖。'],
   記憶的收藏者:['你把聽見的名字一個一個寫下來，寫滿了木板、燈籠與車窗。', '在這個不斷遺忘的國度，有人走了很遠的路來問你，自己的家人叫什麼名字。'],
   灰城的面具:['你得到了許多東西，面具也一個比一個漂亮。', '有一天你想把面具摘下來，卻怎麼也摸不到它的邊緣。'],
-  流亡者:['你走過了靡獸國的每一個地方，卻沒有為誰停下來過。', '巴士又到站了，你習慣性地低下頭往人群裡走去。'],
+  流亡者:['你走過了靡獸國的每一個地方，卻很少為誰停下來。', '巴士又到站了，你習慣性地低下頭往人群裡走去。'],
   破碎的誓約:['你答應過伍航，見到孩子的時候卻什麼都沒有說。', '往後的每一個雨夜，你都會聽見有人問：「你有沒有看到我爸爸？」'],
   未熄的餘火:['你沒有騙過任何人，也沒有拿別人的東西去換自己想要的。', '篝火快要熄滅的時候，你輕輕吹了一口氣，火光又慢慢亮了起來。'],
   提燈的人:['即使燈光刺痛了你的雙手，你仍然提著燈站在門口。', '你記得黑暗的樣子，所以你不想讓別人再走進去。'],
@@ -4443,7 +4443,7 @@ const story = (() => {
   const short = () => ({ 善良的人類:'窮', 窮的人類:'窮', 有錢的人類:'有錢' })[who()] || who();
   /* 最後走到哪裡：看他一路上最常做哪一種事 */
   function ending() {
-    const n = {}; for (const k of '守做記走換') n[k] = many(k); const most = Math.max(...Object.values(n)), same = Object.keys(n).filter(k => n[k] === most), last = hero.做過[hero.順[hero.順.length - 1]], top = same.includes(last) ? last : same[0];
+    const n = {}; for (const k of '守做記走換') n[k] = many(k); const most = Math.max(...Object.values(n)), tie = Object.keys(n).filter(k => n[k] === most), same = tie.length > 1 ? tie.filter(k => k !== '走') : tie, /* 幫人跟走開一樣多，就不算是走開的人 */ last = hero.做過[hero.順[hero.順.length - 1]], top = same.includes(last) ? last : same[0];
     if (hero.答應 && hero.沒說) return '破碎的誓約'; if (who() === '懼光魔' && '守做'.includes(top)) return '提燈的人';
     if (!n.換 && !harm() && Math.min(n.守, n.做, n.記) >= 2) return '未熄的餘火'; return { 守:'山林守護者', 做:'無名工藝師', 記:'記憶的收藏者', 走:'流亡者', 換:'灰城的面具' }[top];
   }

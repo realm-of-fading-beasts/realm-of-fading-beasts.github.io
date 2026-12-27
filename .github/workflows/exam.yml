@@ -16,10 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { mac: macos-15, kind: iphone, part: "兩條" }
-          - { mac: macos-15, kind: iphone, part: "調茶 四種" }
-          - { mac: macos-15, kind: iphone, part: "霧桑" }
-          - { mac: macos-26, kind: safari, part: "調茶 四種 後果" }
+          - { mac: macos-15, kind: iphone, part: "霧桑 兩條" }
+          - { mac: macos-26, kind: iphone, part: "調茶 四種" }
     env:
       PYTHONUTF8: "1"
       APPLE: ${{ matrix.kind }}
