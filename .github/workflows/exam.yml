@@ -1,127 +1,53 @@
-# 上線前的小考：用 Windows 和蘋果電腦，把官網和遊戲走一遍。全部考過，才會換上新的官網。
-# 送到 main：考試，考過就上線。送到 exam 分支：只考試，不上線。
+# 只在蘋果電腦上考，不會上線（分支 probe-apple 專用）
 name: 上線前小考
-
 on:
-  push:
-    branches: [main, exam]
-  # 手動跑：考試＝全部考；找原因＝只在蘋果電腦上跑 probe.py，看遊戲是從哪一種畫面開始壞
   workflow_dispatch:
     inputs:
-      what:
-        type: choice
-        options: [考試, 找原因]
-        default: 考試
-      which:
-        description: 找原因時只測哪幾種（空白＝全部），用空格隔開
-        default: ''
-
+      what: { type: string, default: 蘋果 }
+      which: { type: string, default: '' }
 permissions:
   contents: read
-
-concurrency:
-  group: exam-${{ github.ref }}-${{ inputs.what == '找原因' && github.run_id || '考試' }}
-  cancel-in-progress: true
-
 jobs:
-  exam:
-    if: inputs.what != '找原因'
-    name: ${{ matrix.computer }} ${{ matrix.browser }} ${{ matrix.screens }}
-    runs-on: ${{ matrix.computer }}
-    timeout-minutes: 40
+  apple:
+    name: ${{ matrix.mac }} ${{ matrix.kind }} ${{ matrix.part }}
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        computer: [windows-latest]
-        browser: [chrome, msedge, firefox]
-        # 1920x1080 自己一台：考場沒有顯示卡，排在別的後面常常拍照等到逾時
-        screens: [phone-small phone-bar phone, phone-wide tablet, tablet-wide laptop, desktop]
+        mac: [macos-15]
+        kind: [safari, iphone, ipad]
+        part: [先問, 前, 後, 結局]
         include:
-          # 蘋果電腦名額少、要排隊，所以分散到三種機器。Safari 的核心考全部螢幕，其他考手機、平板、電腦各一種
-          - { computer: macos-latest, browser: webkit, screens: "" }
-          - { computer: macos-15, browser: safari iphone ipad, screens: "" }
-          - { computer: macos-15-intel, browser: chrome, screens: phone-bar tablet laptop }
-          - { computer: macos-15-intel, browser: firefox, screens: phone-bar tablet laptop }
-    defaults:
-      run:
-        shell: bash
+          - { mac: macos-26, kind: iphone, part: 空白遊戲 }
+          - { mac: macos-26, kind: safari, part: 打鬥 }
+          - { mac: macos-15-intel, kind: safari, part: 先問 }
     env:
       PYTHONUTF8: "1"
+      APPLE: ${{ matrix.kind }}
+      SITE_DIR: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.13"
-      - run: pip install -q playwright==1.62.0 pillow selenium
-      - name: 準備瀏覽器
-        if: matrix.browser == 'firefox' || matrix.browser == 'webkit'
-        run: playwright install ${{ matrix.browser }}
-      - name: 準備真的 Safari
-        if: startsWith(matrix.browser, 'safari')
-        run: sudo safaridriver --enable
-      - name: 考試
+      - run: pip install -q pillow selenium playwright==1.62.0
+      - run: sudo safaridriver --enable
+      - name: 考
+        working-directory: .github/apple/動手版
         run: |
-          bad=0
-          case "${{ matrix.browser }}" in
-            safari*) for b in ${{ matrix.browser }}; do python -W ignore .github/exam/exam.py $b || bad=1; done ;;
-            *) python -W ignore .github/exam/exam.py ${{ matrix.browser }} ${{ matrix.screens }} || bad=1 ;;
+          cp $SITE_DIR/index.html $SITE_DIR/index_hands.html; Z=laptop; [ $APPLE = iphone ] && Z=phone; [ $APPLE = ipad ] && Z=tablet
+          case "${{ matrix.part }}" in
+            先問) python -W ignore ../先問.py ;;
+            前) PART=前 python -W ignore 故事.py $Z 湯 拉開上衣 舊 不低頭 把面具還給他 答應他 試魂卡 ;;
+            後) PART=後 python -W ignore 故事.py $Z 湯 拉開上衣 舊 不低頭 把面具還給他 答應他 報紙 ;;
+            結局) python -W ignore 自動尾.py $Z 守,約 ;;
+            打鬥) python -W ignore 身分打鬥.py $Z 人:魔 ;;
+            空白遊戲) cd ../../exam && python -W ignore probe.py $APPLE 色塊 空白遊戲 新版 新版_畫質一倍 ;;
           esac
-          exit $bad
-      - name: 留下考卷照片
-        if: always()
+      - if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: ${{ matrix.computer }}-${{ strategy.job-index }}
-          path: exam-result
-          retention-days: 14
-
-  probe:
-    name: 找原因 ${{ matrix.computer }} ${{ matrix.browser }}
-    if: inputs.what == '找原因'
-    runs-on: ${{ matrix.computer }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # 要用新款（arm64）：Intel 那台跑假 iPhone 太慢，遊戲來不及打開
-          - { computer: macos-15, browser: safari }
-          - { computer: macos-15, browser: iphone }
-    env:
-      PYTHONUTF8: "1"
-      WHICH: ${{ inputs.which }}
-    steps:
-      - uses: actions/checkout@v7.0.1
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-python@v7.1.0
-        with:
-          python-version: "3.13"
-      - run: pip install -q pillow selenium
-      - run: sudo safaridriver --enable
-      - run: python -W ignore .github/exam/probe.py ${{ matrix.browser }} $WHICH
-
-  publish:
-    name: 考過了，換上新官網
-    needs: exam
-    # 「考過才上線」的開關還沒打開：現在 main 一推就由 GitHub 直接上線。
-    # 要打開：先把 Pages 的來源改成 GitHub Actions，再到倉庫的 Variables 新增 EXAM_GATE = on
-    if: github.ref == 'refs/heads/main' && vars.EXAM_GATE == 'on'
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-      contents: read
-    environment:
-      name: github-pages
-      url: ${{ steps.go.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - name: 只拿客人要看的檔案
-        run: mkdir site && cp -r index.html assets hands cards game site/
-      - uses: actions/configure-pages@v6.0.0
-      - uses: actions/upload-pages-artifact@v5.0.1
-        with:
-          path: site
-      - id: go
-        uses: actions/deploy-pages@v5.0.1
+          name: ${{ matrix.mac }}-${{ matrix.kind }}-${{ strategy.job-index }}
+          path: .github/apple/動手版/shots
+          retention-days: 7
