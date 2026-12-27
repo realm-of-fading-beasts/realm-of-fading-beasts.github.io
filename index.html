@@ -1064,6 +1064,15 @@ html.calm #cur{mix-blend-mode:normal}
   }
 }
 </style>
+<script>
+/* 畫布的保險：先試畫一點，畫不出來才全部改用不靠顯示卡的畫布；正常的電腦什麼都不變 */
+(() => {
+  const get = HTMLCanvasElement.prototype.getContext, soft = { willReadFrequently: true };
+  const works = opt => { try { const c = document.createElement('canvas'); c.width = c.height = 64; const p = get.call(c, '2d', opt); p.fillStyle = '#fff'; p.fillRect(0, 0, 64, 64); return !!p.createPattern(c, 'repeat'); } catch (e) { return false; } };
+  if (works() || !works(soft)) return;
+  HTMLCanvasElement.prototype.getContext = function (kind, opt) { return kind === '2d' ? get.call(this, kind, { ...soft, ...opt }) : get.apply(this, arguments); };
+})();
+</script>
 </head>
 <body>
 <div id="cur"><div id="cur-drop"></div><div id="cur-ring"></div></div>

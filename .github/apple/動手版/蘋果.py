@@ -35,7 +35,13 @@ class Finger:
     def move(s, x, y): s.x, s.y = x, y; s._do(("move", x, y, 20))
     def down(s): s._do(("move", s.x, s.y, 0), ("down",))
     def up(s): s._do(("up",))
-    def tap(s, x, y): s.x, s.y = x, y; s._do(("move", x, y, 0), ("down",), ("rest", .05), ("up",))
+    def tap(s, x, y):
+        s.x, s.y = x, y
+        if s.p.touch: s.p.evaluate("()=>{window.TAP=[];if(!window.TAPON){window.TAPON=1;for(const k of ['touchstart','touchend','touchcancel','contextmenu','click'])addEventListener(k,e=>window.TAP.push(k),true)}}")
+        s._do(("move", x, y, 0), ("down",), ("rest", .05), ("up",))
+        if not s.p.touch: return
+        time.sleep(.7); got = s.p.evaluate("window.TAP")   # 模擬器很慢，會把點一下當成長按：手指有碰到、但沒有變成「點」，才用程式補按，並且印出來
+        if "click" not in got: print("   （手指碰到了但沒有變成點，補按）", got, s.p.evaluate("([x,y])=>{const e=document.elementFromPoint(x,y),b=e&&(e.closest('button,a,[role=button]')||e);if(b)b.click();return b?b.tagName+'.'+b.className:'沒有東西'}", [x, y]), flush=True)
     click = tap
 
 class Loc:
