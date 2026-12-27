@@ -15,13 +15,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-15]
-        kind: [safari, iphone, ipad]
-        part: [先問, 前, 後, 結局]
         include:
+          - { mac: macos-15, kind: safari, part: 先問 }
+          - { mac: macos-15, kind: safari, part: 前 }
+          - { mac: macos-15, kind: safari, part: 後 }
+          - { mac: macos-15, kind: safari, part: 打鬥 }
+          - { mac: macos-15, kind: safari, part: 八處 }
+          - { mac: macos-15, kind: iphone, part: 前 }
+          - { mac: macos-15, kind: iphone, part: 後 }
+          - { mac: macos-15, kind: ipad, part: 前 }
+          - { mac: macos-15, kind: safari, part: 結局 }
+          - { mac: macos-15, kind: iphone, part: 面具 }
+          - { mac: macos-15, kind: iphone, part: 八處 }
+          - { mac: macos-15, kind: ipad, part: 後 }
+          - { mac: macos-15, kind: safari, part: 面具 }
           - { mac: macos-26, kind: iphone, part: 空白遊戲 }
-          - { mac: macos-26, kind: safari, part: 打鬥 }
-          - { mac: macos-15-intel, kind: safari, part: 先問 }
     env:
       PYTHONUTF8: "1"
       APPLE: ${{ matrix.kind }}
@@ -42,6 +50,8 @@ jobs:
             前) PART=前 python -W ignore 故事.py $Z 湯 拉開上衣 舊 不低頭 把面具還給他 答應他 試魂卡 ;;
             後) PART=後 python -W ignore 故事.py $Z 湯 拉開上衣 舊 不低頭 把面具還給他 答應他 報紙 ;;
             結局) python -W ignore 自動尾.py $Z 守,約 ;;
+            面具) python -W ignore 十張面具.py $Z 喜歡,害怕 ;;
+            八處) SECS=90 python -W ignore 自動八處.py $Z 霧桑,遺窠,古奔 1 ;;
             打鬥) python -W ignore 身分打鬥.py $Z 人:魔 ;;
             空白遊戲) cd ../../exam && python -W ignore probe.py $APPLE 色塊 空白遊戲 新版 新版_畫質一倍 ;;
           esac

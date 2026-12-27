@@ -2156,6 +2156,8 @@ html.on-trip #map-title .mt2{display:none}
 .puddle.up{z-index:5}.puddle.up img{transform:perspective(700px) rotateX(0) rotate(0) scale(1.15);filter:brightness(1.08) drop-shadow(0 18px 22px rgba(2,6,9,.6))}
 .puddle.on-face img{transform:scale(7);transition:transform .7s cubic-bezier(.5,0,.8,.4)}.puddle.on-face{opacity:0;transition:opacity .3s .38s}
 .puddle.tuck{opacity:0;top:100%!important;transition:opacity 1.1s .3s,top 1.4s cubic-bezier(.5,0,.8,.5)}
+#place-cast .worn-back{position:absolute;inset:0;z-index:3;opacity:0;background:radial-gradient(ellipse 74% 62% at 50% 34%,rgba(5,10,14,.44),rgba(4,8,12,.8))}
+#place-cast .worn{z-index:4;opacity:0;transform-origin:0 0;filter:drop-shadow(0 18px 26px rgba(2,6,9,.55))}
 #place-cast .handed{z-index:4;filter:brightness(1.25) drop-shadow(0 16px 18px rgba(2,6,9,.6));transition:opacity 1.2s .5s}#place-cast .handed.gone{opacity:0}
 #place-mem .ink{opacity:0;transition:none;text-shadow:0 0 16px rgba(4,8,12,.95),0 0 5px rgba(4,8,12,.9)}#place.riding #place-mem{top:26%;color:rgba(214,232,236,.86)}
 .name-box{position:absolute;left:50%;top:32%;z-index:5;width:min(84vw,380px);transform:translate(-50%,-40%);display:flex;flex-direction:column;gap:16px;align-items:center;opacity:0;transition:opacity .9s,transform .9s}.name-box.on{opacity:1;transform:translate(-50%,-50%)}
@@ -2680,6 +2682,7 @@ function go(name) {
   want.dark = step.lit ? .12 : step.clear ? 0 : step.dusk || here.dusk || here.dark || 0;
   want.glare = step.glare ? 1 : 0; want.warm = 0;
   if (step.play === 'brake') au.brake(); else if (step.play) sfxPlay(step.play, SFX_VOL[step.play] * 1.6);
+  if (step.備) faceReady();
   if (step.buzz) for (let i = 0; i < step.buzz; i++) au.buzz(i * .7);
   if (here.sound === 'rain') rainLoud(step.song ? .2 : .6); if (step.song) tuneOn(step.song);
   if (here.pic) show(step.pic ? picOf(step) : picture(here));
@@ -3441,10 +3444,13 @@ function hole(x, y, r, strength = 1) {
   pen.fillStyle = g; pen.fillRect(x - r, y - r, r * 2, r * 2);
 }
 /* 布紋：剛畫好的東西蓋上一層，跟妳的畫同一種質感 */
-const weave = (() => { const n = 160, c = document.createElement('canvas'); c.width = c.height = n; const q = c.getContext('2d'), d = q.createImageData(n, n), col = Array.from({ length:n }, () => Math.random()), row = Array.from({ length:n }, () => Math.random()), blot = Array.from({ length:36 }, () => [Math.random() * n, Math.random() * n, 8 + Math.random() * 16, Math.random() - .5]);
+const weaveArt = (() => { const n = 160, c = document.createElement('canvas'); c.width = c.height = n; const q = c.getContext('2d'), d = q.createImageData(n, n), col = Array.from({ length:n }, () => Math.random()), row = Array.from({ length:n }, () => Math.random()), blot = Array.from({ length:36 }, () => [Math.random() * n, Math.random() * n, 8 + Math.random() * 16, Math.random() - .5]);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let b = 0; for (const [u, v, r, k] of blot) { const ax = Math.min(Math.abs(x - u), n - Math.abs(x - u)), ay = Math.min(Math.abs(y - v), n - Math.abs(y - v)), e = (ax * ax + ay * ay) / (r * r); if (e < 1) b += k * (1 - e); } const v = clamp(.8 + (col[x] - .5) * .2 + (row[y] - .5) * .1 + (Math.random() - .5) * .22 + b * .2, .45, 1) * 255, o = (y * n + x) * 4; d.data[o] = v * .98; d.data[o + 1] = v; d.data[o + 2] = v; d.data[o + 3] = 255; }
-  q.putImageData(d, 0, 0); return pen.createPattern(c, 'repeat'); })();
-function cloth(a = 1) { pen.save(); pen.globalCompositeOperation = 'multiply'; pen.globalAlpha = a; pen.fillStyle = weave; pen.fill(); pen.restore(); }
+  q.putImageData(d, 0, 0); return c; })();
+/* 新款蘋果電腦的 Safari 有時候一開頁不肯給這塊布（InvalidStateError）。它只是裝飾：拿不到就先不畫，過一下再試，不能讓整個遊戲停在這裡 */
+let weave = null, weaveNext = 0;
+function weaveOf() { if (!weave && performance.now() >= weaveNext) { try { weave = pen.createPattern(weaveArt, 'repeat'); } catch (e) { weaveNext = performance.now() + 2000; } } return weave; }
+function cloth(a = 1) { if (!weaveOf()) return; pen.save(); pen.globalCompositeOperation = 'multiply'; pen.globalAlpha = a; pen.fillStyle = weave; pen.fill(); pen.restore(); }
 /* 一團光：位置用螢幕的大小算 */
 function glow(x, y, r, color, a) { const R = Math.max(1, r * K), X = x * K, Y = y * K, g = pen.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, `rgba(${color},${a})`); g.addColorStop(1, `rgba(${color},0)`); pen.fillStyle = g; pen.fillRect(X - R, Y - R, R * 2, R * 2); }
 function draw(t) {
@@ -4086,10 +4092,10 @@ PLACES['鶯仙廟'] = { scene:1, pic:'city', src:'assets/city.webp', wide:[.5, .
   門鈴:{ pic:'alley', dusk:.2, rainy:40, buzz:2, look:[.597, .69, 2.15, .5, .44], say:['對講機那頭傳來了一個聲音：「哪位啊？」', '你張開嘴巴，卻說不出自己是誰。', '過了一會兒，門自己打開了。'], picks:[['走進去', '', '涼亭']] },
   涼亭:{ pic:'garden_in', dusk:.06, rainy:36, look:[.5, .42, 1.12, .5, .4], say:['首先映入眼簾的是小橋與假山水，你沒想到裡面竟然這樣寬敞。'], picks:[['走過小橋', '', '坐下']] },
   坐下:{ pic:'garden', dusk:.12, rainy:24, 家:1, say:['一位年輕女子領著你到涼亭坐下：「請稍坐，桌上的茶跟甜點都能隨意使用。」', '有一位客人戴著新的面具走了出來，她拿出鏡子摸著自己的臉，看了很久很久。'], picks:[['喝一口茶', '', '鶯仙']] },
-  鶯仙:{ pic:'garden', dusk:.18, rainy:24, 家:1, say:['一位素雅的女子搧著扇子走來，她的眼眸讓人聯想到湛藍的海洋。', '「要做什麼樣的？」她問。'], ask:'', picks:[['讓人喜歡的面具', '', '喜歡'], ['讓人害怕的面具', '', '害怕'], ['讓人看不見我的面具', '', '看不見'], ['不換面具，只想聽清楚自己的名字', '', '聽名字']] },
-  喜歡:{ pic:'garden', 家:1, dusk:.2, rainy:24, act:'動手', set:{ 新面具:'喜歡' }, do:{ way:'蹲', how:'按住，讓她替你戴上', secs:3, 家:1 }, after:['你走出去的時候，每一個人都對你微笑。', '你也想對他們笑，卻感覺不到自己的嘴角。'], picks:() => story.askMask() },
-  害怕:{ pic:'garden', 家:1, dusk:.2, rainy:24, act:'動手', set:{ 新面具:'害怕' }, do:{ way:'蹲', how:'按住，讓她替你戴上', secs:3, 家:1 }, after:['你走出去的時候，路上的人都低下頭讓開了路。', '再也沒有人敢推你，也沒有人敢跟你說話。'], picks:() => story.askMask() },
-  看不見:{ pic:'garden', 家:1, dusk:.2, rainy:24, act:'動手', set:{ 新面具:'看不見' }, do:{ way:'蹲', how:'按住，讓她替你戴上', secs:3, 家:1 }, after:['你走在人群裡，沒有一個人發現你。', '你忽然想起，連叫你名字的那個人可能也找不到你了。'], picks:() => story.askMask() },
+  鶯仙:{ pic:'garden', 備:1, dusk:.18, rainy:24, 家:1, say:['一位素雅的女子搧著扇子走來，她的眼眸讓人聯想到湛藍的海洋。', '「要做什麼樣的？」她問。'], ask:'', picks:[['讓人喜歡的面具', '', '喜歡'], ['讓人害怕的面具', '', '害怕'], ['讓人看不見我的面具', '', '看不見'], ['不換面具，只想聽清楚自己的名字', '', '聽名字']] },
+  喜歡:{ pic:'garden', 家:1, dusk:.2, rainy:24, act:'動手', set:{ 新面具:'喜歡' }, do:{ way:'按', how:'按住，讓她替你戴上', secs:4, 家:1, face:'喜歡' }, after:['你走出去的時候，每一個人都對你微笑。', '你也想對他們笑，卻感覺不到自己的嘴角。'], picks:() => story.askMask() },
+  害怕:{ pic:'garden', 家:1, dusk:.2, rainy:24, act:'動手', set:{ 新面具:'害怕' }, do:{ way:'按', how:'按住，讓她替你戴上', secs:4, 家:1, face:'害怕' }, after:['你走出去的時候，路上的人都低下頭讓開了路。', '再也沒有人敢推你，也沒有人敢跟你說話。'], picks:() => story.askMask() },
+  看不見:{ pic:'garden', 家:1, dusk:.2, rainy:24, act:'動手', set:{ 新面具:'看不見' }, do:{ way:'按', how:'按住，讓她替你戴上', secs:4, 家:1, face:'看不見' }, after:['你走在人群裡，沒有一個人發現你。', '你忽然想起，連叫你名字的那個人可能也找不到你了。'], picks:() => story.askMask() },
   聽名字:{ pic:'garden', 家:1, dusk:.2, rainy:10, act:'動手', set:{ 聽過名字:1 }, do:{ way:'閉眼', how:'按住，閉上眼睛仔細聽', secs:4.4, hum:1, 家:1 }, after:['「我的生意是不勉強人的，只做有緣人。」她收起了扇子。', '你聽見那個聲音很輕很遠，像是傍晚的時候有人喊你回家吃飯。'], picks:() => story.askMask() },
   別人的面具:{ pic:'garden', 家:1, dusk:.24, rainy:24, say:() => ['她的扇子忽然停了下來，看著你身上那個別人的面具。', hero.舊 ? '「它還認得自己的主人。」她說。' : '「別人丟掉的東西，戴久了會忘記自己的臉。」她說。'], ask:'你要把它交給她嗎？', picks:[['交給她', '', '交出面具'], ['留在身上', '', '留著面具']] },
   交出面具:{ pic:'garden', 家:1, dusk:.2, rainy:24, act:'動手', set:() => ({ 舊:0, 亮:0, 交出:1 }), do:{ way:'遞', how:'把面具放到她的手上', item:() => hero.舊 ? 'mask_banyan' : 'mask_yew2', at:[.5, .4], 家:1 }, after:['她用手帕把面具仔細地包好，收進了木盒裡。', '你覺得身上輕了許多，雨聲好像也變小了。'], picks:() => story.leaveTemple() },
@@ -4322,11 +4328,25 @@ function hallView(lit) { const k = smooth(clamp(lit, 0, 1)); pen.fillStyle = `rg
 const GARDEN = { pic:'garden_tea', look:[.505, .44, 1.15, .5, .38] };
 const picOf = s => prop(s.pic === 'garden' ? GARDEN.pic : s.pic);
 
+/* 鶯仙廟的十張面具（Codex 12/27 重畫，遮住整張臉）：同一種裡面隨機拿一張，沒看過的先出現，全部看過才重來。
+   數字＝兩個眼洞中間的左右、上下位置，和兩眼的距離（都是圖的幾分之幾），戴上的時候眼洞才會對準玩家的眼睛 */
+const FACES = {
+  喜歡:[['mask_like_1', 0.5, 0.4759, 0.3418], ['mask_like_2', 0.4961, 0.4665, 0.3867], ['mask_like_3', 0.4917, 0.459, 0.3486], ['mask_like_4', 0.4927, 0.514, 0.3408]],
+  害怕:[['mask_fear_1', 0.4966, 0.5111, 0.3447], ['mask_fear_2', 0.499, 0.4577, 0.3535], ['mask_fear_3', 0.498, 0.4733, 0.3574]],
+  看不見:[['mask_unseen_1', 0.4966, 0.5046, 0.3232], ['mask_unseen_2', 0.4966, 0.4577, 0.3057], ['mask_unseen_3', 0.4976, 0.4538, 0.3643]],
+}, faceNext = {}, faceSeen = (() => { try { return JSON.parse(localStorage.getItem('mishou-faces')) || {}; } catch (e) { return {}; } })();
+function faceRoll(kind) { if (!faceNext[kind]) { const seen = faceSeen[kind] || [], all = FACES[kind], left = all.filter(f => !seen.includes(f[0])), some = left.length ? left : all.filter(f => f[0] !== seen[seen.length - 1]); faceNext[kind] = some[Math.floor(Math.random() * some.length)]; } return faceNext[kind]; }
+function faceReady() { for (const k in FACES) new Image().src = prop(faceRoll(k)[0]); } /* 她問你要哪一種的時候，先把圖拿好 */
+function faceTake(kind) { const f = faceRoll(kind), seen = faceSeen[kind] || []; delete faceNext[kind]; faceSeen[kind] = seen.length >= FACES[kind].length ? [f[0]] : [...seen, f[0]]; try { localStorage.setItem('mishou-faces', JSON.stringify(faceSeen)); } catch (e) {} return f; }
+
 /* ───── 每一個選擇，都用手做出來 ─────
    way：按、走、站、蹲、閉眼、寫＝按住不放；拉＝往上（或往下）拉；遞＝把東西拖過去；敲＝點好幾下 */
 acts.動手 = () => {
   const mine = step, D = mine.do, way = D.way, secs = D.secs || (way === '站' ? 3.8 : 3), press = '按走站蹲閉眼寫'.includes(way), cam = D.cam || (D.家 ? [GARDEN.look, [GARDEN.look[0], GARDEN.look[1], GARDEN.look[2] * 1.14, GARDEN.look[3], GARDEN.look[4]]] : null);
   let phase = 0, p = 0, sp = 0, beat = 0, foot = 0, shut = 0, tug = 0, taps = 0, spill = 0, told = 0, rest = 0; const man = D.man ? shadow() : null, gift = D.gift ? new Image() : null;
+  /* 她手上的面具：先看清楚它的樣子，按住以後慢慢靠過來，直到你從眼洞往外看 */
+  const face = D.face ? faceTake(D.face) : null, shell = face ? new Image() : null, holes = { x:0, y:0, w:0, dark:0 }; let born = 0, me0 = null;
+  if (shell) { shell.src = prop(face[0]); shell.alt = ''; shell.draggable = false; shell.className = 'worn'; me0 = make('worn-back', cast, ''); cast.append(shell); }
   if (gift) { gift.src = prop(D.gift); gift.alt = ''; gift.draggable = false; gift.className = 'umb'; cast.append(gift); }
   if (D.ride) { au.loop('bus', { f:150, vol:.13, hum:47 }); place.classList.add('riding'); }
   if (D.cam === undefined && !D.ride  && !D.家) look();
@@ -4369,6 +4389,12 @@ acts.動手 = () => {
       ink.forEach((s, i) => { const k = clamp(sp * ink.length * 1.12 - i, 0, 1); s.style.opacity = k; });
       if (man) { const up = way === '蹲' ? 1 - e * .8 : 1; man.set(W * (.5 + (tall() ? .3 : .25)) + (phase === 2 ? Math.min(1, (performance.now() - rest) / 2600) * W * .55 : 0), H * 1.2 * (tall() ? .72 : 1), up * (phase === 2 ? Math.max(0, 1 - (performance.now() - rest) / 2200) : 1), 1.16 - (way === '蹲' ? e * .5 : 0)); }
       if (gift && phase === 2) { const w = Math.min(330, W * .56), k = smooth(Math.min(1, (performance.now() - rest) / 1500)); gift.style.transform = `translate(${W / 2 - 230}px,${mix(-H * .5, Math.max(roof(), H * .1), k)}px) scale(${w / 460})`; }
+      if (shell) {
+        born = Math.min(1, born + dt / 1.1); const [, ex, ey, gap] = face, near = Math.pow(sp, 2.4), off = phase === 2 ? (performance.now() - rest) / 1000 : 0, big = (tall() ? W * 1.5 : W * 1.04) / (gap * 2.2), small = Math.min(W * .62, H * .34) / (gap * 2.2), w = mix(small, big, near), high = w * 1.5;
+        const x = W / 2 + (still ? 0 : Math.sin(t / 1500) * 3 * (1 - near)), y = mix(Math.max(roof() + 14 + high * ey * .86, H * (tall() ? .34 : .33)), H * (tall() ? .4 : .42), near) + (still ? 0 : Math.sin(t / 1100) * 4 * (1 - near)), go = smooth(clamp((off - .9) / 1.5, 0, 1));
+        shell.style.width = big + 'px'; shell.style.transform = `translate(${x - w * ex}px,${y - high * ey}px) scale(${w / big})`; shell.style.opacity = smooth(born) * (1 - go); me0.style.opacity = smooth(born) * (1 - go);
+        holes.x = x; holes.y = y; holes.w = w; holes.gap = gap; holes.dark = smooth(clamp((near - .45) / .5, 0, 1)) * (1 - go);
+      }
       if (way === '遞') {
         const g = goal(); if (!thing.set) { thing.set = 1; thing.x = W * .5 + (W > 700 ? -W * .2 : -W * .26); thing.y = low(); }
         if (phase === 1 && hand.down && thing.held) { const v = hand.speed; if (D.gentle && v > 900) { spill = 1; if (!still) splatter(1, W / 2, H * .4); } const pull = Math.min(1, dt * (D.gentle ? 5 : 12)); thing.x += (hand.x - thing.x) * pull; thing.y += (hand.y - (hand.touch ? 50 : 0) - thing.y) * pull; moved(); if (Math.hypot(thing.x - g.x, thing.y - g.y) < Math.max(64, Math.min(W, H) * .13)) won(); }
@@ -4386,6 +4412,10 @@ acts.動手 = () => {
         const y = h * mix(-.12, tall() ? .2 : .25, e), wave = still ? 0 : Math.sin(t / 620) * h * .008; pen.beginPath(); pen.moveTo(-9, -9); pen.lineTo(w + 9, -9); pen.lineTo(w + 9, y * 1.5 + wave); pen.bezierCurveTo(w * .82, y * .72 - wave, w * .62, y * 1.12 + wave, w * .5, y * .9); pen.bezierCurveTo(w * .36, y * .7 - wave, w * .2, y * 1.1 + wave, -9, y * 1.62 - wave); pen.closePath();
         const g = pen.createLinearGradient(0, 0, 0, Math.max(1, y * 1.6)); g.addColorStop(0, 'rgba(38,46,50,.98)'); g.addColorStop(.7, 'rgba(76,86,90,.97)'); g.addColorStop(1, 'rgba(104,114,116,.95)'); pen.shadowColor = 'rgba(2,6,9,.7)'; pen.shadowBlur = 22; pen.fillStyle = g; pen.fill(); pen.shadowBlur = 0; cloth(.9);
         if (e > .5 && Math.random() < .3) { splatter(1, W / 2, H * .5, W, H * .5); au.tap(rnd(-.6, .6)); }
+      }
+      if (shell && holes.dark > .01) { /* 面具裡面是暗的，只有兩個眼洞看得到外面 */
+        const half = holes.w * holes.gap / 2, rx = holes.w * .088, ry = holes.w * .036; pen.fillStyle = `rgba(6,7,9,${1 - Math.pow(1 - .95 * holes.dark, .25)})`;
+        for (let i = 0; i < 4; i++) { pen.beginPath(); pen.rect(0, 0, w, h); for (const s of [-1, 1]) { pen.moveTo((holes.x + s * half + rx * (1 + i * .06)) * K, holes.y * K); pen.ellipse((holes.x + s * half) * K, holes.y * K, rx * (1 + i * .06) * K, ry * (1 + i * .14) * K, 0, 0, TAU); } pen.fill('evenodd'); }
       }
       if (way === '站' && phase === 1) { const a = .3 + p * .34, g = pen.createRadialGradient(w / 2, h * .42, Math.min(w, h) * .22, w / 2, h * .42, Math.max(w, h) * .72); g.addColorStop(0, 'rgba(3,6,10,0)'); g.addColorStop(1, `rgba(3,6,10,${a})`); pen.fillStyle = g; pen.fillRect(0, 0, w, h); }
       if (way === '蹲' && e > .01) { const g = pen.createLinearGradient(0, 0, 0, h); g.addColorStop(0, `rgba(3,6,10,${.86 * e})`); g.addColorStop(.32, `rgba(3,6,10,${.42 * e})`); g.addColorStop(.62, 'rgba(3,6,10,0)'); pen.fillStyle = g; pen.fillRect(0, 0, w, h); }
