@@ -4118,8 +4118,8 @@ OFFER.問 = '雨太大了，你只護得住一樣。';
 
 /* ───── 第三幕：鶯仙廟（只到涼亭，不進去作法的屋子） ───── */
 PLACES['鶯仙廟'] = { scene:1, pic:'city', src:'assets/city.webp', wide:[.5, .5], rain:110, dusk:.42, sound:'rain', steps:{
-  開始:{ say:['叫你名字的聲音越來越小，你就快要聽不見了。', '試魂卡的背面有一條銀色的魚尾，跟馬尾女子手上的刺青一模一樣。', '你沿著街道往前走，每一個路口都有貓頭鷹看著你。'], picks:[['往前走', '', '岔路']] },
-  岔路:{ act:'岔路', dusk:.5, 說:['前面有兩條路，你想走哪一邊？', '你又走到了另一個路口。', '這裡安靜得只聽得見自己的腳步聲。'], 錯:['貓頭鷹的眼睛亮了起來，你又走回了原本的路口。', '你又回到了這裡，也許應該避開那些眼睛。'], 左:'走左邊', 右:'走右邊' },
+  開始:{ say:['叫你名字的聲音越來越小，你就快要聽不見了。', '試魂卡的背面有一條銀色的魚尾，跟馬尾女子手上的刺青一模一樣。', '魚尾的下面寫著一行小字：「鶯仙廟，在貓頭鷹路燈照不到的地方。」'], picks:[['往前走', '', '岔路']] },
+  岔路:{ act:'岔路', dusk:.5, 說:['前面有兩條路，你想走哪一邊？', '街上的人越來越少，也越來越安靜，你又走到了另一個路口。'], 錯:['貓頭鷹路燈照在你的臉上，你趕緊退回了原本的路口。', '你又被貓頭鷹路燈照到了，卡片上寫的應該不是這條路。', '你退回了原本的路口，發現另一條路隱隱透著綠光。'], 左:'走左邊', 右:'走右邊' },
   窄巷:{ pic:'alley', dusk:.3, rainy:40, act:'動手', do:{ way:'走', how:'按住，往前走', secs:6, clear:1, cam:[[.56, .62, 1.32, .5, .44], [.597, .69, 2.15, .5, .44]] }, say:['窄巷兩旁種滿了綠樹，這裡竟然連一隻貓頭鷹都沒有。'], after:['眼前的門牌相當別緻，牆面、屋頂與門都流露出自然的氣息。'], picks:[['按門鈴', '', '門鈴', [.655, .66]]] },
   門鈴:{ pic:'alley', dusk:.2, rainy:40, buzz:2, look:[.597, .69, 2.15, .5, .44], say:['對講機那頭傳來了一個聲音：「哪位啊？」', '你張開嘴巴，卻說不出自己是誰。', '過了一會兒，門自己打開了。'], picks:[['走進去', '', '涼亭']] },
   涼亭:{ pic:'garden_in', dusk:.06, rainy:36, look:[.5, .42, 1.12, .5, .4], say:['首先映入眼簾的是小橋與假山水，你沒想到裡面竟然這樣寬敞。'], picks:[['走過小橋', '', '坐下']] },
@@ -4754,24 +4754,49 @@ acts.說話 = () => talk(me => {});
 acts.車上 = () => { au.loop('bus', { f:150, vol:.16, hum:47 }); return talk(me => { me.under = (dt, t) => rideView(dt, t, me.stop); }); };
 acts.大廳 = () => { let lit = step.走廊 ? .55 : 0; return talk(me => { me.over = (dt, t) => { lit = Math.min(1, lit + dt / 7); hallView(lit); }; }); };
 
-/* ───── 往沒有貓頭鷹的那一邊走 ───── */
+/* ───── 往沒有貓頭鷹路燈的那一邊走 ─────
+   一邊的貓頭鷹路燈亮著、照著路；另一邊的燈沒亮。走對兩次就到。走錯會退回同一個路口，燈不會換邊；
+   走錯兩次，暗的那條路會透出一點綠光；走錯三次，走哪邊都會到，不會有人卡在這裡。 */
+const OWLLAMP = { '-1':[.1335, .458], 1:[.8125, .46] };   /* 圖上兩盞貓頭鷹路燈的眼睛 */
 acts.岔路 = () => {
-  const mine = step; let n = 0, owl = Math.random() < .5 ? -1 : 1, wrong = 0, t0 = 0, walk = 0, way = 0, busy = true, flash = 0; const birds = [];
-  function perch() { birds.length = 0; for (let i = 0; i < 3 + n; i++) birds.push({ x:rnd(.1, .4), y:rnd(.16, .5), s:rnd(.7, 1.25), b:rnd(0, 6) }); t0 = 0; }
+  const mine = step, NEED = 2; let n = 0, owl = Math.random() < .5 ? -1 : 1, wrong = 0, t0 = 0, walk = 0, way = 0, busy = true, flash = 0, two = null, sized = '';
   function ask(line) { busy = false; speak([line], '', [[mine.左, '', () => step2(-1)], [mine.右, '', () => step2(1)]]); }
   function step2(side) {
-    if (busy) return; busy = true; way = side; walk = .001; moved(); pickBox.classList.remove('on'); for (let i = 0; i < 4; i++) soon(i * 420, () => au.step(n > 1, i % 2 ? 1 : -1));
-    if (side === owl) { flash = 1; au.eyes(); wrong++; }
-    soon(still ? 300 : 1750, () => { const bad = side === owl; if (!bad) n++; if (n > 2) { go('窄巷'); return; } owl = Math.random() < .5 ? -1 : 1; perch(); walk = 0; now.dark = .95; flash = 0; ask(bad ? mine.錯[Math.min(1, wrong - 1)] : mine.說[n]); });
+    if (busy) return; busy = true; way = side; walk = .001; moved(); pickBox.classList.remove('on'); for (let i = 0; i < 4; i++) soon(i * 420, () => au.step(n > 0, i % 2 ? 1 : -1));
+    const bad = side === owl && wrong < 3; if (bad) { flash = 1; au.eyes(); wrong++; }
+    soon(still ? 300 : 1750, () => { if (!bad) { n++; if (n >= NEED) { go('窄巷'); return; } owl = -owl; t0 = 0; } walk = 0; now.dark = .95; flash = 0; ask(bad ? mine.錯[Math.min(mine.錯.length, wrong) - 1] : mine.說[n]); });
   }
-  perch(); soon(200, () => ask(mine.說[0]));
+  /* 直的螢幕一次看不到兩盞燈：左半邊放左邊的街、右半邊放右邊的街，中間慢慢融在一起 */
+  const wideOf = () => H * pic.naturalWidth / pic.naturalHeight, seat = side => W * (.5 + side * .25), zoom = () => 1 + smooth(walk) * .6;
+  function twoStreets() {
+    const key = [W, H, K, pic.src].join(); if (key === sized) return; sized = key; const w = air.width, h = air.height, iw = wideOf();
+    const side2 = side => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = h; x.drawImage(pic, (seat(side) - OWLLAMP[side][0] * iw) * K, 0, iw * K, h); return [c, x]; };
+    const [a] = side2(-1), [b, x] = side2(1), g = x.createLinearGradient(w * .4, 0, w * .6, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); x.globalCompositeOperation = 'destination-in'; x.fillStyle = g; x.fillRect(0, 0, w, h);
+    a.getContext('2d').drawImage(b, 0, 0); two = a;
+  }
+  const spot = (side, dx = 0) => { const [x, y] = OWLLAMP[side]; if (!tall()) return scr(x + dx, y); const z = zoom(), cx = W * (.5 + way * .25); return { x:cx + (seat(side) + dx * wideOf() - cx) * z, y:H * .46 + (y - .46) * H * z }; };
+  const eyes2 = side => { const a = spot(side, -.0092), b = spot(side, .0092); return { a, b, r:(b.x - a.x) * .36, x:(a.x + b.x) / 2, y:a.y }; };
+  soon(200, () => ask(mine.說[0]));
   return {
-    skip:null, state:() => ({ n, owl, busy }), key(k, on) { if (on && (k === 'ArrowLeft' || k === 'ArrowRight')) { step2(k === 'ArrowLeft' ? -1 : 1); return true; } }, down() { hurry(); },
-    frame(dt) { t0 += dt; if (walk) walk = Math.min(1, walk + dt / 1.7); const e = smooth(walk); if (pic.naturalWidth) frameAt([.5 + way * .17 * e, .5, 1.25 + e * .75, .5, .44], 0, walk && !still ? Math.sin(performance.now() / 95) * 4 : 0); want.dark = mine.dusk + e * .3; },
-    over(dt, t) { /* 貓頭鷹的眼睛：一亮一暗；走錯過，就一直亮著 */
-      const k = flash ? 1 : wrong || t0 > 9 ? .85 + Math.sin(t / 500) * .15 : clamp(Math.sin(t0 * 1.5 - .6) * 1.7, 0, 1), top = roof(); pen.globalCompositeOperation = 'lighter';
-      for (const b of birds) { const x = W * (.5 + owl * b.x), y = top + (H * .56 - top) * b.y * 1.5, s = Math.min(W, H) * .013 * b.s * (flash ? 1.6 : 1), wink = Math.sin(t / 900 + b.b) > -.93 ? 1 : .1; for (const e of [-1, 1]) { glow(x + e * s * 1.5, y, s * 5, '255,214,140', .3 * k * wink); glow(x + e * s * 1.5, y, s * 1.25, '255,244,210', k * wink); } }
-      pen.globalCompositeOperation = 'source-over'; },
+    skip:null, state:() => ({ n, owl, busy, wrong }), key(k, on) { if (on && (k === 'ArrowLeft' || k === 'ArrowRight')) { step2(k === 'ArrowLeft' ? -1 : 1); return true; } }, down() { hurry(); },
+    frame(dt) { t0 += dt; if (walk) walk = Math.min(1, walk + dt / 1.7); const e = smooth(walk); if (pic.naturalWidth) frameAt(tall() ? [.5, .5, 1, .5, .5] : [.473 + way * .2 * e, .5, 1.12 + n * .1 + e * .8, .5, .44], 0, walk && !still ? Math.sin(performance.now() / 95) * 4 : 0); want.dark = mine.dusk - .16 + n * .1 + e * .3; want.rain = 110 - n * 50; },
+    under() { /* 沒亮的那一盞：把燈蓋暗 */
+      if (!pic.naturalWidth) return; if (tall()) { twoStreets(); const z = zoom(), cx = (.5 + way * .25) * air.width, cy = air.height * .46, bob = walk && !still ? Math.sin(performance.now() / 95) * 4 * K : 0; pen.drawImage(two, cx - cx * z, cy - cy * z + bob, air.width * z, air.height * z); }
+      const q = eyes2(-owl), off = smooth(Math.min(1, t0 / .9)); for (const e of [q.a, q.b]) { const R = q.r * 2.3 * K, g = pen.createRadialGradient(e.x * K, e.y * K, 0, e.x * K, e.y * K, R); g.addColorStop(0, `rgba(27,36,38,${.97 * off})`); g.addColorStop(.42, `rgba(27,36,38,${.94 * off})`); g.addColorStop(1, 'rgba(27,36,38,0)'); pen.fillStyle = g; pen.fillRect(e.x * K - R, e.y * K - R, R * 2, R * 2); }
+    },
+    over(dt, t) {
+      const w = air.width, h = air.height, q = eyes2(owl), u = still ? 1 : Math.min(1, t0 / .9) * (t0 < .9 ? .55 + .45 * Math.sin(t0 * 26) : 1) * (1 + Math.sin(t / 900) * .05), v = Math.max(0, u) * (flash ? 1.5 : 1), foot = H * .86;
+      { const x = -owl, g = pen.createLinearGradient(w * .5, 0, w * (.5 + x * .5), 0); g.addColorStop(0, 'rgba(4,8,12,0)'); g.addColorStop(1, 'rgba(4,8,12,.42)'); pen.fillStyle = g; pen.fillRect(x > 0 ? w / 2 : 0, 0, w / 2, h); }   /* 沒有燈的那一邊比較暗 */
+      pen.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 6; i++) { /* 一層一層疊起來，光的邊緣才會柔 */
+        const l = Math.min(W * .3, H * .34) * (.34 + i * .11), top = q.r * (.7 + i * .5), sway = owl * Math.min(W * .3, H * .34) * .3, g = pen.createLinearGradient(0, q.y * K, 0, foot * K); g.addColorStop(0, `rgba(255,218,150,${.075 * v})`); g.addColorStop(.6, `rgba(255,214,146,${.034 * v})`); g.addColorStop(1, 'rgba(255,210,140,0)'); pen.fillStyle = g;
+        pen.beginPath(); pen.moveTo((q.x - top) * K, q.y * K); pen.lineTo((q.x + top) * K, q.y * K); pen.lineTo((q.x + l - sway) * K, foot * K); pen.lineTo((q.x - l - sway) * K, foot * K); pen.fill();
+      }
+      glow(q.x, q.y, Math.min(W, H) * .42, '255,208,136', .17 * v);
+      for (const e of [q.a, q.b]) { glow(e.x, e.y, q.r * 5, '255,206,128', .2 * v); glow(e.x, e.y, q.r * 1.7, '255,226,166', Math.min(1, .8 * v)); }
+      if (wrong > 1 && !flash) { const x = W * (.5 - owl * (tall() ? .27 : .31)), a = Math.min(1, t0 / 2) * (.8 + Math.sin(t / 700) * .2); glow(x, H * .62, Math.min(W, H) * .34, '140,200,150', .26 * a); glow(x, H * .63, Math.min(W, H) * .15, '176,222,176', .14 * a); }
+      pen.globalCompositeOperation = 'source-over';
+    },
   };
 };
 
