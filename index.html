@@ -1064,6 +1064,15 @@ html.calm #cur{mix-blend-mode:normal}
   }
 }
 </style>
+<script>
+/* 畫布的保險：先試畫一點，畫不出來才全部改用不靠顯示卡的畫布；正常的電腦什麼都不變 */
+(() => {
+  const get = HTMLCanvasElement.prototype.getContext, soft = { willReadFrequently: true };
+  const works = opt => { try { const c = document.createElement('canvas'); c.width = c.height = 64; const p = get.call(c, '2d', opt); p.fillStyle = '#fff'; p.fillRect(0, 0, 64, 64); return !!p.createPattern(c, 'repeat'); } catch (e) { return false; } };
+  if (works() || !works(soft)) return;
+  HTMLCanvasElement.prototype.getContext = function (kind, opt) { return kind === '2d' ? get.call(this, kind, { ...soft, ...opt }) : get.apply(this, arguments); };
+})();
+</script>
 </head>
 <body>
 <div id="cur"><div id="cur-drop"></div><div id="cur-ring"></div></div>
@@ -2175,8 +2184,9 @@ html.on-story #feiyan-door{display:none!important}
 @media (max-width:760px),(pointer:coarse){.shard,.puddle,.name-box button,#trip-end{cursor:pointer}}
 @media (prefers-reduced-motion:reduce){.shard-light{animation:none}}
 /* ▲伍航的故事 */
-/* iPhone 會拿最底下那一頁的底色去塗螢幕上下兩條：走進去的時候換成夜色，回到地圖再變回來 */
-body:has(#place.open) #p3,body:has(#game-room.open) #p3{background-color:#070d12}
+/* iPhone、iPad 會看最邊邊固定不動的東西是什麼顏色，拿去塗螢幕上下兩條，而且同一個東西換顏色它不會重看，要換一個東西才會。所以夜色、米白各放一組細條輪流出現（1227 在 iPhone 上量過五種做法） */
+.edge{position:fixed;left:0;right:0;height:4px;z-index:9999;pointer-events:none;display:none}.edge.top{top:0}.edge.bottom{bottom:0}.edge.night{background:#070d12}.edge.day{background:#d8d8d2}
+@media (orientation:portrait){body:has(#place.open) .edge.night,body:has(#game-room.open) .edge.night,body:has(#border-warning.show) .edge.night{display:block}body:has(#p3.in):not(:has(#place.open)):not(:has(#game-room.open)):not(:has(#border-warning.show)) .edge.day{display:block}}
 /* ───── 順一遍畫面（小麻糬 1225 晚上：適應性、互動性；毛玻璃只是舉例，適合的地方才做）─────
    原則：說話的字後面不放框（放了就變回對話框）。圖在字的後面慢慢失焦、變暗，字多就多一點、字少就少一點。
    玻璃只用在畫面裡的小標籤和按鈕。闇島是巨大的黑暗，什麼都不放。
@@ -2528,6 +2538,7 @@ const place = $('place'), pic = $('place-pic'), air = $('place-air'), words = $(
 const pen = air.getContext('2d');
 const PI = Math.PI, TAU = PI * 2, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k;
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches; /* 怕晃的人，畫面不搖 */
+if (CSS.supports('-webkit-touch-callout', 'none')) for (const c of ['night top', 'night bottom', 'day top', 'day bottom']) { const e = document.createElement('div'); e.className = 'edge ' + c; e.setAttribute('aria-hidden', 'true'); document.body.append(e); } /* 只有 iPhone、iPad 需要，見 add.css 最後面 */
 let here = null, step = null, timers = [], lights = [], ripples = [], lens = [], beam = null, spots = [], tags = [], left = 0, visit = 0, startedBy = null, askNow = '', act = null, acting = [], idle = 0;
 const zero = () => ({ rain:0, fog:0, dark:0, mist:0, glare:0, warm:0 });
 const now = zero(), want = zero();
