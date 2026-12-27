@@ -2175,6 +2175,8 @@ html.on-story #feiyan-door{display:none!important}
 @media (max-width:760px),(pointer:coarse){.shard,.puddle,.name-box button,#trip-end{cursor:pointer}}
 @media (prefers-reduced-motion:reduce){.shard-light{animation:none}}
 /* ▲伍航的故事 */
+/* iPhone 會拿最底下那一頁的底色去塗螢幕上下兩條：走進去的時候換成夜色，回到地圖再變回來 */
+body:has(#place.open) #p3,body:has(#game-room.open) #p3{background-color:#070d12}
 /* ───── 順一遍畫面（小麻糬 1225 晚上：適應性、互動性；毛玻璃只是舉例，適合的地方才做）─────
    原則：說話的字後面不放框（放了就變回對話框）。圖在字的後面慢慢失焦、變暗，字多就多一點、字少就少一點。
    玻璃只用在畫面裡的小標籤和按鈕。闇島是巨大的黑暗，什麼都不放。
@@ -4963,7 +4965,7 @@ async function print(v, wide = 1080) {
   const puff = (x, y, r, a) => { const g = q.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(176,190,192,${a})`); g.addColorStop(1, 'rgba(176,190,192,0)'); q.fillStyle = g; q.fillRect(x - r, y - r, r * 2, r * 2); };
   if (i) { puff(180, 640, 480, .2); puff(900, 560, 430, .16); puff(560, 820, 560, .16); }
   const down = q.createLinearGradient(0, 0, 0, H); [[0, .5], [.16, .16], [.36, .2], [.56, .7], [.76, .9], [1, .95]].forEach(([p, a]) => down.addColorStop(p, `rgba(8,15,19,${i ? a : 0})`)); q.fillStyle = down; q.fillRect(0, 0, W, H);
-  { const n = 180, g = document.createElement('canvas'); g.width = g.height = n; const e = g.getContext('2d'), d = e.createImageData(n, n); for (let j = 0; j < d.data.length; j += 4) { d.data[j] = d.data[j + 1] = d.data[j + 2] = Math.random() * 255; d.data[j + 3] = 15; } e.putImageData(d, 0, 0); q.fillStyle = q.createPattern(g, 'repeat'); q.fillRect(0, 0, W, H); }
+  { const n = 180, g = document.createElement('canvas'); g.width = g.height = n; const e = g.getContext('2d'), d = e.createImageData(n, n); for (let j = 0; j < d.data.length; j += 4) { d.data[j] = d.data[j + 1] = d.data[j + 2] = Math.random() * 255; d.data[j + 3] = 15; } e.putImageData(d, 0, 0); try { q.fillStyle = q.createPattern(g, 'repeat'); q.fillRect(0, 0, W, H); } catch (e) { /* 紙的顆粒：蘋果電腦有時候拿不到，卡片照樣做得出來 */ } }
   const line = (y, a = .2) => { q.fillStyle = `rgba(226,222,206,${a})`; q.fillRect(L, y, R - L, 1.5); }, pale = 'rgba(236,234,222,.96)', gold = 'rgba(206,190,150,.92)';
   put(soul().say.名, L, 137, 28, 'rgba(232,232,222,.92)', 11); put(v.編號 ? `${v.地方}・編號 ${v.編號}` : v.地方, R, 137, 23, gold, 3, 400, -1); line(170);
   /* 下面三行，排好才知道大字能放多高 */
