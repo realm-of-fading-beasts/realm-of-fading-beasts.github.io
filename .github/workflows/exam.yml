@@ -35,14 +35,20 @@ jobs:
         computer: [windows-latest]
         # 小麻糬 12/28 晚上：先只考 Windows＋Chrome，其他都先停。要恢復：改回 [chrome, msedge, firefox]，下面蘋果那幾行的 # 拿掉
         browser: [chrome]
-        # 三分鐘上線（小麻糬 12/28 說「妄想三分鐘」）：20 台同時考。手機一台考完一種；平板和電腦慢，一種拆四段給四台考
-        screens: [tablet, tablet-wide, laptop, desktop]
-        part: [1, 2, 3, 4]
+        # 三分鐘上線（小麻糬 12/28 說「妄想三分鐘」）：20 台同時考，每種螢幕拆開給好幾台，加起來題目一樣多
+        screens: [phone-small, phone-bar, phone, phone-wide, tablet, tablet-wide, laptop, desktop]
+        part: ["12", "34"]
+        # 平板和電腦的打鬥慢，自己一台：34 再拆成 3 和 4
+        exclude: [{ screens: tablet, part: "34" }, { screens: tablet-wide, part: "34" }, { screens: laptop, part: "34" }, { screens: desktop, part: "34" }]
         include:
-          - { computer: windows-latest, browser: chrome, screens: phone-small, part: 0 }
-          - { computer: windows-latest, browser: chrome, screens: phone-bar, part: 0 }
-          - { computer: windows-latest, browser: chrome, screens: phone, part: 0 }
-          - { computer: windows-latest, browser: chrome, screens: phone-wide, part: 0 }
+          - { computer: windows-latest, browser: chrome, screens: tablet, part: "3" }
+          - { computer: windows-latest, browser: chrome, screens: tablet, part: "4" }
+          - { computer: windows-latest, browser: chrome, screens: tablet-wide, part: "3" }
+          - { computer: windows-latest, browser: chrome, screens: tablet-wide, part: "4" }
+          - { computer: windows-latest, browser: chrome, screens: laptop, part: "3" }
+          - { computer: windows-latest, browser: chrome, screens: laptop, part: "4" }
+          - { computer: windows-latest, browser: chrome, screens: desktop, part: "3" }
+          - { computer: windows-latest, browser: chrome, screens: desktop, part: "4" }
         # 下面是先停掉的（要恢復就把 # 拿掉）
         #   # 新款蘋果電腦很難排到，等 15 分鐘排不到就會被取消（12/28 遇到兩台），所以少排幾台、一台多考幾種
         #   - { computer: macos-latest, browser: webkit, screens: phone-small phone-bar phone phone-wide }
@@ -70,7 +76,7 @@ jobs:
       - name: 考試
         run: |
           bad=0
-          for b in ${{ matrix.browser }}; do python -W ignore .github/exam/exam.py $b ${{ matrix.screens }} --part ${{ matrix.part || 0 }} || bad=1; done
+          for b in ${{ matrix.browser }}; do python -W ignore .github/exam/exam.py $b ${{ matrix.screens }} --part ${{ matrix.part || '1234' }} || bad=1; done
           exit $bad
       - name: 留下考卷照片
         if: always()

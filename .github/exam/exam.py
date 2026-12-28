@@ -3,7 +3,7 @@
 用法：python exam.py 瀏覽器 [裝置…] [--url 網址] [--remember] [--speed 倍數]
 瀏覽器：chrome msedge firefox webkit（蘋果 Safari 的核心） safari（真的 Safari） iphone ipad（模擬器裡的 Safari）
 --speed：遊戲的時鐘走幾倍快（不寫＝8，1＝正常速度）。考的東西一樣；打鬥和闇島的警鈴永遠用正常速度
---part：1～4＝只考其中一段（四台同時考用的，四段加起來跟從頭考到尾的題目一樣多）
+--part：1＝第一頁和雨夜，2＝雨夜第二次、報紙、圖卡，3＝六個地方，4＝霏煙、打鬥、闇島。可以連著寫，像 12。四段加起來跟從頭考到尾的題目一樣多
 --remember：把這次的樣子記成標準答案（只在 Chrome 上做）
 """
 import base64, functools, http.server, io, json, os, re, sys, threading, time as real
@@ -23,7 +23,7 @@ SPOT = 0.03      # 位置和大小，最多可以差螢幕的百分之三
 PICTURE = 14     # 遊戲畫面，平均每一點最多差多少（0 到 255）
 
 SPEED = 8        # 遊戲的時鐘走幾倍快
-PART = 0         # 0＝從頭考到尾。1～4＝拆成四段，給四台電腦同時考，四段加起來題目一樣多
+PART = "1234"    # 全部＝從頭考到尾。拆給好幾台同時考的時候，寫這台要考哪幾段（像 12、3、4），加起來題目一樣多
 SAVED = HERE / "saved.json"   # 真的走過一次留下來的存檔：第一次走到地圖、雨夜走完
 
 
@@ -76,7 +76,7 @@ class Playwright:
         # GitHub 的 Windows 沒有顯示卡：用 Windows 自己的軟體畫法（warp），比瀏覽器內建的快很多，大螢幕才考得完
         warp = ["--use-angle=d3d11-warp"] if sys.platform == "win32" and os.environ.get("GITHUB_ACTIONS") else []
         gpu = ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", *warp]
-        if warp and PART in (1, 2, 3): gpu = ["--disable-gpu"]   # 只有打鬥要立體畫面。假的顯示卡會把大螢幕的雨和霧塞爆，整個瀏覽器停十幾秒（12/28 量到）
+        if warp and "4" not in PART: gpu = ["--disable-gpu"]   # 只有打鬥要立體畫面。假的顯示卡會把大螢幕的雨和霧塞爆，整個瀏覽器停十幾秒（12/28 量到）
         opts = {"channel": name, "args": gpu} if kind == "chromium" else {}
         if kind == "firefox": opts = {"firefox_user_prefs": {"webgl.force-enabled": True, "webgl.disabled": False, "webgl.angle.force-warp": sys.platform == "win32", "webgl.disable-fail-if-major-performance-caveat": True}}  # 考場沒有顯示卡，讓它用軟體畫
         self.browser = getattr(self.pw, kind).launch(**opts)
@@ -297,7 +297,7 @@ class Exam:
         b = self.b; words = "document.getElementById('place-say').textContent"; way = ".there.on, #place-picks.on button, .owlbell, .mask, .spot, #place-ease.on"
         b.click("#place-door button"); self.until(words + ".length > 4", 25, f"{zone}的第一段話")
         self.until("document.querySelector('#place-pic.in') !== null && document.getElementById('place-pic').naturalWidth > 0", 30, f"{zone}的圖")
-        self.walk(f"document.querySelector('{way}') !== null && !document.querySelector('#place-more.on')", f"{zone}可以往下走", stuck=45); time.sleep(1.4)
+        self.walk(f"document.querySelector('{way}') !== null && !document.querySelector('#place-more.on')", f"{zone}可以往下走", stuck=45, never=("回地圖",)); time.sleep(1.4)
         self.look(f"6-{name}", {"回地圖": "#place-back", "話": "#place-say p", "往下走": f":is({way})"}, [("回地圖", "話"), ("話", "往下走"), ("回地圖", "往下走")], same=("回地圖",))
         if zone != "霏煙":   # 霏煙的森林只有一句話，說完就是回地圖
             old = b.run(f"() => {{ const now = {words}, again = [...document.querySelectorAll('#place-picks.on button')].find(x => x.textContent === '再走一次'); (again || document.querySelector('{way}')).click(); return now; }}")   # 看字和按下去要在同一刻。走太快、已經到最後一句的，就按「再走一次」
@@ -321,19 +321,18 @@ class Exam:
         time.set(1)   # 打鬥照正常速度
         b.click('#feiyan-door [data-way="開打"]'); self.until("window.mishouSeconds", 150, "遊戲開打"); time.sleep(2)
         self.notes.append(f"按下到開打 {b.run('mishouSeconds'):.1f} 秒")
-        now = self.game_picture("8-fight")
+        # 考場沒有顯示卡，邊玩邊拍一張要等 20～40 秒。先讓遊戲停一下再拍，拍到的是同一個畫面
+        nap = lambda v: (b.run("v => { document.querySelector('#game-room iframe').contentWindow.mishouSleep(v); return 1; }", v), time.sleep(.5 if v else 0))
+        nap(True); now = self.game_picture("8-fight"); nap(False)
         if self.remember: now.save(ANSWER / f"{self.device}.png")
         elif (ANSWER / f"{self.device}.png").exists():
             d = self.differ(now, Image.open(ANSWER / f"{self.device}.png").convert("RGB")); self.notes.append(f"遊戲畫面差 {d:.1f}")
             if d > PICTURE: self.bad.append(f"遊戲畫面跟標準答案不一樣（差 {d:.1f}）")
-        self.press_move(1); time.sleep(4)
+        self.press_move(1); time.sleep(4); nap(True)
         d = self.differ(now, self.game_picture("9-after-move")); self.notes.append(f"出招後變了 {d:.1f}")
         if d < 2: self.bad.append("點了招式，畫面沒有反應")
-        # 考場沒有顯示卡，大螢幕邊玩邊拍照會等不到。這裡只看按鈕的位置，先讓遊戲停一下再拍
-        nap = "v => { document.querySelector('#game-room iframe').contentWindow.mishouSleep(v); return 1; }"
-        b.run(nap, True); time.sleep(.5)
         self.look("10-in-game", {"回地圖": "#game-back"})
-        b.run(nap, False)
+        nap(False)
         b.click("#game-back"); time.set(SPEED if time.b else 1); time.sleep(1.5)
         if b.run("document.querySelector('#game-room.open') !== null"): self.bad.append("按回地圖沒有回去")
 
@@ -345,24 +344,25 @@ class Exam:
 
     def resume(self, name, mode):
         """分段考的第 2、3、4 段：拿前一段走完那一刻的存檔，直接從地圖開始"""
-        b = self.b; b.open(self.url); b.run("o => { for (const k in o) localStorage.setItem(k, o[k]); return 1; }", json.loads(SAVED.read_text(encoding="utf-8"))[name])
+        b = self.b; saved = json.loads(SAVED.read_text(encoding="utf-8"))[name]
+        if mode == "free": saved["mishou-hero"] = json.dumps({**json.loads(saved["mishou-hero"]), "完": 1}, ensure_ascii=False)   # 跟從頭考的一樣：雨夜走完，就當成故事已經走完的人
+        b.open(self.url); b.run("o => { for (const k in o) localStorage.setItem(k, o[k]); return 1; }", saved)
         b.open(self.url); b.run(WATCH)
         if b.run("typeof __speed === 'function'"): time.b = b; time.set(SPEED)
         b.run("() => { for (const i of ['p1', 'p2']) { const e = document.getElementById(i); e.classList.remove('in'); e.style.display = 'none'; } document.getElementById('p3').classList.add('in'); return 1; }")
-        if mode == "free": b.run("() => { mishouTest.hero.完 = 1; return 1; }")
         self.until(ON_MAP, 30, "從存檔回到地圖"); time.sleep(1.5)
         if b.run("mishouTrip()")["mode"] != mode: self.bad.append("從存檔回到地圖，走法不對")
 
     def take(self):
         b = self.b; t = real.time()
         def took(what): nonlocal t; print(f"        {self.device} {what}：{real.time() - t:.0f} 秒", flush=True); t = real.time()
-        if PART in (0, 1): self.first(); took("第一頁、雨夜第一次"); self.keep("走到地圖")
-        if PART == 2: self.resume("走到地圖", "route"); took("從存檔開始")
-        if PART in (0, 2): self.again(); took("雨夜第二次、報紙、圖卡")
-        if PART in (3, 4): self.resume("雨夜走完", "free"); took("從存檔開始")
-        if PART in (0, 3, 4): self.places({0: None, 3: ("中泱", "遺窠", "衛霓", "汎托"), 4: ("古奔", "霧桑", "霏煙")}[PART]); took("各個地方")
-        if PART in (2, 3): self.doors(); took("每扇門按得到")
-        if PART in (0, 4): self.last(); took("打鬥、闇島")
+        if "1" in PART: self.first(); took("第一頁、雨夜第一次"); self.keep("走到地圖")
+        elif "2" in PART: self.resume("走到地圖", "route"); took("從存檔開始")
+        else: self.resume("雨夜走完", "free"); took("從存檔開始")
+        if "2" in PART: self.again(); took("雨夜第二次、報紙、圖卡")
+        if "3" in PART: self.places(("中泱", "遺窠", "衛霓", "汎托", "古奔", "霧桑")); took("六個地方")
+        if "4" in PART: self.places(("霏煙",)); took("霏煙"); self.last(); took("打鬥、闇島")
+        else: self.doors(); took("每扇門按得到")
         self.bad += [f"程式錯誤：{e[:160]}" for e in (b.errors + (b.run("ERR") or []))[:5]]
 
     zones = {z: f'.hot[data-zone="{z}"]' for z in ("中泱", "遺窠", "霏煙", "衛霓", "汎托", "古奔", "霧桑", "闇島")}
@@ -390,7 +390,7 @@ class Exam:
         card = {"地名": "#ts-name", "地形": "#ts-terrain", "引文": "#ts-quote", "比例": "#ts-data", "關閉": "#ts-close"}
         PLACES = {"中泱": "zhongyang", "遺窠": "yike", "衛霓": "weini", "汎托": "fantuo", "古奔": "guben", "霧桑": "wusang", "霏煙": "feiyan"}
         for z in PLACES:
-            if only and z not in only: continue   # 闇島一按就警鈴，放到最後考
+            if z not in only: continue   # 闇島一按就警鈴，放到最後考
             b.click(zones[z]); time.sleep(3 if z in ("中泱", "霏煙") else 2)
             apart = [("地名", "標題"), ("標題", "關閉"), ("地形", "引文"), ("引文", "比例"), ("地名", "關閉")]; more = {"標題": "#map-title .mt1"}
             if z == "霏煙": more |= {"走進去": "#place-door button", "守住": '#feiyan-door [data-way="開打"]', "從頭": '#feiyan-door [data-way="從頭"]'}; apart += [("守住", "比例"), ("從頭", "關閉"), ("守住", "標題"), ("守住", "引文"), ("守住", "從頭"), ("守住", "地名"), ("守住", "地形"), ("從頭", "地形")] + [("走進去", k) for k in ("守住", "從頭", "地名", "地形", "引文", "比例", "標題", "關閉")]   # 12/27 起，霏煙也走得進去
@@ -435,11 +435,11 @@ class Exam:
         time.b = None; time.speed = 1
         try: self.b.close()
         except Exception: pass
-        (OUT / f"{self.name}_{self.device}{f'_{PART}' if PART else ''}.json").write_text(json.dumps(self.seen, ensure_ascii=False, indent=1), encoding="utf-8")
+        (OUT / f"{self.name}_{self.device}{'' if PART == '1234' else '_' + PART}.json").write_text(json.dumps(self.seen, ensure_ascii=False, indent=1), encoding="utf-8")
         if self.remember: (ANSWER / f"{self.device}.json").write_text(json.dumps(self.seen, ensure_ascii=False, indent=1), encoding="utf-8")
         print(("✅" if not self.bad else "❌"), self.name, self.device, "｜", "，".join(self.notes), flush=True)
         for x in self.bad: print("    -", x, flush=True)
-        (OUT / f"{self.name}_{self.device}{f'_{PART}' if PART else ''}_成績.txt").write_text("\n".join(["過" if not self.bad else "沒過", *self.notes, *self.bad]), encoding="utf-8")
+        (OUT / f"{self.name}_{self.device}{'' if PART == '1234' else '_' + PART}_成績.txt").write_text("\n".join(["過" if not self.bad else "沒過", *self.notes, *self.bad]), encoding="utf-8")
         return not self.bad
 
 
@@ -466,7 +466,7 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     args = sys.argv[1:]; remember = "--remember" in args; url = args[args.index("--url") + 1] if "--url" in args else None
     if "--speed" in args: i = args.index("--speed"); SPEED = int(args[i + 1]); del args[i:i + 2]
-    if "--part" in args: i = args.index("--part"); PART = int(args[i + 1]); del args[i:i + 2]
+    if "--part" in args: i = args.index("--part"); PART = args[i + 1]; del args[i:i + 2]
     plain = [a for a in args if not a.startswith("--") and a != url]
     OUT.mkdir(exist_ok=True); ANSWER.mkdir(exist_ok=True)
     if not url:
