@@ -9,11 +9,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=1">
 <link rel="shortcut icon" type="image/png" href="assets/favicon-32x32.png?v=1">
 <meta name="theme-color" content="#020307">
-<link rel="preload" href="hands/NotoSerifTC-hands.woff2?v=5f1cd9de" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="hands/NotoSerifTC-hands.woff2?v=a4150ab8" as="font" type="font/woff2" crossorigin>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 /* 只包官網用到的字。改了官網的字，要重做這個字型檔（做官網字型.py） */
-@font-face{font-family:'Noto Serif TC';src:url('hands/NotoSerifTC-hands.woff2?v=5f1cd9de') format('woff2');font-weight:300 500;font-display:swap}
+@font-face{font-family:'Noto Serif TC';src:url('hands/NotoSerifTC-hands.woff2?v=a4150ab8') format('woff2');font-weight:300 500;font-display:swap}
 @font-face{font-family:'Cormorant Garamond';src:url('assets/Cormorant-numbers.woff2') format('woff2');font-weight:300;font-display:swap}
 :root{
   --mist:rgba(205,225,235,.84);
@@ -2318,6 +2318,10 @@ html.on-story #feiyan-door{display:none!important}
 }
 @media (prefers-reduced-motion:reduce){.drip{display:none}#place-picks button,#place-back,#place-ease,.there b{transition:none}#ts-inner.next>div{animation:none}}
 @media (prefers-reduced-transparency:reduce){#place-back,#place-ease,.there b{background:var(--gl-solid)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+/* 霏煙有三顆按鈕：矮的螢幕上，「走進森林」以前跟「從頭走這一夜」疊在一起，按不到（12/28 小考抓到） */
+@media (max-width:760px) and (max-height:760px) and (orientation:portrait){html:not(.on-story) #ts-inner:has(#feiyan-door.show) #place-door.show{top:-58px;right:auto;left:0}}
+@media (max-height:520px) and (orientation:landscape){html:not(.on-story) #ts-inner:has(#feiyan-door.show) #place-door.show{top:70px}}
+@media (max-width:720px) and (max-height:520px) and (orientation:landscape){html:not(.on-story) #feiyan-door.show,html:not(.on-story) #ts-inner:has(#feiyan-door.show) #place-door.show{left:57%}}
 /* ▲動手 */
 </style>
 <div id="place" role="dialog" aria-modal="true" aria-hidden="true">
@@ -2376,7 +2380,7 @@ const PLACES = {
   不打擾:{ look:[.87,.2,1.4,.56,.38], play:'windLeaves', say:['你猶豫了一下，還是將手收了回來。','一陣風吹過，屋簷下的蠍子與老鷹輕輕碰了一下又各自轉開。'], picks:'完' },
 }},
 '古奔': { door:'搭巴士去', pic:'guben', wide:[.5,.62], tall:[.42,.6], rain:70, dusk:.34, sound:'rain', steps:{
-  開始:{ act:'巴士' },
+  開始:{ act:'巴士', pic:'guben_near', dusk:.06 },
   下車:{ clear:true, say:['你按下了車鈴，車內發出了一連串鳥叫聲。','這裡戴面具的人大概一半一半，而且都是比較樸素的樣式。'], picks:[['幫忙搬貨','','搬貨',[.36,.66]],['魚攤','','魚攤',[.17,.80]],['小酒館','','酒館',[.68,.50]]] },
   搬貨:{ act:'搬貨', dusk:.3 },
   魚攤:{ act:'魚攤', dusk:.3 },
@@ -3186,7 +3190,7 @@ acts.巴士 = () => {
     for (let i = 1; i <= n; i++) { const X = mix(px, x, i / n), Y = mix(py, y, i / n), k = 220 / H * W / 360; mp.save(); mp.translate(X, Y); mp.scale(1, k); const g = mp.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(.6, 'rgba(0,0,0,.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); mp.fillStyle = g; mp.fillRect(-r, -r, r * 2, r * 2); mp.restore(); }
     mp.globalCompositeOperation = 'source-over'; px = x; py = y; if ((wiped += far2) > 130) { wiped = 0; if (glass.length < 34) glass.push({ x:clamp((hand.x - w.x) / w.w, 0, 1), y:clamp((hand.y - w.y) / w.h, 0, 1), r:rnd(2, 4), v:rnd(.1, .2) }); }
   };
-  function ring() { if (phase) return; phase = 1; moved(); act.skip = null; ease.hidden = true; ghost.className = ''; hint(''); b.classList.add('rung'); [0, 330, 620, 1000].forEach((ms, i) => soon(ms, () => sfxPlay('bird', SFX_VOL.bird * 1.6, [1, 1.18, 1.06, .94][i]))); soon(500, au.brake); soon(2300, () => { phase = 2; b.classList.add('leave'); }); soon(3700, () => tell(null, undefined, () => go('下車'), '等')) /* 司機的話還沒看完就按鈴，也等玩家點 */; }
+  function ring() { if (phase) return; phase = 1; moved(); { const late = lines.findIndex(l => l.say === SAY.錯過); if (late >= 0) { lines.splice(late, 1); more.className = ''; } } /* 按到了，就不用再說「還來得及」 */ act.skip = null; ease.hidden = true; ghost.className = ''; hint(''); b.classList.add('rung'); [0, 330, 620, 1000].forEach((ms, i) => soon(ms, () => sfxPlay('bird', SFX_VOL.bird * 1.6, [1, 1.18, 1.06, .94][i]))); soon(500, au.brake); soon(2300, () => { phase = 2; b.classList.add('leave'); }); soon(3700, () => tell(null, undefined, () => go('下車'), '等')) /* 司機的話還沒看完就按鈴，也等玩家點 */; }
   steam();
   return { size() { size(); steam(); }, off() { sfxLoopStart('rain', SFX_VOL.rain * .6, 1); }, down() { px = null; wipe(); }, up() { px = null; }, move() { if (hand.touch && !hand.down) return; wipe(); },
     frame(dt, t) {
@@ -3194,7 +3198,7 @@ acts.巴士 = () => {
       const run = phase === 0 ? 1 : 0; v += (run - v) * Math.min(1, dt * (phase ? 1.5 : 2)); if (phase === 0) { au.loop('bus', { f:150 + 26 * v, q:.6, vol:.2, hum:46 }); } else au.loop('bus', { f:110, q:.6, vol:.1, hum:38 });
       x += dt * v / 13; beat += dt * v; const near = x > .3 && x < .86; b.classList.toggle('near', near && phase === 0);
       if (phase === 0 && x > 1) { missed++; x = -.32; dim = want.dark; want.dark = .94; tell(SAY.錯過, HOW.還有, null, '自'); soon(4200, () => { want.dark = dim; }); }
-      const k = tall() ? 1.32 : 1.62, u = clamp(x, 0, 1); hold(mix(.9, .16, u), .6, k, .5, tall() ? .34 : .4, 0, Math.sin(beat * 9) * 1.2 + Math.sin(beat * 23) * .7);
+      const k = tall() ? 1.02 : 1.22, u = clamp(x, 0, 1); /* 12/28 換成近景的圖，不用再放大，才不會糊 */ hold(mix(.9, .16, u), .6, k, .5, tall() ? .34 : .4, 0, Math.sin(beat * 9) * 1.2 + Math.sin(beat * 23) * .7);
       next -= dt * v; if (next < 0) { next = rnd(.7, 2.2); poles.push({ x:1.15, w:rnd(.012, .05), lamp:Math.random() < .45, y:rnd(.15, .45) }); } for (const p of poles) p.x -= dt * v * 1.05; while (poles.length && poles[0].x < -.2) poles.shift(); if (phase === 2) frameOut = Math.min(1, frameOut + dt / 1.2); if (v > .2) idle = Math.min(idle, near ? 9 : 1.2); },
     over(dt, t) {
       const w = win(), e = frameOut * frameOut, s = 1 + e * 1.3, cx = (w.x + w.w / 2) * K, cy = (w.y + w.h / 2) * K, box = [w.x * K, w.y * K, w.w * K, w.h * K], r = 26 * K; pen.save(); pen.translate(cx, cy); pen.scale(s, s); pen.translate(-cx, -cy); pen.globalAlpha = 1 - e;

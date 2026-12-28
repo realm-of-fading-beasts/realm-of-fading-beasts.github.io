@@ -108,6 +108,9 @@ class RealSafari:
     def close(self): self.d.quit()
 
 
+ON_MAP = "document.getElementById('p3').classList.contains('in') && !document.querySelector('#place.open') && !mishouTrip().moving"
+
+
 class Exam:
     def __init__(self, browser, device, url, remember):
         self.name, self.device, self.url, self.remember = browser, device, url, remember
@@ -171,26 +174,53 @@ class Exam:
     def press(self, css, seconds=30):
         self.until(f"document.querySelector('{css}') !== null", seconds, css); time.sleep(.8); self.b.run(f"() => {{ document.querySelector('{css}').click(); return 1; }}")
 
+    NOW = """() => { const on = e => getComputedStyle(e).visibility === 'visible', P = document.getElementById('place');
+      return { open: P.classList.contains('open'), say: document.getElementById('place-say').textContent, more: !!document.querySelector('#place-more.on'),
+        picks: [...document.querySelectorAll('#place-picks.on button, .there.on')].filter(on).map(b => b.textContent) }; }"""
+    NOT = ("再走一次", "帶走你的試魂卡", "存成圖片", "守住")
+
+    def walk(self, goal, what, like=(), stuck=60, seconds=420):
+        """像玩家一樣往下走，走到 goal 為止：有字就點畫面看下一句，有選擇就選（like 裡的優先），要動手又不會動的就按「繼續」。
+        同一個畫面停太久就是卡住了，不會一直等"""
+        b = self.b; last = None; since = idle = time.time(); end = since + seconds
+        while time.time() < end:
+            if b.run(goal): return
+            t = b.run(self.NOW); key = (t["say"], tuple(t["picks"]))
+            if key != last: last = key; since = idle = time.time()
+            if time.time() - since > stuck: break
+            can = [x for x in t["picks"] if not any(n in x for n in self.NOT)]
+            if t["more"]: w, h = b.run("[innerWidth, innerHeight]"); b.point(w * .5, h * .3); idle = time.time()
+            elif can:
+                x = next((x for k in like for x in can if k in x), can[0]); time.sleep(.4)
+                b.run("t => { const e = [...document.querySelectorAll('#place-picks.on button, .there.on')].find(b => b.textContent === t); if (e) e.click(); return 1; }", x); idle = time.time()
+            elif t["open"] and time.time() - idle > 2.5: b.run("() => { document.getElementById('place-ease').click(); return 1; }"); idle = time.time()
+            time.sleep(.5)
+        self.bad.append(f"走不到：{what}，停在「{(last or ('',))[0][:40]}」{list((last or ('', ()))[1])}"); raise TimeoutError(what)
+
     def night(self):
-        """飄雨的那夜：先挑書籤、拿在手上（搭巴士），回到雨夜重選，再讀報紙、讀得仔細（自由走）"""
+        """飄雨的那夜：從下船走到大姊面前，先挑試魂卡、拿在手上（一站一站走），回到雨夜重選，再讀報紙（有鑰匙，自由走）"""
         b = self.b; hands = {"報紙": '字 .offer[data-id="報紙"] > small', "書籤": '字 .offer[data-id="書籤"] > small', "話": "#place-say p", "回街上": "#place-back"}
-        b.click("#city-btn"); self.until("document.querySelectorAll('.offer.on').length === 2", 90, "大姊遞來報紙和書籤"); self.still("#place-say p")
+        b.click("#city-btn"); self.walk("document.querySelectorAll('.offer.on').length === 2", "大姊遞來報紙和試魂卡"); self.still("#place-say p")
         self.look("3b-offer", hands, [("報紙", "書籤"), ("報紙", "話"), ("書籤", "話"), ("報紙", "回街上")])
         self.press('.offer[data-id="書籤"]'); self.until("document.querySelectorAll('.mark-pick.on').length === 7", 20, "七張書籤"); time.sleep(2.2)
         self.look("3c-marks", {"問": "#place-ask", **{n: f'.mark-pick[data-id="{n}"] img' for n in ("古奔", "汎托")}}, [("古奔", "汎托")], same=("問",))
-        self.press('.mark-pick[data-id="霧桑"]'); self.pick("收下這一張"); self.pick("拿在手上"); self.pick("伸出手"); self.pick("走向巴士"); self.pick("上車"); self.pick("按下車鈴", 40)
-        self.until("document.getElementById('p3').classList.contains('in') && !mishouTrip().moving", 30, "巴士開到地圖"); time.sleep(1.5); t = b.run("mishouTrip()")
+        self.press('.mark-pick[data-id="霧桑"]'); self.pick("收下這一張"); self.pick("拿在手上")
+        self.walk(ON_MAP, "搭巴士走到地圖"); time.sleep(1.5); t = b.run("mishouTrip()")
         if t["mode"] != "route" or t["now"] != "霧桑" or len(set(t["order"])) != 8: self.bad.append(f"挑霧桑的書籤、拿在手上，應該從霧桑開始一站一站走：{t}")
         self.look("4a-trip", {"標題": "#map-title .mt1", "第幾站": "#trip-stop", "回雨夜": "#trip-again", "這一站": '.hot[data-zone="霧桑"]'}, [("標題", "第幾站"), ("第幾站", "回雨夜")])
         b.run("""() => { document.querySelector('.hot[data-zone="古奔"]').click(); return 1; }"""); time.sleep(.8)
         if b.run("document.getElementById('textscape').classList.contains('open')"): self.bad.append("還沒到的站，不應該打得開")
-        b.run("() => { document.getElementById('trip-again').click(); return 1; }"); self.pick("再選一次", 40); self.press('.offer.on[data-id="報紙"]', 40)
+        b.run("() => { document.getElementById('trip-again').click(); return 1; }"); self.walk("document.querySelectorAll('.offer.on').length === 0 && mishouTest.at() !== null && document.querySelector('.shard') !== null", "重新走一次這一夜", ("重新走一次",))
+        self.walk("document.querySelectorAll('.offer.on').length === 2", "第二次走到大姊面前")
+        b.run("() => { mishouTest.hero.鑰匙 = 1; return 1; }")   # 有拿到鑰匙的人（要幫人撿面具才有，這裡直接給），才能自由走。重走會全部忘記，所以現在才給
+        self.press('.offer.on[data-id="報紙"]', 40)
         for n, article in enumerate(("小角落", "文字", "日期")):
             self.until(f"""document.querySelector('.news.ready .news-leaf:not(.turn) .news-item[data-id="{article}"]') !== null""", 30, f"報紙第 {n + 1} 頁"); time.sleep(1.2)
             b.shot().save(OUT / f"{self.name}_{self.device}_3d-news{n + 1}.jpg", quality=80)
             self.press(f'.news-leaf:not(.turn) .news-item[data-id="{article}"]'); self.pick("收起報紙" if n == 2 else "翻到下一頁")
-        self.pick("伸出手"); self.pick("走向地圖"); self.until("document.getElementById('p3').classList.contains('in')", 30, "走到地圖"); time.sleep(3)
-        if b.run("mishouTrip()")["mode"] != "free": self.bad.append("報紙讀得仔細，應該可以自由走")
+        self.walk(ON_MAP, "讀完報紙走到地圖"); time.sleep(1.5)
+        if b.run("mishouTrip()")["mode"] != "free": self.bad.append("有鑰匙，應該可以自由走")
+        b.run("() => { mishouTest.hero.完 = 1; return 1; }")   # 後面要一個一個地方檢查：當成故事已經走完的人，中間才不會被下一幕接走
 
     def cards(self):
         """圖卡：地圖上不放入口（小麻糬說放在那裡太怪），走完一個地方才拿得到。大張的圖要真的打得開、存得下來"""
@@ -205,17 +235,24 @@ class Exam:
         """走進一個地方：字和能碰的東西都在螢幕裡、往下走一步有反應、回得來。沒動手的話，過一陣子會出現「繼續」"""
         b = self.b; words = "document.getElementById('place-say').textContent"; way = ".there.on, #place-picks.on button, .owlbell, .mask, .spot, #place-ease.on"
         b.click("#place-door button"); self.until(words + ".length > 4", 25, f"{zone}的第一段話")
-        if name != "andao": self.until("document.querySelector('#place-pic.in') !== null && document.getElementById('place-pic').naturalWidth > 0", 30, f"{zone}的圖")
-        self.until(f"document.querySelector('{way}') !== null", 45, f"{zone}可以往下走"); time.sleep(1.4)
+        self.until("document.querySelector('#place-pic.in') !== null && document.getElementById('place-pic').naturalWidth > 0", 30, f"{zone}的圖")
+        self.walk(f"document.querySelector('{way}') !== null && !document.querySelector('#place-more.on')", f"{zone}可以往下走", stuck=45); time.sleep(1.4)
         self.look(f"6-{name}", {"回地圖": "#place-back", "話": "#place-say p", "往下走": f":is({way})"}, [("回地圖", "話"), ("話", "往下走"), ("回地圖", "往下走")], same=("回地圖",))
-        old = b.run(words); b.run(f"() => {{ document.querySelector('{way}').click(); return 1; }}")
-        fresh = f"({words}.length > 4 && {words} !== {json.dumps(old)})"; more = "document.querySelector('#place-ease.on') !== null"
-        self.until(f"{fresh} || {more}", 40, f"{zone}往下走以後的話")
-        if not b.run(fresh): b.run("() => { document.getElementById('place-ease').click(); return 1; }"); self.until(fresh, 30, f"{zone}按繼續以後的話")   # 這裡要用手玩，不玩就按「繼續」
+        if zone != "霏煙":   # 霏煙的森林只有一句話，說完就是回地圖
+            old = b.run(words); b.run(f"() => {{ document.querySelector('{way}').click(); return 1; }}")
+            fresh = f"({words}.length > 4 && {words} !== {json.dumps(old)})"
+            self.walk(fresh, f"{zone}往下走以後的話", stuck=60)   # 按了要有反應；要點畫面就點，要用手玩的就按「繼續」
         time.sleep(1)
         b.shot().save(OUT / f"{self.name}_{self.device}_7-{name}.jpg", quality=80)
         b.click("#place-back"); time.sleep(1.4)
         if b.run("document.querySelector('#place.open') !== null"): self.bad.append(f"{zone}：按回地圖沒有回去")
+
+    def far(self, css):
+        """闇島：按下去馬上警鈴大作、變黑、忘記，回到第一頁（小麻糬 12/28）"""
+        b = self.b; b.click(css); self.until("document.getElementById('border-warning').classList.contains('show')", 3, "按闇島，警鈴馬上響")
+        if b.run("document.getElementById('textscape').classList.contains('open') || document.querySelector('#place.open') !== null"): self.bad.append("闇島：不應該打開介紹卡或走進去")
+        self.until("document.getElementById('border-warning').classList.contains('forgot')", 20, "闇島：變黑、忘記"); b.shot().save(OUT / f"{self.name}_{self.device}_12-andao.jpg", quality=80)
+        self.until("!document.getElementById('border-warning').classList.contains('show') && !document.getElementById('p3').classList.contains('in')", 40, "闇島：忘記以後離開地圖")
 
     def take(self):
         b = self.b; b.open(self.url); b.run(WATCH); time.sleep(1.5)
@@ -230,17 +267,18 @@ class Exam:
         self.notes.append(f"官網最久停 {b.run('Math.round(GAP)')} 毫秒")
         self.cards()
         card = {"地名": "#ts-name", "地形": "#ts-terrain", "引文": "#ts-quote", "比例": "#ts-data", "關閉": "#ts-close"}
-        PLACES = {"中泱": "zhongyang", "遺窠": "yike", "衛霓": "weini", "汎托": "fantuo", "古奔": "guben", "霧桑": "wusang", "闇島": "andao", "霏煙": "feiyan"}
+        PLACES = {"中泱": "zhongyang", "遺窠": "yike", "衛霓": "weini", "汎托": "fantuo", "古奔": "guben", "霧桑": "wusang", "霏煙": "feiyan"}
         for z in PLACES:
+            if z == "闇島": continue   # 一按就警鈴，放到最後考
             b.click(zones[z]); time.sleep(3 if z in ("中泱", "霏煙") else 2)
             apart = [("地名", "標題"), ("標題", "關閉"), ("地形", "引文"), ("引文", "比例"), ("地名", "關閉")]; more = {"標題": "#map-title .mt1"}
-            if z == "霏煙": more |= {"守住": '#feiyan-door [data-way="開打"]', "從頭": '#feiyan-door [data-way="從頭"]'}; apart += [("守住", "比例"), ("從頭", "關閉"), ("守住", "標題"), ("守住", "引文"), ("守住", "從頭"), ("守住", "地名"), ("守住", "地形"), ("從頭", "地形")]
+            if z == "霏煙": more |= {"走進去": "#place-door button", "守住": '#feiyan-door [data-way="開打"]', "從頭": '#feiyan-door [data-way="從頭"]'}; apart += [("守住", "比例"), ("從頭", "關閉"), ("守住", "標題"), ("守住", "引文"), ("守住", "從頭"), ("守住", "地名"), ("守住", "地形"), ("從頭", "地形")] + [("走進去", k) for k in ("守住", "從頭", "地名", "地形", "引文", "比例", "標題", "關閉")]   # 12/27 起，霏煙也走得進去
             else:
                 more |= {"走進去": "#place-door button"}; apart += [("走進去", k) for k in ("地名", "地形", "引文", "比例", "標題", "關閉")]
                 if b.run("document.querySelector('#feiyan-door.show') !== null"): self.bad.append("別的地方也出現遊戲按鈕")
-            if z == "霏煙" and b.run("document.querySelector('#place-door.show') !== null"): self.bad.append("霏煙多了一個不該有的按鈕")
             self.look(f"5-card-{PLACES[z]}", card | more, apart)
-            if z != "霏煙": self.visit(z, PLACES[z]); b.click("#ts-close"); time.sleep(1.2)
+            self.visit(z, PLACES[z])
+            if z != "霏煙": b.click("#ts-close"); time.sleep(1.2)
         # 走進遊戲
         b.click('#feiyan-door [data-way="開打"]'); self.until("window.mishouSeconds", 150, "遊戲開打"); time.sleep(2)
         self.notes.append(f"按下到開打 {b.run('mishouSeconds'):.1f} 秒")
@@ -261,6 +299,7 @@ class Exam:
         if b.run("document.querySelector('#game-room.open') !== null"): self.bad.append("按回地圖沒有回去")
         b.click("#ts-close"); time.sleep(1.2)
         self.look("11-back", {"標題": "#map-title .mt1", **zones})
+        self.far(zones["闇島"])
         self.bad += [f"程式錯誤：{e[:160]}" for e in (b.errors + (b.run("ERR") or []))[:5]]
 
     def go(self):
