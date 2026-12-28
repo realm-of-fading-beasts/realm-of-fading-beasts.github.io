@@ -76,6 +76,7 @@ class Playwright:
         # GitHub 的 Windows 沒有顯示卡：用 Windows 自己的軟體畫法（warp），比瀏覽器內建的快很多，大螢幕才考得完
         warp = ["--use-angle=d3d11-warp"] if sys.platform == "win32" and os.environ.get("GITHUB_ACTIONS") else []
         gpu = ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", *warp]
+        if warp: gpu += ["--disable-accelerated-2d-canvas", "--disable-gpu-rasterization"]   # 假顯示卡只畫打鬥，網頁的雨和霧用一般方法畫
         if warp and "4" not in PART: gpu = ["--disable-gpu"]   # 只有打鬥要立體畫面。假的顯示卡會把大螢幕的雨和霧塞爆，整個瀏覽器停十幾秒（12/28 量到）
         opts = {"channel": name, "args": gpu} if kind == "chromium" else {}
         if kind == "firefox": opts = {"firefox_user_prefs": {"webgl.force-enabled": True, "webgl.disabled": False, "webgl.angle.force-warp": sys.platform == "win32", "webgl.disable-fail-if-major-performance-caveat": True}}  # 考場沒有顯示卡，讓它用軟體畫
