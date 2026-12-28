@@ -27,6 +27,19 @@ PART = 0         # 0＝從頭考到尾。1～4＝拆成四段，給四台電腦�
 SAVED = HERE / "saved.json"   # 真的走過一次留下來的存檔：第一次走到地圖、雨夜走完
 
 
+def slow(what):
+    """哪個動作真的等超過 4 秒，就記一筆：考試變慢時才知道慢在哪"""
+    def wrap(f):
+        @functools.wraps(f)
+        def go(*a, **k):
+            t = real.time()
+            try: return f(*a, **k)
+            finally:
+                if real.time() - t > 4: print(f"          慢 {real.time() - t:.0f} 秒 {what} {str(a[1] if len(a) > 1 else '')[:60]!r}", flush=True)
+        return go
+    return wrap
+
+
 class Clock:
     """考卷裡說的「等幾秒」都是遊戲裡的秒數：遊戲快轉，考卷就跟著快轉"""
     b = None; speed = 1
@@ -36,6 +49,7 @@ class Clock:
 
     def time(self): return real.time() if not self.b else self.b.run("__V()")
 
+    @slow("等")
     def sleep(self, s):
         if not self.b or self.speed == 1: return real.sleep(s)
         start, end = self.time(), real.time() + s + 3
@@ -71,9 +85,13 @@ class Playwright:
         self.page.on("pageerror", lambda e: self.errors.append(str(e)))
         self.page.on("console", lambda m: self.errors.append(m.text) if m.type == "error" else None)
     def open(self, url): self.page.goto(url)
+    @slow("問")
     def run(self, js, arg=None): return self.page.evaluate(js, arg)
+    @slow("按")
     def click(self, css): (self.page.locator(css).tap if self.touch else self.page.locator(css).click)()
+    @slow("點")
     def point(self, x, y): (self.page.touchscreen.tap if self.touch else self.page.mouse.click)(x, y)
+    @slow("拍照")
     def shot(self):
         # 考場沒有顯示卡，大螢幕偶爾會拍到一半卡住：同一張最多拍三次。要檢查的東西一樣都沒少
         for again in (2, 1, 0):
@@ -221,6 +239,7 @@ class Exam:
         while real.time() - began < seconds:
             if b.run(goal): return
             t = b.run(self.NOW); key = (t["say"], tuple(t["picks"]))
+            if key != last and real.time() - moved > 8: print(f"          慢 {real.time() - moved:.0f} 秒，這一句才換：{(last or ('',))[0][:24]}　畫了 {b.run('window.__frames')} 張", flush=True)
             if key != last: last = key; since = idle = time.time(); moved = real.time()
             if time.time() - since > stuck and real.time() - moved > 20: break   # 遊戲裡停了 60 秒，真的也停了 20 秒，才算卡住
             can = [x for x in t["picks"] if any(k in x for k in like) or not any(n in x for n in (*self.NOT, *never))]
