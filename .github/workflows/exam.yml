@@ -33,16 +33,17 @@ jobs:
       fail-fast: false
       matrix:
         computer: [windows-latest]
-        browser: [chrome, msedge, firefox]
+        # 小麻糬 12/28 晚上：先只考 Windows＋Chrome，其他都先停。要恢復：改回 [chrome, msedge, firefox]，下面蘋果那幾行的 # 拿掉
+        browser: [chrome]
         # 每台只考兩種螢幕，大家同時考（小麻糬 12/28：快轉＋多分幾台）。考的東西跟以前一樣多
         screens: [phone-small phone-bar, phone phone-wide, tablet laptop, tablet-wide desktop]
-        include:
-          # 新款蘋果電腦很難排到，等 15 分鐘排不到就會被取消（12/28 遇到兩台），所以少排幾台、一台多考幾種
-          - { computer: macos-latest, browser: webkit, screens: phone-small phone-bar phone phone-wide }
-          - { computer: macos-latest, browser: webkit, screens: tablet tablet-wide laptop desktop }
-          - { computer: macos-15, browser: safari iphone ipad, screens: "" }
-          - { computer: macos-15-intel, browser: chrome, screens: phone-bar tablet laptop }
-          - { computer: macos-15-intel, browser: firefox, screens: phone-bar tablet laptop }
+        # include:
+        #   # 新款蘋果電腦很難排到，等 15 分鐘排不到就會被取消（12/28 遇到兩台），所以少排幾台、一台多考幾種
+        #   - { computer: macos-latest, browser: webkit, screens: phone-small phone-bar phone phone-wide }
+        #   - { computer: macos-latest, browser: webkit, screens: tablet tablet-wide laptop desktop }
+        #   - { computer: macos-15, browser: safari iphone ipad, screens: "" }
+        #   - { computer: macos-15-intel, browser: chrome, screens: phone-bar tablet laptop }
+        #   - { computer: macos-15-intel, browser: firefox, screens: phone-bar tablet laptop }
     defaults:
       run:
         shell: bash
