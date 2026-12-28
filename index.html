@@ -9,11 +9,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=1">
 <link rel="shortcut icon" type="image/png" href="assets/favicon-32x32.png?v=1">
 <meta name="theme-color" content="#020307">
-<link rel="preload" href="hands/NotoSerifTC-hands.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="hands/NotoSerifTC-hands.woff2?v=5f1cd9de" as="font" type="font/woff2" crossorigin>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 /* 只包官網用到的字。改了官網的字，要重做這個字型檔（做官網字型.py） */
-@font-face{font-family:'Noto Serif TC';src:url('hands/NotoSerifTC-hands.woff2') format('woff2');font-weight:300 500;font-display:swap}
+@font-face{font-family:'Noto Serif TC';src:url('hands/NotoSerifTC-hands.woff2?v=5f1cd9de') format('woff2');font-weight:300 500;font-display:swap}
 @font-face{font-family:'Cormorant Garamond';src:url('assets/Cormorant-numbers.woff2') format('woff2');font-weight:300;font-display:swap}
 :root{
   --mist:rgba(205,225,235,.84);
@@ -2198,6 +2198,16 @@ html.on-story #feiyan-door{display:none!important}
 /* iPhone、iPad 會看最邊邊固定不動的東西是什麼顏色，拿去塗螢幕上下兩條，而且同一個東西換顏色它不會重看，要換一個東西才會。所以夜色、米白各放一組細條輪流出現（1227 在 iPhone 上量過五種做法） */
 .edge{position:fixed;left:0;right:0;height:4px;z-index:9999;pointer-events:none;display:none}.edge.top{top:0}.edge.bottom{bottom:0}.edge.night{background:#070d12}.edge.day{background:#d8d8d2}
 @media (orientation:portrait){body:has(#place.open) .edge.night,body:has(#game-room.open) .edge.night,body:has(#border-warning.show) .edge.night{display:block}body:has(#p3.in):not(:has(#place.open)):not(:has(#game-room.open)):not(:has(#border-warning.show)) .edge.day{display:block}}
+/* 還有下一句：點一下才換（小麻糬 2026-12-27） */
+#place-more{display:none;margin:12px 0 0;font-size:14px;letter-spacing:.14em;color:rgba(255,226,170,.92);text-shadow:0 0 8px rgba(2,5,8,.95);opacity:0;transition:opacity .5s}
+#place-more.has{display:block}#place-more.on{opacity:1;animation:moreBreath 2.2s ease-in-out infinite}
+#place-more::after{content:'';display:inline-block;width:7px;height:7px;margin:0 0 3px 11px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+@keyframes moreBreath{0%,100%{opacity:1}50%{opacity:.5}}
+@media (min-width:1500px){#place-more{font-size:16px}}
+@media (prefers-reduced-motion:reduce){#place-more.on{animation:none}}
+/* 玩法說明：要看得到才知道怎麼玩（小麻糬 2026-12-27：「完全不知道怎麼玩下去」） */
+#place.acting #place-ask{font-size:15.5px;letter-spacing:.1em;color:rgba(255,238,204,.96)}
+@media (min-width:1500px){#place.acting #place-ask{font-size:17px}}
 /* ───── 順一遍畫面（小麻糬 1225 晚上：適應性、互動性；毛玻璃只是舉例，適合的地方才做）─────
    原則：說話的字後面不放框（放了就變回對話框）。圖在字的後面慢慢失焦、變暗，字多就多一點、字少就少一點。
    玻璃只用在畫面裡的小標籤和按鈕。闇島是巨大的黑暗，什麼都不放。
@@ -2317,7 +2327,7 @@ html.on-story #feiyan-door{display:none!important}
   <div id="place-dim"></div>
   <div id="place-mem"></div>
   <div id="place-spots"></div>
-  <div id="place-words"><div id="place-say" aria-live="polite"></div><div id="place-ask"></div><div id="place-picks"></div></div>
+  <div id="place-words"><div id="place-say" aria-live="polite"></div><div id="place-ask"></div><div id="place-more">點一下畫面，繼續</div><div id="place-picks"></div></div>
   <div id="place-ghost" aria-hidden="true"><i></i></div>
   <button id="place-back" type="button">← 回地圖</button>
   <button id="place-ease" type="button" hidden>繼續</button>
@@ -2328,6 +2338,7 @@ html.on-story #feiyan-door{display:none!important}
    say 是一句一句出現的話；ask 是題目；picks 是選擇：[寫在按鈕上的字, 下面那行小字, 選了去哪一段]
    去 '完' 就是這條路走完了；去 '打' 就是開打
    look 是鏡頭慢慢靠近圖上的哪裡：[圖的左右, 圖的上下, 放大幾倍, 放在螢幕的左右, 螢幕的上下]，都是 0 到 1 */
+const rowed = {}; /* 衛霓：去過的岸邊，回到湖上就不再問一次 */
 const PLACES = {
 '中泱': { door:'挑一張面具', pic:'zhongyang', wide:[.5,.62], tall:[.5,.5], rain:150, sound:'rain', steps:{
   開始:{ act:'挑面具' },
@@ -2335,9 +2346,9 @@ const PLACES = {
   紫杉:{ act:'紫杉', mask:'紫杉' },
   不戴:{ act:'不戴' },
   貓頭鷹:{ mask:'紫杉', look:[.495,.44,1.9,.5,.4], glare:[.495,.44], play:'bird', say:['百貨公司大得像聳入雲端一般，濃霧之中，只有貓頭鷹的雙眼透出了光芒。','一陣真實的鳥叫聲響起，隨後是機械式的語音：「本日天氣濃霧，外出請多加注意。」'], picks:'完' },
-  巷子:{ act:'巷子', pic:'alley', keepMask:true, dusk:.34, rainy:40 },
+  巷子:{ act:'巷子', pic:'alley', keepMask:true, dusk:.1, rainy:40 },
 }},
-'遺窠': { door:'把燈點亮', pic:'yike', wide:[.7,.35], tall:[.62,.5], rain:60, dark:.95, sound:'rain', steps:{
+'遺窠': { door:'把燈點亮', pic:'yike', wide:[.7,.35], tall:[.62,.5], rain:60, dark:.88, sound:'rain', steps:{
   開始:{ act:'護火', find:[
       { at:[.562,.32], r:.17, say:'這盞燈以羽毛為表、鳥骨為架，光芒雖然微弱，卻讓人感到安定。' },
       { at:[.488,.30], r:.10, say:'燈光照亮了一小塊木頭招牌，上面寫著一個字：「晃」。' },
@@ -2348,11 +2359,13 @@ const PLACES = {
   屋簷:{ act:'屋簷', lit:true, look:[.55,.2,1.45,.5,.3] },
 }},
 '衛霓': { door:'划船過去', pic:'weini', wide:[.5,.8], tall:[.5,.6], rain:80, sound:'rain', steps:{
-  開始:{ say:['衛霓四周都是湖水，你想過去只能划船。','岸上的窗戶透出迷濛的燈光，濃郁的薰香夾雜著酒氣撲鼻而來。'], ask:'把船划向哪裡？', picks:[['有香味的那扇窗','','香'],['掛著酒杯的招牌','','酒'],['沒有燈的那一頭','那裡會有一場打鬥','暗']] },
-  香:{ haze:.5, look:[.86,.55,1.5,.62,.36], say:['香爐飄出甜膩的煙，你才吸了一口意識便開始飄遠。','你再吸一口，就連回家的方向也漸漸模糊了。'], picks:[['趁還記得，划回去','','開始'],['划向沒有燈的那一頭','那裡會有一場打鬥','暗']] },
-  酒:{ look:[.74,.45,1.6,.55,.34], song:{ name:'satria', wait:1300, until:5.8, vol:.5, f:5200, echo:.12, loop:false }, say:['一位客人替你倒了一杯酒，他說自己曾經會唱一首家鄉的歌。','他輕輕唱了第一句就皺起眉頭，後面的歌詞他怎麼也想不起來。'], picks:[['問他，是誰教他唱的','','問'],['划向沒有燈的那一頭','那裡會有一場打鬥','暗']] },
-  問:{ look:[.74,.45,1.6,.55,.34], say:['他望著手中的酒杯說：「是一位朋友教我的，有天晚上他被帶去衛霓的邊界了。」','「那裡沒有燈。」'], picks:[['划向沒有燈的那一頭','那裡會有一場打鬥','暗'],['把酒喝完，划回去','','開始']] },
-  暗:{ dusk:.5, song:{ name:'satria', wait:900, to:6.2, vol:.55, f:1100, echo:.7, pan:.25 }, look:[.52,.53,1.7,.5,.4], say:['越靠近邊界湖水就越冷，眼前的管束所沒有一扇窗亮著。','一團黑影守在碼頭上，圍牆裡隱約傳來歌聲，反反覆覆只有同一句。'], ask:'你是紋靈獸，聽得出那是哪裡的歌', picks:[['把船靠過去','開打，贏了會聽見那首歌','打'],['先退回有燈的地方','','開始']] },
+  /* 直的手機用 weini_long：同一張畫，下面多接一段水面，船才不會被字擋住 */
+  開始:{ get pic() { rowed.香 = rowed.酒 = 0; return innerHeight > innerWidth * 1.3 ? 'weini_long' : undefined; }, say:['衛霓四周都是湖水，你想過去只能划船。','岸上的窗戶透出迷濛的燈光，濃郁的薰香夾雜著酒氣撲鼻而來。'], picks:[['坐上船','','湖上']] },
+  湖上:{ get pic() { return innerHeight > innerWidth * 1.3 ? 'weini_long' : undefined; }, say:() => [rowed.香 || rowed.酒 ? '你把船划回了湖中央，那陣歌聲還在湖的另一頭。' : '湖的另一頭連一盞燈也沒有，卻隱隱傳來了一陣歌聲。'], ask:'找出是誰在唱歌，你想把船划向哪裡？', picks:() => [...(rowed.香 ? [] : [['有香味的那扇窗','先靠岸看看','香']]),...(rowed.酒 ? [] : [['掛著酒杯的招牌','先靠岸看看','酒']]),['沒有燈的那一頭','歌聲就在那裡，會有一場打鬥','暗']] },
+  香:{ haze:.5, look:[.86,.55,1.5,.62,.36], say:() => { rowed.香 = 1; return ['香爐飄出甜膩的煙，你才吸了一口意識便開始飄遠。','你再吸一口，就連回家的方向也漸漸模糊了。']; }, picks:[['趁還記得，划回去','','湖上'],['划向沒有燈的那一頭','那裡會有一場打鬥','暗']] },
+  酒:{ look:[.74,.45,1.6,.55,.34], song:{ name:'satria', wait:1300, until:5.8, vol:.5, f:5200, echo:.12, loop:false }, say:() => { rowed.酒 = 1; return ['一位客人替你倒了一杯酒，他說自己曾經會唱一首家鄉的歌。','他輕輕唱了第一句就皺起眉頭，後面的歌詞他怎麼也想不起來。']; }, picks:[['問他，是誰教他唱的','','問'],['划向沒有燈的那一頭','那裡會有一場打鬥','暗']] },
+  問:{ look:[.74,.45,1.6,.55,.34], say:['他望著手中的酒杯說：「是一位朋友教我的，有天晚上他被帶去衛霓的邊界了。」','「那裡沒有燈。」'], picks:[['划向沒有燈的那一頭','那裡會有一場打鬥','暗'],['把酒喝完，划回去','','湖上']] },
+  暗:{ dusk:.5, song:{ name:'satria', wait:900, to:6.2, vol:.55, f:1100, echo:.7, pan:.25 }, look:[.52,.53,1.7,.5,.4], say:['越靠近邊界湖水就越冷，眼前的管束所沒有一扇窗亮著。','一團黑影守在碼頭上，圍牆裡隱約傳來歌聲，反反覆覆只有同一句。'], ask:'你是紋靈獸，聽得出那是哪裡的歌', picks:[['把船靠過去','開打，贏了會聽見那首歌','打'],['先退回有燈的地方','','湖上']] },
 }},
 '汎托': { door:'走到湖邊', pic:'fantuo', wide:[.3,.36], tall:[.42,.6], sound:'windLeaves', steps:{
   開始:{ say:['通往汎托的山路人煙稀少，安靜得有些不尋常。','湖面平靜無波，清楚地倒映出岸邊一棟棟別緻的房子。'], lake:true, picks:[['碰一下湖面','','湖',[.33,.52]],['喝一杯茶','品嚐汎托種植的茶葉','茶',[.47,.21]],['去看看那座寬敞的平房','','安宅',[.87,.20]]] },
@@ -2545,7 +2558,7 @@ const TRIP = {
 
 /* ▼引擎 */
 const $ = id => document.getElementById(id);
-const place = $('place'), pic = $('place-pic'), air = $('place-air'), words = $('place-words'), sayBox = $('place-say'), askBox = $('place-ask'), pickBox = $('place-picks'), spotBox = $('place-spots'), cast = $('place-cast'), mem = $('place-mem'), ghost = $('place-ghost'), ease = $('place-ease');
+const place = $('place'), pic = $('place-pic'), air = $('place-air'), words = $('place-words'), sayBox = $('place-say'), askBox = $('place-ask'), pickBox = $('place-picks'), spotBox = $('place-spots'), cast = $('place-cast'), mem = $('place-mem'), more = $('place-more'), ghost = $('place-ghost'), ease = $('place-ease');
 const pen = air.getContext('2d');
 const PI = Math.PI, TAU = PI * 2, rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k;
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches; /* 怕晃的人，畫面不搖 */
@@ -2562,7 +2575,7 @@ door.id = 'place-door';
 door.innerHTML = '<button type="button"></button>';
 $('ts-quote').after(door);
 const picture = p => p.src || `assets/places/${p.pic}.webp`;
-const PROPS = ['p1', 'p2', 'p3', 'p4', 'crate', 'crate2', 'fish', 'owl', 'singer', 'mask_banyan', 'mask_yew'], prop = n => `hands/${({'mask_yew': 'mask_yew2', 'singer': 'singer2', 'news_owl': 'news2_owl', 'news_mask': 'news2_mask', 'news_dancers': 'news2_dancers', 'news_lantern': 'news2_lantern'})[n] || n}.webp`;
+const PROPS = ['p1', 'p2', 'p3', 'p4', 'crate', 'crate2', 'fish', 'owl', 'singer', 'mask_banyan', 'mask_yew'], prop = n => `hands/${({'mask_yew': 'mask_yew2', 'singer': 'singer2', 'news_owl': 'news2_owl', 'news_mask': 'news2_mask', 'news_dancers': 'news2_dancers', 'news_lantern': 'news2_lantern', 'hall_way': 'hall_way_b', 'alley': 'alley_b'})[n] || n}.webp`;
 document.querySelectorAll('.hot').forEach(b => b.addEventListener('click', () => {
   const p = PLACES[b.dataset.zone];
   door.classList.toggle('show', !!p);
@@ -2690,7 +2703,7 @@ function clear() {
   timers.forEach(clearTimeout); timers = []; acting.forEach(clearTimeout); acting = [];
   if (act && act.off) act.off();
   tuneOff();
-  act = null; lines.length = 0; busyTill = 0; idle = 0; hand.down = false;
+  act = null; clearLines(); idle = 0; hand.down = false;
   spots = []; tags = []; spotBox.textContent = ''; cast.textContent = ''; mem.textContent = ''; lights = []; lens = []; beam = null; left = 0;
   ghost.className = ''; ease.classList.remove('on'); ease.hidden = true; au.hush();
 }
@@ -2778,27 +2791,49 @@ function hurry() {
   ready();
   return true;
 }
-/* 動手的時候，字一句一句排隊出來，每一句都留夠時間看完 */
-const lines = []; let busyTill = 0;
-function tell(say, hint, then) { lines.push({ say, hint, then }); if (lines.length === 1) nextLine(); }
-function nextLine() {
-  const l = lines[0]; if (!l) return;
-  const wait = busyTill - performance.now();
-  if (wait > 0) { soon(wait, nextLine); return; }
-  if (l.say) { const say = [].concat(l.say); speak(say, l.hint, []); busyTill = performance.now() + 1100 + say.join('').length * 62; }
-  else if (l.hint !== undefined) hint(l.hint);
-  lines.shift(); if (l.then) l.then();
-  if (lines.length) nextLine();
+/* 動手的時候，字一句一句排隊出來。看完了點一下，才換下一句，不會自己跑掉（小麻糬 2026-12-27：「很多地方文字都太快消失」）
+   say：說的話，給一串就一起留在畫面上。hint：玩法。then：說出來的同時做什麼
+   say 是 null：不會把字換掉，馬上接著做；how 寫 '等'：要換地方、換字了，等玩家點一下才做
+   how 寫 '自'：玩家自己做了什麼才跳出來的話。點一下換句的同時，照樣可以動手
+   手一直按著（走路）的時候點不了，也是給夠時間看完才換 */
+const lines = []; let busyTill = 0, unread = false, saidAt = 0, tick = 0, running = false;
+const readTime = t => 2400 + t.length * 230; /* 一秒大概讀四個字，慢慢看也看得完（小麻糬 12/28：「字都沒看完」） */
+const seen = () => performance.now() >= busyTill; /* 現在這一句，給夠時間看完了嗎 */
+function clearLines() { lines.length = 0; busyTill = 0; unread = false; clearTimeout(tick); tick = 0; more.className = ''; }
+function tell(say, hint, then, how) { lines.push({ say, hint, then, how }); if (!tick && !running) nextLine(); }
+function nextLine(tapped) {
+  clearTimeout(tick); tick = 0; running = true;
+  try {
+    while (lines.length) {
+      const l = lines[0];
+      if (unread && (l.say || l.how === '等') && !tapped && !(seen() && hand.down)) {
+        if (!more.className) { more.className = 'has'; layout(); } if (performance.now() - saidAt > 900) more.className = 'has on';
+        tick = setTimeout(nextLine, 160); return;
+      }
+      tapped = false; lines.shift(); more.className = '';
+      if (l.say) { const say = [].concat(l.say); speak(say, l.hint, []); wait4(say.join('')); }
+      else { if (l.how === '等') unread = false; if (l.hint !== undefined) hint(l.hint); }
+      if (l.then) l.then();
+    }
+  } finally { running = false; }
 }
+function wait4(text) { unread = true; saidAt = performance.now(); busyTill = saidAt + readTime(text); }
+/* 點一下：字還沒全部浮出來，就先浮出來；都看到了，才換下一句 */
+function skim() {
+  if (!lines.length || !unread) return false;
+  if (hurry() || performance.now() - saidAt < 350) return true;
+  nextLine(true); return true;
+}
+const rush = () => skim() || hurry();
 function hint(text) { askNow = text; lay(askBox, text); layout(); }
 /* 這個地方走完了：等最後一句看完，再放「再走一次、回地圖」 */
 function finish() {
   if (act) { act.done = true; act.skip = null; } ghost.className = ''; ease.hidden = true; ease.classList.remove('on');
-  tell(null, '', () => { const b = busyTill - performance.now(); soon(Math.max(0, Math.min(900, b)), () => { pickBox.textContent = ''; wayOut().forEach(([title, , to]) => { const k = document.createElement('button'); k.type = 'button'; k.textContent = title; k.addEventListener('click', e => { e.stopPropagation(); typeof to === 'function' ? to(e) : go(to); }); pickBox.append(k); }); pickBox.classList.add('on'); layout(); }); });
+  tell(null, '', () => { soon(sayBox.querySelector('p:not(.on)') ? sayBox.children.length * 900 : 300, () => { pickBox.textContent = ''; wayOut().forEach(([title, , to]) => { const k = document.createElement('button'); k.type = 'button'; k.textContent = title; k.addEventListener('click', e => { e.stopPropagation(); typeof to === 'function' ? to(e) : go(to); }); pickBox.append(k); }); pickBox.classList.add('on'); layout(); }); });
 }
 /* 有在動，就不用再教 */
 function moved() { idle = 0; ghost.classList.remove('on'); ease.classList.remove('on'); }
-ease.addEventListener('click', e => { e.stopPropagation(); if (act && act.skip) { idle = 0; ease.classList.remove('on'); act.skip(); } });
+ease.addEventListener('click', e => { e.stopPropagation(); if (skim()) return; if (act && act.skip) { idle = 0; ease.classList.remove('on'); act.skip(); } }); /* 話還沒看完，按「繼續」就是看下一句 */
 
 /* ───── 鏡頭 ───── */
 const T = { x:0, y:0, k:1, r:0 };
@@ -2920,24 +2955,24 @@ acts.榕樹 = () => {
     phase = 1; w.lock = true; man = w.person('p1', .62, .2, 0); man.flip = 1; man.z = .24; man.age = 1;
     man.drive = (q, dt) => { stop -= dt; const go = stop > 0 ? 0 : q.z < 1.35 ? 1.15 : .27; q.z += go * dt; q.lane += (.13 - q.lane) * Math.min(1, dt * 1.5); };
     soon(240, () => { au.thud(); w.shake = 1; w.v = 0; if (veil) { veil.jx = 46; veil.jy = 24; } });
-    tell(SAY.擦撞, HOW.跟);
+    tell(SAY.擦撞, HOW.跟, null, '自');
     soon(1700, () => { phase = 2; w.lock = false; say = tag('說一聲對不起', '', () => ({ x:man.x, y:man.top - 40 }), sorry, true); });
   }
-  function sorry() { if (phase !== 2) return; phase = 3; untag(say); w.lock = true; stop = 1.5; man.lean = -5; soon(1500, () => { man.lean = 0; }); busyTill = 0; tell(SAY.對不起[0], ''); tell(SAY.對不起[1]); finish(); }
-  function follow() { phase = 4; untag(say); busyTill = 0; tell(SAY.往前走[0], ''); soon(3000, () => { w.auto = 1; tell(SAY.往前走[1]); finish(); }); }
-  return { walks:true, frame(dt, t) { w.frame(dt, t); if (phase === 0 && w.p > .17) bump(); if (phase === 2) { if (hand.down) since += dt; if (since > 1.7) follow(); else if (man.z > 4.6 && say) { untag(say); say = null; } } },
+  function sorry() { if (phase !== 2) return; phase = 3; untag(say); w.lock = true; stop = 1.5; man.lean = -5; soon(1500, () => { man.lean = 0; }); clearLines(); tell(SAY.對不起, ''); finish(); }
+  function follow() { phase = 4; untag(say); clearLines(); w.auto = 1; tell(SAY.往前走[0], ''); tell(SAY.往前走[1]); finish(); }
+  return { walks:true, frame(dt, t) { w.frame(dt, t); if (phase === 0 && w.p > .17 && seen()) bump(); if (phase === 2) { if (hand.down) since += dt; if (since > 1.7 && seen()) follow(); else if (man.z > 4.6 && say) { untag(say); say = null; } } },
     teach:() => ['press', centre().x, centre().y], skip() { if (phase === 0) bump(); else if (phase === 2) { w.auto = .01; follow(); } } };
 };
 acts.紫杉 = () => {
   /* 先不說這張面具是誰戴的：大家讓道、鞠躬，最後才有一個路人說出來 */
   const w = stroll({ secs:15, k0:1.55, k1:2.1, part:true, many:8 }); let phase = 0, man = null;
   tell(SAY.紫杉[0], HOW.走);
-  const bow = () => { phase = 1; w.bow = true; tell(SAY.紫杉[1], HOW.走); };
+  const bow = () => { phase = 1; w.bow = true; tell(SAY.紫杉[1], HOW.走, null, '自'); };
   const meet = () => { phase = 2; w.lock = true; const close2 = tall() ? 2 : .95; man = w.person('p2', .95, close2 + 1.35, 0); man.flip = 1; let near = false, back = false;
     man.drive = (q, dt) => { const e = eyesAt(W, H), here2 = e.gap / (.72 * T.k * sizes().h); /* 站在右邊那個洞的正前方，手機也看得到他 */
       q.up = e.ry * (tall() ? .85 : .5); q.z += (close2 * (back ? 1.3 : 1) - q.z) * Math.min(1, dt * 1.7); q.lane += (here2 * q.z * (back ? 1.12 : 1) - q.lane) * Math.min(1, dt * 1.9); if (near) q.lean = back ? -7 : -6 - 13 * Math.abs(Math.sin(q.age * 1.9)); if (!near && q.z < close2 + .16) { near = true; au.thud(.35); w.shake = .28; if (veil) veil.jx = -14; } };
-    tell(SAY.路人[0], ''); tell(SAY.路人[1]); tell(SAY.路人[2], '', () => { back = true; soon(2600, () => { tag('抬頭看那隻貓頭鷹', '', [.495, .43], () => go('貓頭鷹'), true); tag('走進沒有貓頭鷹的巷子', '', () => ({ x:W * .1, y:H * .52 }), () => go('巷子'), true); act.skip = null; ease.hidden = true; act.teach = null; ghost.className = ''; }); }); };
-  return { walks:true, frame(dt, t) { w.frame(dt, t); if (phase === 0 && w.p > .24) bow(); if (phase === 1 && w.p > .46) meet(); }, teach:() => phase < 2 ? ['press', centre().x, centre().y] : ['', -99, -99], skip() { if (phase === 0) bow(); else if (phase === 1) meet(); } };
+    tell(SAY.路人.slice(0, 2), '', null, '自'); tell(SAY.路人[2], '', () => { back = true; soon(1200, () => { tag('抬頭看那隻貓頭鷹', '', [.495, .43], () => go('貓頭鷹'), true); tag('走進沒有貓頭鷹的巷子', '', () => ({ x:W * .1, y:H * .52 }), () => go('巷子'), true); act.skip = null; ease.hidden = true; act.teach = null; ghost.className = ''; }); }); };
+  return { walks:true, frame(dt, t) { w.frame(dt, t); if (phase === 0 && w.p > .24 && seen()) bow(); if (phase === 1 && w.p > .46 && seen()) meet(); }, teach:() => phase < 2 ? ['press', centre().x, centre().y] : ['', -99, -99], skip() { if (phase === 0) bow(); else if (phase === 1) meet(); } };
 };
 acts.不戴 = () => {
   const w = stroll({ secs:15, k0:1.5, k1:2.1, many:7 }); let phase = 0, man = null, rainOn = .1, roofIn = 0, tags2 = [];
@@ -2945,11 +2980,11 @@ acts.不戴 = () => {
   function meet() {
     phase = 1; w.lock = true; man = w.person('p3', .16, 3.1, 0); man.flip = 1; man.age = 1;
     man.drive = (q, dt) => { const to = phase === 3 ? 1.02 : 1.42; q.z += (to - q.z) * Math.min(1, dt * (phase === 3 ? 1.4 : 1.15)); if (phase === 1 && q.z < 1.75) { q.flip += (-1 - q.flip) * Math.min(1, dt * 11); } if (phase === 3) q.lane += (.09 - q.lane) * Math.min(1, dt * 1.3); };
-    tell(SAY.不戴[1], ''); soon(3600, () => { phase = 2; act.skip = null; ease.hidden = true; ghost.className = ''; act.teach = null; tags2 = [tag('對他笑一下', '', () => ({ x:man.x, y:man.top - 44 }), smile, true), tag('走進沒有貓頭鷹的巷子', '', () => ({ x:W * .1, y:H * .52 }), () => go('巷子'), true)]; });
+    tell(SAY.不戴[1], '', () => soon(2600, () => { phase = 2; act.skip = null; ease.hidden = true; ghost.className = ''; act.teach = null; tags2 = [tag('對他笑一下', '', () => ({ x:man.x, y:man.top - 44 }), smile, true), tag('走進沒有貓頭鷹的巷子', '', () => ({ x:W * .1, y:H * .52 }), () => go('巷子'), true)]; }), '自');
   }
-  function smile() { if (phase !== 2) return; tags2.forEach(untag); busyTill = 0; phase = 2.5; man.flip = 1; tell(SAY.笑[0], ''); tell(SAY.笑[1], '', () => { phase = 3; man.lean = -10; want.rain = 14; rainLoud(.2); lens.forEach(d => { d.gone = true; }); }); finish(); }
+  function smile() { if (phase !== 2) return; tags2.forEach(untag); clearLines(); phase = 2.5; man.flip = 1; tell(SAY.笑[0], ''); tell(SAY.笑[1], '', () => { phase = 3; man.lean = -10; want.rain = 14; rainLoud(.2); lens.forEach(d => { d.gone = true; }); }); finish(); }
   return { walks:true, move() { wipeLens(hand.x, hand.y); if (lens.length) moved(); },
-    frame(dt, t) { w.frame(dt, t); if (phase === 0 && w.p > .23) meet(); if (phase < 3) { rainOn -= dt; if (rainOn < 0 && lens.length < 12) { rainOn = rnd(.25, .8); splatter(1, W / 2, H * .32, W * .9, H * .5); } } },
+    frame(dt, t) { w.frame(dt, t); if (phase === 0 && w.p > .23 && seen()) meet(); if (phase < 3) { rainOn -= dt; if (rainOn < 0 && lens.length < 12) { rainOn = rnd(.25, .8); splatter(1, W / 2, H * .32, W * .9, H * .5); } } },
     over(dt, t) { roofIn += ((phase === 3 ? 1 : 0) - roofIn) * Math.min(1, dt * 1.1); if (roofIn > .01) canopy(roofIn, t); },
     teach:() => ['press', centre().x, centre().y], skip() { if (phase === 0) meet(); } };
 };
@@ -2965,14 +3000,14 @@ acts.巷子 = () => {
   const enter = first => { phase = 1; tell(first, HOW.走); };
   const off = () => { if (phase !== 0) return; phase = .5; veil.ty = 1.2; au.wood(.5); hint(''); soon(560, () => { veil = null; enter(SAY.摘下); }); };
   if (veil) tell(null, HOW.摘); else enter(SAY.窄巷);
-  const ring = () => { if (phase !== 2) return; phase = 3; untag(bell); au.buzz(0); au.buzz(.78); busyTill = 0; tell(SAY.門鈴[0], ''); tell(SAY.門鈴[1]); finish(); };
+  const ring = () => { if (phase !== 2) return; phase = 3; untag(bell); au.buzz(0); au.buzz(.78); clearLines(); tell(SAY.門鈴, ''); finish(); };
   const arrive = () => { phase = 2; hint(''); bell = tag('按門鈴', '', [.655, .66], ring, true); };
   return { down() { sy = hand.y; moved(); }, up() { if (phase === 0 && veil) { if (veil.ty > .3) off(); else veil.ty = 0; } },
     frame(dt, t) {
       if (phase === 0 && hand.down && veil) { veil.ty = clamp((hand.y - sy) / (H * .55), 0, 1); if (veil.ty > 0) moved(); if (veil.ty > .62) off(); }
       const on = phase === 1 && hand.down ? 1 : 0; v += (on - v) * Math.min(1, dt * (on ? 2.6 : 5)); if (on) moved(); p = Math.min(1, p + v * dt / 6.5);
       const b0 = Math.floor(beat); beat += v * dt * 1.45; if (Math.floor(beat) !== b0) au.step(true, b0 % 2 ? 1 : -1);
-      want.dark = mix(.34, .12, p); if (phase === 1 && p > .62) arrive();
+      want.dark = mix(.1, .04, p); if (phase === 1 && p > .62) arrive();
       hold(mix(.56, .597, p), mix(.62, .69, p), (tall() ? 1 : 1) * mix(1.32, 2.15, p), .5, .44, Math.sin(beat * PI) * W * .003 * v, Math.abs(Math.sin(beat * PI)) * H * .008 * v);
     },
     over(dt, t) { lamp += ((phase >= 1 ? .25 + p * .75 : 0) - lamp) * Math.min(1, dt * 2); if (lamp > .01) { pen.globalCompositeOperation = 'lighter'; { const g = scr(.655, .655); glow(g.x, g.y, mix(40, 170, p), '255,206,140', .4 * lamp * (1 + Math.sin(t / 400) * .05)); } pen.globalCompositeOperation = 'source-over'; } },
@@ -2993,12 +3028,12 @@ const fire = (() => { const w = 96, h = 172, c = document.createElement('canvas'
   q.putImageData(d, 0, 0); return c; })();
 acts.護火 = () => {
   const f = flameAt(); let gust = 0, weak = false, cup = 0, wind = 0, first = true;
-  tell(SAY.護火[0]); tell(SAY.護火[1], HOW.護火);
+  tell(SAY.護火, HOW.護火);
   step.find.forEach(hide); left = step.find.length; layout();
   function light(s) {
     s.found = true; s.b.remove(); left--; lights.push({ s, r:0, to:s.thing.r }); au.catch(); f.life = 1; moved(); weak = false;
-    busyTill = Math.min(busyTill, performance.now() + 300); lines.length = 0; tell(s.thing.say, left ? HOW.護火 : '');
-    if (left) soon(2600, blow); else { act.skip = null; tell(null, undefined, () => go(step.then)); }
+    tell(s.thing.say, left ? HOW.護火 : '', null, '自');
+    if (left) soon(5200, blow); else { act.skip = null; tell(null, undefined, () => go(step.then), '等'); }
   }
   /* 先聽到風，過一下風才到：給你時間停下來 */
   function blow() { gust = 1; hint(HOW.風); au.gust(); soon(1500, () => { gust = 2; want.rain = 200; }); soon(3700, () => { gust = 0; want.rain = here.rain; hint(HOW.護火); }); }
@@ -3028,7 +3063,7 @@ acts.骨刀 = () => {
   function blade() { pen.beginPath(); for (let i = 0; i <= 34; i++) { const u = -.17 + i / 34 * .68; pen.lineTo(u, spine(u) - half(u) * .72); } for (let i = 34; i >= 0; i--) { const u = -.17 + i / 34 * .68; pen.lineTo(u, spine(u) + half(u)); } pen.closePath(); }
   const enter = () => { const m = mid(), l = L() * K; pen.save(); pen.translate(m.x * K, m.y * K); pen.rotate(rot); pen.scale(l, l); };
   return { move(e) { if (hand.touch && !hand.down) return; f.aim(e); }, down(e) { f.aim(e); },
-    frame(dt) { f.follow(dt); f.life = 1; if (f.sp > 40) moved(); const m = mid(); if (dist(f.x, f.y, m.x, m.y) < L() * .55) gone += f.sp * dt; if (phase === 0 && gone > Math.max(W, H) * .9) { phase = 1; tell(SAY.骨刀[1], ''); finish(); } },
+    frame(dt) { f.follow(dt); f.life = 1; if (f.sp > 40) moved(); const m = mid(); if (dist(f.x, f.y, m.x, m.y) < L() * .55) gone += f.sp * dt; if (phase === 0 && gone > Math.max(W, H) * .9) { phase = 1; tell(SAY.骨刀[1], '', null, '自'); finish(); } },
     under() { { const b = pen.createLinearGradient(0, 0, 0, H * K); b.addColorStop(0, '#2a2119'); b.addColorStop(1, '#15110e'); pen.fillStyle = b; pen.fillRect(0, 0, W * K, H * K); pen.strokeStyle = 'rgba(8,6,4,.5)'; pen.lineWidth = Math.max(1, 2 * K); for (let i = 1; i < 9; i++) { const y = H * K * i / 9 + Math.sin(i * 7) * 9 * K; pen.beginPath(); pen.moveTo(0, y); pen.quadraticCurveTo(W * K * .5, y + Math.sin(i * 3) * 10 * K, W * K, y + Math.sin(i * 5) * 5 * K); pen.stroke(); } } enter();
       const g = pen.createLinearGradient(0, -.09, 0, .07); g.addColorStop(0, '#d9cfb8'); g.addColorStop(.45, '#a89c82'); g.addColorStop(1, '#5d5342'); blade(); pen.fillStyle = g; pen.fill(); pen.save(); pen.clip();
       for (let i = 0; i < 26; i++) { pen.strokeStyle = i % 2 ? 'rgba(60,50,36,.3)' : 'rgba(246,238,214,.2)'; pen.lineWidth = .0022; pen.beginPath(); const o = -.07 + i * .0052; pen.moveTo(-.2, o + .02); pen.quadraticCurveTo(.15, o - .05, .52, o - .012); pen.stroke(); }
@@ -3046,7 +3081,7 @@ acts.骨刀 = () => {
 };
 acts.屋簷 = () => {
   let sing = .4, fly = 0, x = 0, y = 0, flap = 0; tell(SAY.屋簷[0], HOW.鳥);
-  const leave = () => { if (fly) return; fly = .001; for (let i = 0; i < 5; i++) soon(i * 90, () => au.step(false, .5)); tell(SAY.屋簷[1], ''); finish(); }; soon(6400, leave);
+  const leave = () => { if (fly) return; fly = .001; for (let i = 0; i < 5; i++) soon(i * 90, () => au.step(false, .5)); tell(SAY.屋簷[1], '', null, '自'); finish(); }; soon(6400, leave);
   return { frame(dt) { if (!fly) { idle = 0; sing -= dt; if (sing < 0) { sing = rnd(1.5, 2.3); sfxPlay('bird', SFX_VOL.bird * 1.5, rnd(1.2, 1.35)); } if (hand.fresh && hand.speed > 900) leave(); } else fly += dt; },
     over(dt, t) { const p = scr(.505, .185), q = fly * fly; x = p.x - q * W * .3 - fly * 30; y = p.y - q * H * .34 - fly * 26; if (y < -60) return; const s = (tall() ? 15 : 19) * K, X = x * K, Y = y * K + (fly ? 0 : Math.sin(t / 260) * .6); flap = fly ? Math.sin(t / 42) : 0;
       pen.fillStyle = '#17120d'; pen.strokeStyle = '#17120d'; pen.beginPath(); pen.ellipse(X, Y, s, s * .66, -.25, 0, TAU); pen.fill(); pen.beginPath(); pen.arc(X - s * .85, Y - s * .62, s * .46, 0, TAU); pen.fill(); pen.beginPath(); pen.moveTo(X - s * 1.24, Y - s * .7); pen.lineTo(X - s * 1.66, Y - s * (fly ? .5 : .56 + .1 * Math.sin(t / 90))); pen.lineTo(X - s * 1.2, Y - s * .46); pen.fill(); pen.beginPath(); pen.moveTo(X + s * .7, Y - s * .1); pen.lineTo(X + s * 2.1, Y + s * .5); pen.lineTo(X + s * 1.9, Y + s * .82); pen.lineTo(X + s * .5, Y + s * .4); pen.fill();
@@ -3098,9 +3133,9 @@ acts.撥湖 = () => {
     frame(dt, t) {
       rest += dt; if (auto > 0) { auto -= dt; lake.flood(dt * .8); rest = 0; moved(); } else if (rest > 1) lake.heal(dt * (phase >= 4 ? .42 : .045));
       lake.paint(dt, t); const s = lake.seen(); best = Math.max(best, s);
-      if (phase === 0 && best > .05) { phase = 1; tell(SAY.湖[0], HOW.湖); } if (phase === 1 && best > .34) { phase = 2; tell(SAY.湖[1], HOW.湖); }
-      if (phase === 2 && best > .55) { phase = 3; tell(SAY.湖[2], '', () => { phase = 3.5; soon(4300, () => { phase = 4; hint(HOW.停); act.teach = null; act.skip = null; ghost.className = ''; ease.hidden = true; }); }); }
-      if (phase === 4 && s < .035) { phase = 5; tell(SAY.湖[3], ''); finish(); } },
+      if (phase === 0 && best > .05) { phase = 1; tell(SAY.湖[0], HOW.湖, null, '自'); } if (phase === 1 && best > .34 && seen()) { phase = 2; tell(SAY.湖[1], HOW.湖, null, '自'); }
+      if (phase === 2 && best > .55 && seen()) { phase = 3; tell(SAY.湖[2], '', () => { phase = 3.5; soon(4300, () => { phase = 4; hint(HOW.停); act.teach = null; act.skip = null; ghost.className = ''; ease.hidden = true; }); }, '自'); }
+      if (phase === 4 && s < .035 && seen()) { phase = 5; tell(SAY.湖[3], '', null, '自'); finish(); } },
     teach() { const p = scr(.36, .52); return ['side', p.x, clamp(p.y, H * .2, H * .62)]; }, skip() { if (phase < 3) auto = 2.2; } };
 };
 acts.倒茶 = () => {
@@ -3109,7 +3144,7 @@ acts.倒茶 = () => {
   const cup = () => ({ x:W * .5, y:H * (tall() ? .33 : .37), r:Math.min(W * .2, H * .185, 170) });
   const size = () => { const c = cup(); petals.forEach((p, i) => { const s = i % 2 ? 1 : -1, n = Math.floor(i / 2), far = tall() ? 1.62 : 1.75 + n * .34; p.home = i === 6 ? { x:c.x, y:c.y + c.r * 1.24 } : { x:c.x + s * c.r * far, y:c.y + c.r * (-.55 + n * .62) }; if (!p.inCup) { p.x = clamp(p.home.x, 24, W - 24); p.y = p.home.y; } }); }; size();
   const flower = (p, k, a) => { pen.save(); pen.translate(p.x * K, p.y * K); pen.rotate(p.a); pen.scale(1, .82); const r = 9.5 * p.s * k * Math.max(K, .62); pen.globalAlpha = a; pen.fillStyle = p.c; for (let i = 0; i < 5; i++) { pen.save(); pen.rotate(i / 5 * TAU); pen.beginPath(); pen.ellipse(0, -r * .82, r * .52, r * .84, 0, 0, TAU); pen.fill(); pen.restore(); } pen.fillStyle = 'rgba(120,88,44,.85)'; pen.beginPath(); pen.arc(0, 0, r * .32, 0, TAU); pen.fill(); pen.restore(); pen.globalAlpha = 1; };
-  function drink() { end = true; const n = petals.filter(p => p.inCup).length; tell(n >= 3 ? SAY.花茶[0] : full < .5 ? SAY.雲蝕[0] : SAY.深焙[0], ''); tell(n >= 3 ? SAY.花茶[1] : full < .5 ? SAY.雲蝕[1] : SAY.深焙[1]); finish(); }
+  function drink() { end = true; const n = petals.filter(p => p.inCup).length; tell(n >= 3 ? SAY.花茶 : full < .5 ? SAY.雲蝕 : SAY.深焙, '', null, '自'); finish(); }
   return { size, down() { if (end) return; held = petals.filter(p => !p.inCup).sort((a, b) => dist(a.x, a.y, hand.x, hand.y) - dist(b.x, b.y, hand.x, hand.y)).find(p => dist(p.x, p.y, hand.x, hand.y) < 34) || null; moved(); rest = 0; },
     up() { if (held) { const c = cup(); if (dist(held.x, held.y, c.x, c.y) < c.r) { held.inCup = true; held.fx = (held.x - c.x) / c.r * .72; held.fy = (held.y - c.y) / c.r * .5; sfxPlay('drop', SFX_VOL.drop * .32, 1.3); } } held = null; },
     frame(dt) {
@@ -3135,7 +3170,7 @@ acts.倒茶 = () => {
 acts.巴士 = () => {
   let x = 0, v = 1, dim = 0, phase = 0, frameOut = 0, beat = 0, next = .6, missed = 0; const poles = [], glass = Array.from({ length:26 }, () => ({ x:Math.random(), y:Math.random(), r:rnd(1.6, 4.6), v:rnd(.01, .07) }));
   const b = document.createElement('button'), o = new Image(); b.type = 'button'; b.className = 'owlbell'; b.setAttribute('aria-label', '按鈴下車'); o.src = prop('owl'); o.alt = ''; o.draggable = false; b.append(o); spotBox.append(b); b.addEventListener('click', e => { e.stopPropagation(); ring(); });
-  tell(SAY.巴士[0], HOW.鈴); tell(SAY.巴士[1], HOW.鈴);
+  tell(SAY.巴士, HOW.鈴);
   const win = () => tall() ? { x:W * .06, y:H * .12, w:W * .88, h:H * .38 } : { x:W * .05, y:Math.max(62, H * .1), w:W * .7, h:H * (H < 520 ? .5 : .54) };
   const size = () => { const w = win(), s = tall() ? 86 : Math.min(118, H * .2); b.style.width = b.style.height = s + 'px'; b.style.left = (tall() ? W * .5 : (w.x + w.w + W) / 2) - s / 2 + 'px'; b.style.top = (tall() ? w.y + w.h + 18 : w.y + w.h * .5 - s / 2) + 'px'; }; size();
   /* 車窗上的水氣：手抹過去就看得清楚，過一會又慢慢起霧 */
@@ -3151,14 +3186,14 @@ acts.巴士 = () => {
     for (let i = 1; i <= n; i++) { const X = mix(px, x, i / n), Y = mix(py, y, i / n), k = 220 / H * W / 360; mp.save(); mp.translate(X, Y); mp.scale(1, k); const g = mp.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(.6, 'rgba(0,0,0,.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); mp.fillStyle = g; mp.fillRect(-r, -r, r * 2, r * 2); mp.restore(); }
     mp.globalCompositeOperation = 'source-over'; px = x; py = y; if ((wiped += far2) > 130) { wiped = 0; if (glass.length < 34) glass.push({ x:clamp((hand.x - w.x) / w.w, 0, 1), y:clamp((hand.y - w.y) / w.h, 0, 1), r:rnd(2, 4), v:rnd(.1, .2) }); }
   };
-  function ring() { if (phase) return; phase = 1; moved(); act.skip = null; ease.hidden = true; ghost.className = ''; hint(''); b.classList.add('rung'); [0, 330, 620, 1000].forEach((ms, i) => soon(ms, () => sfxPlay('bird', SFX_VOL.bird * 1.6, [1, 1.18, 1.06, .94][i]))); soon(500, au.brake); soon(2300, () => { phase = 2; b.classList.add('leave'); }); soon(3700, () => go('下車')); }
+  function ring() { if (phase) return; phase = 1; moved(); act.skip = null; ease.hidden = true; ghost.className = ''; hint(''); b.classList.add('rung'); [0, 330, 620, 1000].forEach((ms, i) => soon(ms, () => sfxPlay('bird', SFX_VOL.bird * 1.6, [1, 1.18, 1.06, .94][i]))); soon(500, au.brake); soon(2300, () => { phase = 2; b.classList.add('leave'); }); soon(3700, () => tell(null, undefined, () => go('下車'), '等')) /* 司機的話還沒看完就按鈴，也等玩家點 */; }
   steam();
   return { size() { size(); steam(); }, off() { sfxLoopStart('rain', SFX_VOL.rain * .6, 1); }, down() { px = null; wipe(); }, up() { px = null; }, move() { if (hand.touch && !hand.down) return; wipe(); },
     frame(dt, t) {
       if ((foggy += dt) > .4) { foggy = 0; mp.globalAlpha = .022; mp.fillRect(0, 0, 360, 220); mp.globalAlpha = 1; } { const rub = px !== null && hand.fresh ? clamp(hand.speed / 1400, 0, 1) : 0; au.loop('glass', { f:1500 + rub * 900, q:3, type:'bandpass', vol:rub > .05 ? .02 + rub * .035 : 0 }); }
       const run = phase === 0 ? 1 : 0; v += (run - v) * Math.min(1, dt * (phase ? 1.5 : 2)); if (phase === 0) { au.loop('bus', { f:150 + 26 * v, q:.6, vol:.2, hum:46 }); } else au.loop('bus', { f:110, q:.6, vol:.1, hum:38 });
       x += dt * v / 13; beat += dt * v; const near = x > .3 && x < .86; b.classList.toggle('near', near && phase === 0);
-      if (phase === 0 && x > 1) { missed++; x = -.32; dim = want.dark; want.dark = .94; tell(SAY.錯過[0], ''); tell(SAY.錯過[1], HOW.還有); soon(4200, () => { want.dark = dim; }); }
+      if (phase === 0 && x > 1) { missed++; x = -.32; dim = want.dark; want.dark = .94; tell(SAY.錯過, HOW.還有, null, '自'); soon(4200, () => { want.dark = dim; }); }
       const k = tall() ? 1.32 : 1.62, u = clamp(x, 0, 1); hold(mix(.9, .16, u), .6, k, .5, tall() ? .34 : .4, 0, Math.sin(beat * 9) * 1.2 + Math.sin(beat * 23) * .7);
       next -= dt * v; if (next < 0) { next = rnd(.7, 2.2); poles.push({ x:1.15, w:rnd(.012, .05), lamp:Math.random() < .45, y:rnd(.15, .45) }); } for (const p of poles) p.x -= dt * v * 1.05; while (poles.length && poles[0].x < -.2) poles.shift(); if (phase === 2) frameOut = Math.min(1, frameOut + dt / 1.2); if (v > .2) idle = Math.min(idle, near ? 9 : 1.2); },
     over(dt, t) {
@@ -3186,10 +3221,10 @@ acts.搬貨 = () => {
       const pull = held ? clamp((sy - hand.y) / reach, 0, 1.25) : 0; if (third && !two && held && pull > .5) { try3 += dt; if (try3 > .5 && askNow !== HOW.撐) hint(HOW.撐); if (try3 > 2) help(); }
       const strong = two ? 1.25 : third ? .34 : [.92, .8][n], goal = Math.min(1, pull * strong), rate = two ? 4.5 : third ? 1 : 1.9; if (held && pull > .05) moved(); h += (goal - h) * Math.min(1, dt * (goal > h ? rate : 5)); if (easy) { h = 1; easy = false; } if (goal < .02 && h < .03 && peak > .16) { au.thud(.7); peak = 0; } peak = Math.max(peak, h);
       tilt += ((two ? 0 : 6.5 + Math.sin(t / 95) * 1.8 * h * (third ? 2 : 1)) - tilt) * Math.min(1, dt * 5); two = two ? Math.min(1, two + dt * 1.6) : 0; put(cur.el, q.x + (two ? 0 : Math.sin(t / 60) * 1.6 * h), mix(q.base, q.top + q.s * .67, h), q.s, tilt); act.h = h;
-      if (h > .8) { held = false; hand.down = false; au.thud(1); cur.el.style.transition = 'transform .55s,width .55s'; done.push({ el:cur.el, x:0, y:0 }); stack(); n++; if (n === 3) { end = true; busyTill = 0; soon(500, () => { tell(SAY.搬貨[1], ''); finish(); want.warm = .7; }); } else { gap = .75; hint(HOW.搬); } } },
+      if (h > .8) { held = false; hand.down = false; au.thud(1); cur.el.style.transition = 'transform .55s,width .55s'; done.push({ el:cur.el, x:0, y:0 }); stack(); n++; if (n === 3) { end = true; soon(500, () => { tell(SAY.搬貨[1], '', null, '自'); finish(); want.warm = .7; }); } else { gap = .75; hint(HOW.搬); } } },
     over(dt, t) { if (end || gap > 0) return; const q = g(), y = mix(q.base, q.top + q.s * .67, h) - q.s * .3; pen.globalCompositeOperation = 'lighter'; if (held) glow(q.x + q.s * .46, y, 46, '214,247,254', .34); if (two) glow(q.x - q.s * .46, y, 58 * Math.min(1, two), '255,196,120', .5); pen.globalCompositeOperation = 'source-over'; const yy = (q.top + q.s * .67) * K; if (!still) { pen.strokeStyle = `rgba(214,247,254,${.16 + .08 * Math.sin(t / 500)})`; pen.setLineDash([5, 7]); pen.lineWidth = 1.2; pen.beginPath(); pen.moveTo((q.x - q.s * .55) * K, yy); pen.lineTo((q.x + q.s * .55) * K, yy); pen.stroke(); pen.setLineDash([]); } },
     teach() { const q = g(); return ['up', q.x, q.base - q.s * .3]; }, skip() { if (gap > 0 || end) return; if (n === 2 && !two) help(); easy = true; }, get two() { return two; } };
-  function help() { if (two) return; two = .01; au.wood(.5); busyTill = 0; tell(SAY.搬貨[0].split('，').slice(1).join('，'), HOW.搬); }
+  function help() { if (two) return; two = .01; au.wood(.5); tell(SAY.搬貨[0].split('，').slice(1).join('，'), HOW.搬, null, '自'); }
 };
 acts.魚攤 = () => {
   let got = 0, wet = 0; hint(HOW.魚);
@@ -3197,7 +3232,7 @@ acts.魚攤 = () => {
   const crate = new Image(); crate.src = prop('crate'); crate.alt = ''; crate.className = 'thing'; crate.style.zIndex = 5; crate.draggable = false; cast.append(crate);
   const fish = [1, 0, 1].map((slip, i) => { const el = new Image(); el.src = prop('fish'); el.alt = ''; el.draggable = false; el.className = 'thing'; cast.append(el); return { el, slip, side:i - 1, p:i * .37, T:rnd(1.75, 2.2), x:0, y:0, on:true, dash:0, dir:i % 2 ? 1 : -1 }; });
   const size = () => { const q = g(); crate.style.width = q.s + 'px'; crate.style.transform = `translate(${q.x - q.s / 2}px,${q.y - q.s * .67}px)`; }; size();
-  function touch(f) { moved(); if (f.slip-- > 0) { f.dash = 1; f.dir *= -1; f.p = .08; au.splash((f.x / W - .5) * 1.4); splatter(9, f.x, f.y, W * .5, H * .4); if (!wet++) tell(SAY.魚攤[0], HOW.魚); return; } f.on = false; f.fall = 0; f.fx = f.x; f.fy = f.y; got++; au.splash((f.x / W - .5) * 1.4); splatter(4, f.x, f.y, W * .3, H * .25); soon(420, () => au.wood(.45)); if (got === 3) { hint(''); if (!wet++) tell(SAY.魚攤[0], ''); tell(SAY.魚攤[1], ''); finish(); } }
+  function touch(f) { moved(); if (f.slip-- > 0) { f.dash = 1; f.dir *= -1; f.p = .08; au.splash((f.x / W - .5) * 1.4); splatter(9, f.x, f.y, W * .5, H * .4); if (!wet++) tell(SAY.魚攤[0], HOW.魚, null, '自'); return; } f.on = false; f.fall = 0; f.fx = f.x; f.fy = f.y; got++; au.splash((f.x / W - .5) * 1.4); splatter(4, f.x, f.y, W * .3, H * .25); soon(420, () => au.wood(.45)); if (got === 3) { hint(''); if (!wet++) tell(SAY.魚攤[0], ''); tell(SAY.魚攤[1], '', null, '自'); finish(); } }
   return { size, fish, move() { if (hand.fresh && hand.speed > 260) wipeLens(hand.x, hand.y, 46); }, down() { const f = fish.filter(q => q.on).sort((a, b) => dist(a.x, a.y, hand.x, hand.y) - dist(b.x, b.y, hand.x, hand.y))[0]; if (f && dist(f.x, f.y, hand.x, hand.y) < Math.max(72, g().fish * .5)) touch(f); else wipeLens(hand.x, hand.y); },
     frame(dt, t) { const q = g(); hold(.17, .8, 1.5, .5, .56, 0, 0); size();
       for (const f of fish) { if (!f.on) { f.fall = Math.min(1, f.fall + dt * 2.4); const k = f.fall; f.el.style.width = q.fish + 'px'; f.el.style.transform = `translate(${mix(f.fx, q.x, k) - q.fish / 2}px,${mix(f.fy, q.y - q.s * .42, k) - q.fish * .2}px) scale(${mix(1, .5, k)}) rotate(${f.dir * 60 * (1 - k)}deg)`; f.el.style.opacity = k < .8 ? 1 : (1 - k) * 5; continue; }
@@ -3208,7 +3243,7 @@ acts.魚攤 = () => {
 acts.碰杯 = () => {
   let k = 0, held = false, sx = 0, sy = 0, hit = 0, end = false; const me = { x:0, y:0 }, he = { x:0, y:0 }, bits = [];
   const g = () => ({ s:Math.min(W * .32, H * .25, 200), hx:W * (tall() ? .27 : .37), hy:H * (tall() ? .33 : .37), mx:W * (tall() ? .74 : .66), my:H * (tall() ? .52 : .52) }); { const q = g(); me.x = q.mx; me.y = q.my + H * .3; he.x = q.hx - W * .3; he.y = q.hy; }
-  tell(SAY.酒館[0]); tell(SAY.酒館[1], HOW.杯, () => { k = 1; });
+  tell(SAY.酒館, HOW.杯, () => { k = 1; });
   function cheers() { if (end) return; end = true; held = false; au.clink(); hit = 1; want.warm = 1; for (let i = 0; i < 16; i++) bits.push({ x:(me.x + he.x) / 2, y:Math.min(me.y, he.y) - g().s * .4, vx:rnd(-150, 150), vy:rnd(-250, -60), a:1 }); moved(); finish(); }
   const cup = (x, y, s, r, lit) => { pen.save(); pen.translate(x * K, y * K); pen.rotate(r); const q = s * K; let c = pen.createLinearGradient(q * .5 * lit, 0, -q * .5 * lit, 0); c.addColorStop(0, '#b98d5e'); c.addColorStop(.16, '#8d735a'); c.addColorStop(.5, '#574c45'); c.addColorStop(1, '#25282a'); pen.fillStyle = c; pen.beginPath(); pen.moveTo(-q * .5, -q * .42); pen.bezierCurveTo(-q * .47, q * .22, -q * .32, q * .5, 0, q * .5); pen.bezierCurveTo(q * .32, q * .5, q * .47, q * .22, q * .5, -q * .42); pen.fill(); cloth(); pen.beginPath(); pen.ellipse(0, -q * .42, q * .5, q * .15, 0, 0, TAU); { const e = pen.createLinearGradient(q * .5 * lit, 0, -q * .5 * lit, 0); e.addColorStop(0, '#d0a676'); e.addColorStop(.5, '#7f6e5e'); e.addColorStop(1, '#4a4844'); pen.fillStyle = e; } pen.fill(); cloth(); pen.beginPath(); pen.ellipse(0, -q * .4, q * .45, q * .12, 0, 0, TAU); pen.fillStyle = '#371413'; pen.fill(); cloth(.7); pen.beginPath(); pen.ellipse(-q * .12, -q * .42, q * .18, q * .03, 0, 0, TAU); pen.fillStyle = 'rgba(255,196,140,.3)'; pen.fill(); pen.strokeStyle = 'rgba(40,26,18,.35)'; pen.lineWidth = q * .035; for (const o of [-.1, .02]) { pen.beginPath(); pen.moveTo(-q * .47, q * o); pen.quadraticCurveTo(0, q * (o + .17), q * .47, q * o); pen.stroke(); } pen.restore(); };
   return { me, he, down() { if (!end && k && dist(hand.x, hand.y, me.x, me.y) < g().s * 1.3) { held = true; sx = me.x - hand.x; sy = me.y - hand.y; moved(); } }, up() { held = false; },
@@ -3230,17 +3265,17 @@ acts.走進黑暗 = () => {
     const near = clamp(p, 0, 1), left = letters.filter(i => !eaten.has(i)), pan = rnd(-1, 1) * (1 - near * .35), safe = hand.touch ? 74 : 62, bare = left.filter(i => !seats[i] || dist(seats[i].x, seats[i].y, hand.x, hand.y) > safe), from = bare.length ? bare : p > .95 ? left : []; au.bite(near, pan); if (!from.length) return;
     const beside = from.filter(i => Math.abs(i - lastBite) < 3), pick = beside.length && Math.random() < .6 ? beside : from; eat(pick[Math.floor(Math.random() * pick.length)], near);
   }
-  function turn() { if (phase) return; phase = 1; if (voice) { voice.to({ vol:.3 * (1 - eaten.size / letters.length), f:1800 }, 1); soon(7000, () => voice.stop(1.5)); } untag(back); hand.down = false; busyTill = 0; au.hush(); const lost = eaten.size > 0; soul.dark(all, eaten); tell((lost ? SAY.回頭 : SAY.沒少)[0], ''); tell((lost ? SAY.回頭 : SAY.沒少)[1]); finish(); }
-  function empty() { phase = 2; if (voice) voice.stop(.05); soul.dark(all, new Set(letters)); soul.keep(); untag(back); hand.down = false; hint(''); lines.length = 0; letters.filter(i => !eaten.has(i)).forEach((i, k) => soon(k * 90, () => { au.bite(1, rnd(-.3, .3)); eat(i, 1); })); soon(700, () => { sayBox.textContent = ''; mem.classList.add('gone'); place.dataset.hush = '1'; au.hush(); }); /* 什麼聲音都沒有，連風都停了 */
+  function turn() { if (phase) return; phase = 1; if (voice) { voice.to({ vol:.3 * (1 - eaten.size / letters.length), f:1800 }, 1); soon(7000, () => voice.stop(1.5)); } untag(back); hand.down = false; clearLines(); au.hush(); const lost = eaten.size > 0; soul.dark(all, eaten); tell(lost ? SAY.回頭 : SAY.沒少, ''); finish(); }
+  function empty() { phase = 2; if (voice) voice.stop(.05); soul.dark(all, new Set(letters)); soul.keep(); untag(back); hand.down = false; hint(''); clearLines(); letters.filter(i => !eaten.has(i)).forEach((i, k) => soon(k * 90, () => { au.bite(1, rnd(-.3, .3)); eat(i, 1); })); soon(700, () => { sayBox.textContent = ''; mem.classList.add('gone'); place.dataset.hush = '1'; au.hush(); }); /* 什麼聲音都沒有，連風都停了 */
     soon(2300, alarm); }
   const a = { size, off() { delete place.dataset.hush; if (voice) voice.stop(.4); }, state:() => ({ p, eaten:eaten.size, all:letters.length }), down() { moved(); }, 
     frame(dt, t) {
       if (voice && !phase) { choke = Math.max(0, choke - dt); voice.to({ vol:choke > 0 ? .015 : .5 * (1 - eaten.size / letters.length * .75), f:mix(7000, 1300, p) }, .035); }
-      const on = !phase && hand.down ? 1 : 0; v += (on - v) * Math.min(1, dt * (on ? 2.4 : 6)); if (on) moved(); p = Math.min(1, p + v * dt / 11);
+      const on = !phase && hand.down ? 1 : 0; v += (on - v) * Math.min(1, dt * (on ? 2.4 : 6)); if (on) moved(); p = Math.min(1, p + v * dt / 11); if (!phase && !seen()) p = Math.min(p, [.24, .62, .985][told]); /* 這一句還沒給夠時間看完，就先走慢一點 */
       const b0 = Math.floor(beat); beat += v * dt * 1.35; if (Math.floor(beat) !== b0) au.step(false, b0 % 2 ? 1 : -1);
       if (on && p > .28) { heart -= dt; if (heart < 0) { heart = mix(1.45, .62, p); au.heart(mix(.25, 1, p)); } }
       if (on) { wait -= dt; const goal = Math.round(letters.length * Math.pow(clamp((p - .1) / .84, 0, 1), 1.12)); if (goal > eaten.size && wait < 0) { wait = mix(.42, .09, p); bite(); } }
-      if (!phase) { const at = [0, .24, .62]; if (told < 2 && p > at[told + 1]) { told++; busyTill = Math.min(busyTill, performance.now() + 600); lines.length = 0; tell(SAY.黑暗[told], told === 1 ? HOW.遮 : HOW.黑); } if (back) back.b.style.opacity = mix(1, .4, p); if (p >= 1) empty(); }
+      if (!phase) { const at = [0, .24, .62]; if (told < 2 && p > at[told + 1]) { told++; tell(SAY.黑暗[told], told === 1 ? HOW.遮 : HOW.黑, null, '自'); } if (back) back.b.style.opacity = mix(1, .4, p); if (p >= 1) empty(); }
       mem.style.transform = `scale(${mix(1, still ? 1 : 1.13, p)})`; },
     over() { if (!phase) glow(W * .5, H * 1.02, Math.max(W, H) * mix(.34, .1, p), '150,172,180', mix(.2, .05, p)); },
     teach:() => ['press', W * .5, H * (tall() ? .5 : .56)], skip() { if (!phase) empty(); } };
@@ -3259,15 +3294,15 @@ acts.聽霧 = () => {
   const target = () => scr(...spec[at].at), full = Math.max(W, H);
   loadSong('eagle');
   tell(step.say[0], HOW.貓頭鷹);
-  function wake() { if (phase) return; phase = 1; moved(); sfxPlay('bird', SFX_VOL.bird * 2, .82); soon(260, () => { au.eyes(); owls = .01; sweep = 1; }); hint(''); const e = scr(...eye); pool.x = e.x; pool.y = e.y; busyTill = Math.max(busyTill, performance.now() + 900); tell(step.say[1], '', () => { shot = shots.找[0]; soon(1500, next); }); }
+  function wake() { if (phase) return; phase = 1; moved(); sfxPlay('bird', SFX_VOL.bird * 2, .82); soon(260, () => { au.eyes(); owls = .01; sweep = 1; }); hint(''); const e = scr(...eye); pool.x = e.x; pool.y = e.y; soon(900, () => { clearLines(); tell(step.say[1], '', () => { shot = shots.找[0]; soon(1500, next); }); }); }
   function next() { at++; age = stay = went = 0; phase = 2; shot = shots.找[at]; const s = spec[at]; if (s.sing) { au.stop('truck'); rainLoud(.12); voice = sing('eagle', { vol:.3, f:900, echo:.5, from:9.8 }); want.fog = .7; tell(s.lead, HOW.歌聲); } else tell(null, s.hint); }
   function reach() {
-    if (phase !== 2) return; phase = 3; const s = spec[at], q = target(); moved(); lit.push({ at:s.at, r:0, to:s.r }); sfxPlay('drop', SFX_VOL.drop * .5); want.fog = [.8, .72, .6][at]; busyTill = 0; soul.hear(s.name);
-    if (!s.sing) { tell(s.say, '', () => soon(at ? 700 : 300, next)); return; }
+    if (phase !== 2) return; phase = 3; const s = spec[at], q = target(); moved(); lit.push({ at:s.at, r:0, to:s.r }); sfxPlay('drop', SFX_VOL.drop * .5); want.fog = [.8, .72, .6][at]; clearLines(); soul.hear(s.name);
+    if (!s.sing) { tell(s.say, ''); if (spec[at + 1].sing) tell(null, undefined, next, '等'); else soon(900, next); return; }
     shot = shots.人; if (voice) voice.to({ vol:.66, f:9000 }, 1);
-    tell(s.say[0], ''); soon(3600, () => { if (voice) voice.stop(.25); }); tell(s.say[1], '', () => soon(1500, choose));
+    tell(s.say[0], ''); tell(null, undefined, choose, '等');
   }
-  function choose() { phase = 4; act.skip = null; ease.hidden = true; speak(step.ask[0], step.ask[1], step.picks); }
+  function choose() { phase = 4; if (voice) voice.stop(.25); act.skip = null; ease.hidden = true; speak(step.ask[0], step.ask[1], step.picks); }
   const a = { voice:() => !!voice && voice.playing(), off() { if (voice) voice.stop(.6); au.stop('truck'); },
     down(e) { moved(); if (!phase) { const s = scr(...eye); if (dist(hand.x, hand.y, s.x, s.y) < Math.max(70, full * .11)) wake(); } else if (phase === 2 && dist(hand.x, hand.y, target().x, target().y) < full * .12) went = 99; },
     move() { if (phase === 2) { moved(); went += dist(hand.x, hand.y, hand.ox, hand.oy); } },
@@ -3339,9 +3374,8 @@ function band(x, y, r, { a = 1, tilt = 0, shut = 1, words = true } = {}) {
 acts.霧裡的人 = () => {
   const man = new Image(), stand = standing(man), s = step, spot = [.4436, .7475]; let gone = 0, away = 0, beat = 0, lit = 0, got = null; hold(...MAN());
   const voice = s.sings ? sing('eagle', { vol:.4, f:2600, echo:.35, from:26.2 }) : null; if (voice) { rainLoud(.12); soon(2600, () => voice.to({ vol:.78, f:12000 }, 1.6)); }
-  tell(s.say[0], ''); if (s.say[1]) tell(s.say[1]);
-  tell(null, '', () => soon(s.sings ? 7000 : 2600, leave));
-  function leave() { if (away) return; away = 1; busyTill = 0; if (voice) voice.to({ vol:.05, f:700 }, 1.6); for (let i = 0; i < 5; i++) soon(200 + i * 520, () => au.step(false, .4)); want.fog = .74; soon(1700, () => { if (voice) voice.stop(1.4); tell(s.last[0], ''); tell(s.last[1], HOW.手環, () => { lit = .01; au.ring(.5); act.skip = () => go('手環'); got = tag(HOW.手環, '', spot, () => go('手環'), true); }); }); }
+  tell(s.say, ''); tell(null, undefined, leave, '等');
+  function leave() { if (away) return; away = 1; clearLines(); if (voice) voice.to({ vol:.05, f:700 }, 1.6); for (let i = 0; i < 5; i++) soon(200 + i * 520, () => au.step(false, .4)); want.fog = .74; soon(1700, () => { if (voice) voice.stop(1.4); tell(s.last, HOW.手環, () => { lit = .01; au.ring(.5); act.skip = () => go('手環'); got = tag(HOW.手環, '', spot, () => go('手環'), true); }); }); }
   return { off() { if (voice) voice.stop(.8); }, skip:() => { if (!away) leave(); }, state:() => ({ away, lit }),
     down() { if (lit && dist(hand.x, hand.y, scr(...spot).x, scr(...spot).y) < 90) go('手環'); },
     frame(dt) { hold(...MAN()); if (away) gone = Math.min(1, gone + dt / 2.6); if (lit) lit = Math.min(1, lit + dt); stand(1 - gone, gone); if (s.hurts && !away) { beat -= dt; if (beat < 0) { beat = 1.15; au.heart(.62); } } },
@@ -3652,6 +3686,8 @@ place.addEventListener('pointerdown', e => {
   if (!button || act && act.walks) { hand.x = hand.ox = e.clientX; hand.y = hand.oy = e.clientY; hand.fresh = true; }
   if (beam && !button) beam = { x:e.clientX / W, y:e.clientY / H };
   const through = button && act && act.walks && e.target.closest('.there'); hand.since = performance.now(); if (through) { hand.down = true; hand.id = e.pointerId; if (act.down) act.down(e, null); return; }
+  /* 有話還沒看完：這一下是「看下一句」，不算動手。玩家自己做出來的那種話，換句的同時也照樣動手 */
+  if (act && !button && !grab && lines.length && unread) { const only = lines[0].how !== '自'; if (skim() && only) return; }
   if (act && !button) { hand.down = true; hand.id = e.pointerId; try { place.setPointerCapture(e.pointerId); } catch (err) {} if (act.down) act.down(e, grab); }
 });
 const letGo = e => { if (!mine(e)) return; hand.id = null; if (!hand.down) return; hand.down = false; if (act && act.up) act.up(e); };
@@ -3667,10 +3703,10 @@ addEventListener('keydown', e => { if (here && e.key === 'Escape') close(); });
 if (/^(localhost|127\.)/.test(location.hostname)) window.mishouTest = { places:PLACES, go, at:() => act, hand, spots:() => spots.map(q => [q.x, q.y, q.found]), scr, lake, step:() => step, get hero() { return hero; }, get story() { return story; }, who:() => story.who(), end:() => story.ending(), open, get trip() { return trip; } };
 
 /* ───── 越過邊境：警鈴大作、失去記憶、回到第一頁（小麻糬原本的設計，闇島和手機都接到這裡） ───── */
-function alarm() {
+function alarm(far) { /* far＝在地圖上直接按了闇島 */
   if ($('border-warning').classList.contains('show')) return;
   let after = null;
-  if (here && place.getAttribute('aria-label') === FAR && story.on()) { story.visited(FAR); if (stopNow() === FAR) Object.assign(trip, { mode:'free', order:[], at:0, played:null }), keep(); after = story.due(); } /* 走到最後一站，在黑暗裡把一切都忘了：醒來的時候，有人牽著他的手 */
+  if (far || here && place.getAttribute('aria-label') === FAR) { if (far) window.mishouSoul.visit(FAR); if (story.on()) story.visited(FAR); if (stopNow() === FAR && (far || story.on())) { Object.assign(trip, { mode:'free', order:[], at:0, played:null }); keep(); setTimeout(paintTrip, 3700); } if (story.on()) after = story.due(); } /* 走到最後一站，在黑暗裡把一切都忘了：醒來的時候，有人牽著他的手 */
   window.previewBorderWarning();
   if (navigator.vibrate) navigator.vibrate([420, 160, 420, 160, 420, 160, 420, 160, 420, 160, 300]); /* 會震動的手機就跟著震 */
   setTimeout(() => { if (here) close(true); }, 3700); /* 畫面全黑的時候，悄悄離開闇島 */
@@ -3775,7 +3811,7 @@ function layPage(S, n, read) {
   return l;
 }
 /* 一張書籤：就是小麻糬的圖卡（cards/，她的工具印出來的），湊近看才換成大張的 */
-function bookmark(name) { const b = make('mark'), i = make('', b, '', 'img'); i.src = `cards/${MARKS[name][0]}.webp`; i.alt = ''; i.draggable = false; return b; }
+function bookmark(name) { const b = make('mark'), i = make('', b, '', 'img'); i.src = `cards/${MARKS[name][0]}.webp?v=57b43a52`; i.alt = ''; i.draggable = false; return b; }
 
 /* ───── 大姊遞來兩樣東西 ───── */
 acts.遞東西 = () => {
@@ -3801,12 +3837,12 @@ acts.挑書籤 = () => {
     rows.forEach((many, r) => { for (let i = 0; i < many; i++, n++) { const off = i - (many - 1) / 2, b = all[n], on = n === near, K2 = Math.min(room / 512, (wide - 28) / 400, 1.5), x = on ? wide / 2 : W / 2 + off * 400 * (1 + gap) * k, y = on ? top + room / 2 : top + room / 2 + (r - (rows.length - 1) / 2) * 540 * k + (tall() ? 0 : (off * off * 8 - 30) * k); b.style.setProperty('--mk', on ? K2 : k); b.style.transform = `translate(${x - 200}px,${y - 250}px) rotate(${on ? 0 : off * (tall() ? 1 : 2.2)}deg) scale(${on ? K2 : k})`; b.classList.toggle('dim', near >= 0 && !on); b.classList.toggle('near', on); } });
   }
   function ask() { busy = false; speak([], MARKSAY.問, []); seat2(); }
-  function look2(i) { near = i; moved(); au.paper(.5); place.classList.add('near'); const id = MARKS[names[i]][0], big = new Image(); big.src = `cards/${id}.jpg`; big.onload = () => { all[i].querySelector('img').src = big.src; }; speak([MARKSAY.想], '', [[MARKSAY.收下, '', keep2], [MARKSAY.回, '', back2], ...(window.mishouCard ? [[MARKSAY.帶走, '', () => window.mishouCard(id)]] : [])]); seat2(); }
+  function look2(i) { near = i; moved(); au.paper(.5); place.classList.add('near'); const id = MARKS[names[i]][0], big = new Image(); big.src = `cards/${id}.jpg?v=57b43a52`; big.onload = () => { all[i].querySelector('img').src = big.src; }; speak([MARKSAY.想], '', [[MARKSAY.收下, '', keep2], [MARKSAY.回, '', back2], ...(window.mishouCard ? [[MARKSAY.帶走, '', () => window.mishouCard(id)]] : [])]); seat2(); }
   function back2() { near = -1; au.paper(.4); place.classList.remove('near'); ask(); }
   function keep2() { busy = true; speak([], MARKSAY.怎麼收, [[MARKSAY.藏[0], '', () => away2('藏')], [MARKSAY.拿[0], '', () => away2('拿')]]); seat2(); }
   function away2(how) {
-    if (over) return; const b = all[near]; seat2(); over = true; au.fold(); place.classList.remove('near'); speak([MARKSAY[how][1]], '', []); Object.assign(hero, { 起點:names[near], 下一幕:'鶯仙廟' }); story.save();
-    b.style.transition = 'transform 1.3s cubic-bezier(.5,0,.8,.5),opacity 1.1s .2s'; b.style.transform = how === '藏' ? `translate(${W * .7 - 100}px,${H * .85 - 100}px) rotate(38deg) scale(.16)` : `translate(${W / 2 - 200}px,${H * .85 - 200}px) rotate(-6deg) scale(.24)`; b.style.opacity = 0; soon(2900, () => go('巴士'));
+    if (over) return; const b = all[near]; seat2(); over = true; au.fold(); place.classList.remove('near'); speak([MARKSAY[how][1]], '', []); wait4(MARKSAY[how][1]); Object.assign(hero, { 起點:names[near], 下一幕:'鶯仙廟' }); story.save();
+    b.style.transition = 'transform 1.3s cubic-bezier(.5,0,.8,.5),opacity 1.1s .2s'; b.style.transform = how === '藏' ? `translate(${W * .7 - 100}px,${H * .85 - 100}px) rotate(38deg) scale(.16)` : `translate(${W / 2 - 200}px,${H * .85 - 200}px) rotate(-6deg) scale(.24)`; b.style.opacity = 0; tell(null, undefined, () => go('巴士'), '等');
   }
   all.forEach((b, i) => { b.style.transform = `translate(${W / 2 - 200}px,${H}px) scale(.24)`; soon(60 + i * 90, () => b.classList.add('on')); }); speak([], '', []); soon(80, () => { seat2(); au.turn(); }); soon(still ? 100 : 1300, ask);
   return { skip:null, size:seat2, fit:seat2, off() { place.classList.remove('reading', 'near'); } };
@@ -3922,9 +3958,9 @@ acts.查驗 = () => {
     b.innerHTML = free ? '<svg viewBox="0 0 220 110"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"><circle cx="52" cy="55" r="27" pathLength="1"/><circle cx="52" cy="55" r="11" pathLength="1"/><path d="M80 55H188" pathLength="1"/><path d="M188 55V79M168 55V73M149 55V67" pathLength="1"/></g></svg>' : '<span></span>';
     spotBox.append(b); if (!free) [...hero.編號].forEach((n, i) => soon(350 + i * 95, () => { b.firstChild.textContent += n; au.beep(i); }));
     requestAnimationFrame(() => b.classList.add('on')); au.beep(free ? 12 : 0);
-    soon(free ? 1500 : 1500, () => tell(free ? TRIP.是鑰匙 : TRIP.是編號, '', () => { const k = [[TRIP.伸手, '', () => go(free ? '鑰匙' : '手環')]]; soon(700, () => speak([free ? TRIP.是鑰匙 : TRIP.是編號], '', k)); }));
+    soon(1500, () => { const show = () => seen() ? speak([free ? TRIP.是鑰匙 : TRIP.是編號], '', [[TRIP.伸手, '', () => go(free ? '鑰匙' : '手環')]]) : soon(200, show); show(); });
   }
-  tell(fill(TRIP.查驗[0])); tell(TRIP.查驗[1], '', () => soon(900, () => { at = 0; au.scan(); }));
+  tell(fill(TRIP.查驗[0])); tell(TRIP.查驗[1]); tell(null, undefined, () => soon(300, () => { at = 0; au.scan(); }), '等'); /* 看完點一下，才開始掃描 */
   return {
     skip:null,
     over(dt) {
@@ -3965,14 +4001,16 @@ function paintTrip(hold) {
   road.innerHTML = line.length > 1 ? `<polyline points="${line.map(p => p.join(',')).join(' ')}"/>` : '';
 }
 let hush3 = 0;
-function sayMap(text, ms) { clearTimeout(hush3); mapSay.textContent = text; mapSay.classList.add('on'); hush3 = setTimeout(() => mapSay.classList.remove('on'), ms || 2600 + text.length * 90); }
+let saidMap = 0; /* 地圖上的話不會自己消失，點一下畫面才收起來（小麻糬 12/28） */
+function sayMap(text) { mapSay.textContent = text; mapSay.classList.add('on'); saidMap = performance.now(); }
+addEventListener('pointerdown', () => { if (performance.now() - saidMap > 900) mapSay.classList.remove('on'); }, true);
 addEventListener('resize', () => { if (trip.mode === 'route' && !trip.moving) paintTrip(); });
 /* 巴士的光，沿著路開到下一站 */
 function ride(from, to2) {
   trip.moving = true; paintTrip(true); const a = spotOf(from), b = spotOf(to2), far = Math.hypot(b[0] - a[0], b[1] - a[1]), ms = still ? 10 : clamp(far * 62, 1500, 3400);
-  bus.classList.add('on'); au.loop('bus', { f:150, vol:.1, hum:47 }); if (trip.at === 7) sayMap(TRIP.最後, ms + 200);
+  bus.classList.add('on'); au.loop('bus', { f:150, vol:.1, hum:47 }); if (trip.at === 7) sayMap(TRIP.最後, ms + 3200);
   bus.animate([{ left:a[0] + '%', top:a[1] + '%' }, { left:b[0] + '%', top:b[1] + '%' }], { duration:ms, easing:'cubic-bezier(.45,.05,.3,1)', fill:'forwards' });
-  setTimeout(() => { au.stop('bus'); au.brake(); trip.moving = false; bus.classList.remove('on'); paintTrip(); setTimeout(() => { if (!here) sayMap(fill(TRIP.到了)); }, trip.at === 7 ? 1500 : 0); }, ms);
+  setTimeout(() => { au.stop('bus'); au.brake(); trip.moving = false; bus.classList.remove('on'); paintTrip(); setTimeout(() => { if (!here) sayMap(fill(TRIP.到了)); }, trip.at === 7 ? 3400 : 0); }, ms);
 }
 /* 這一站玩過了。離開的時候，巴士才往下一站開 */
 function playedStop() { if (here && !here.night && stopNow() === place.getAttribute('aria-label')) { trip.played = stopNow(); keep(); return true; } return false; }
@@ -3980,7 +4018,7 @@ var storyOn; /* 故事那一段（8.js）準備好了沒 */
 function leftStop() {
   if (trip.mode === 'free') { paintTrip(); if (story.due()) setTimeout(story.resume, 1100); return; }
   if (!trip.played || trip.played !== stopNow()) return; const was = trip.played; trip.played = null; trip.at++; closeZone();
-  if (trip.at > 7) { Object.assign(trip, { mode:'free', order:[], at:0 }); keep(); paintTrip(); if (story.due()) setTimeout(story.resume, 1100); else setTimeout(() => sayMap(TRIP.走完, 9000), 700); return; }
+  if (trip.at > 7) { Object.assign(trip, { mode:'free', order:[], at:0 }); keep(); paintTrip(); if (story.due()) setTimeout(story.resume, 1100); else setTimeout(() => sayMap(TRIP.走完, 14000), 700); return; }
   if (story.due()) { trip.ride = was; keep(); trip.moving = true; paintTrip(true); setTimeout(() => { trip.moving = false; story.resume(); }, 1100); return; }
   keep(); setTimeout(() => ride(was, stopNow()), 650);
 }
@@ -3988,6 +4026,11 @@ function leftStop() {
 map3.addEventListener('click', e => {
   const b = e.target.closest('.hot'); if (!b || trip.mode !== 'route') return; if (b.dataset.zone === stopNow() && !trip.moving) { mapSay.classList.remove('on'); return; }
   e.stopImmediatePropagation(); e.preventDefault(); if (!trip.moving) sayMap(trip.order.indexOf(b.dataset.zone) < trip.at ? TRIP.走過了 : TRIP.還沒到);
+}, true);
+/* 闇島：按下那個點，馬上警鈴大作、變黑、忘記（小麻糬 12/28）。裡面的三條路和會吃字的黑暗還留在 2b.js，只是從地圖進不去了 */
+map3.addEventListener('click', e => {
+  const b = e.target.closest('.hot'); if (!b || b.dataset.zone !== FAR || e.defaultPrevented) return;
+  e.stopImmediatePropagation(); e.preventDefault(); if (trip.moving || here) return; closeZone(); mapSay.classList.remove('on'); alarm(FAR);
 }, true);
 /* 兩場打鬥：玩過、離開，就算走完這一站（輸贏都算，不會卡住）；剛進去就出來不算 */
 { const room = $('game-room'); let since = 0; if (room) new MutationObserver(() => {
@@ -4047,7 +4090,7 @@ function lean3(dt, t, calm) {
   card.addEventListener('click', e => { if (e.target.closest('button') || !card.classList.contains('open')) return; if (performance.now() - slid < 500) { e.stopPropagation(); return; } const h = under(e.clientX, e.clientY); if (h && h !== hots[at] && h.getAttribute('aria-disabled') !== 'true' && !h.classList.contains('stop-far')) { e.stopPropagation(); inner.style.setProperty('--way', 1); h.click(); return; } if (!h && !e.target.closest('#ts-inner')) closeZone(); /* 點旁邊空白的地方，卡片就收起來 */ }, true);
   addEventListener('keydown', e => { if (e.key === 'Escape' && !here && card.classList.contains('open') && !document.querySelector('#game-room.open,#cards.open')) closeZone(); });
   card.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; }, { passive:true });
-  card.addEventListener('pointerup', e => { const dx = e.clientX - sx, dy = e.clientY - sy; if (e.pointerType === 'mouse' || Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6 || at < 0 || trip.mode === 'route') return; slid = performance.now(); inner.style.setProperty('--way', dx < 0 ? 1 : -1); hots[(at + (dx < 0 ? 1 : hots.length - 1)) % hots.length].click(); });
+  card.addEventListener('pointerup', e => { const dx = e.clientX - sx, dy = e.clientY - sy; if (e.pointerType === 'mouse' || Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6 || at < 0 || trip.mode === 'route') return; slid = performance.now(); inner.style.setProperty('--way', dx < 0 ? 1 : -1); const by = dx < 0 ? 1 : hots.length - 1; let to = (at + by) % hots.length; if (hots[to].dataset.zone === FAR) to = (to + by) % hots.length; /* 滑卡片跳過闇島，免得警鈴突然響 */ hots[to].click(); });
   card.style.touchAction = 'pan-y';
 }
 
@@ -4120,8 +4163,8 @@ OFFER.問 = '雨太大了，你只護得住一樣。';
 PLACES['鶯仙廟'] = { scene:1, pic:'city', src:'assets/city.webp', wide:[.5, .5], rain:110, dusk:.42, sound:'rain', steps:{
   開始:{ say:['叫你名字的聲音越來越小，你就快要聽不見了。', '試魂卡的背面有一條銀色的魚尾，跟馬尾女子手上的刺青一模一樣。', '魚尾的下面寫著一行小字：「鶯仙廟，在貓頭鷹路燈照不到的地方。」'], picks:[['往前走', '', '岔路']] },
   岔路:{ act:'岔路', dusk:.5, 說:['前面有兩條路，你想走哪一邊？', '街上的人越來越少，也越來越安靜，你又走到了另一個路口。'], 錯:['貓頭鷹路燈照在你的臉上，你趕緊退回了原本的路口。', '你又被貓頭鷹路燈照到了，卡片上寫的應該不是這條路。', '你退回了原本的路口，發現另一條路隱隱透著綠光。'], 左:'走左邊', 右:'走右邊' },
-  窄巷:{ pic:'alley', dusk:.3, rainy:40, act:'動手', do:{ way:'走', how:'按住，往前走', secs:6, clear:1, cam:[[.56, .62, 1.32, .5, .44], [.597, .69, 2.15, .5, .44]] }, say:['窄巷兩旁種滿了綠樹，這裡竟然連一隻貓頭鷹都沒有。'], after:['眼前的門牌相當別緻，牆面、屋頂與門都流露出自然的氣息。'], picks:[['按門鈴', '', '門鈴', [.655, .66]]] },
-  門鈴:{ pic:'alley', dusk:.2, rainy:40, buzz:2, look:[.597, .69, 2.15, .5, .44], say:['對講機那頭傳來了一個聲音：「哪位啊？」', '你張開嘴巴，卻說不出自己是誰。', '過了一會兒，門自己打開了。'], picks:[['走進去', '', '涼亭']] },
+  窄巷:{ pic:'alley', dusk:.04, rainy:40, act:'動手', do:{ way:'走', how:'按住，往前走', secs:6, clear:1, cam:[[.56, .62, 1.32, .5, .44], [.597, .69, 2.15, .5, .44]] }, say:['窄巷兩旁種滿了綠樹，這裡竟然連一隻貓頭鷹都沒有。'], after:['眼前的門牌相當別緻，牆面、屋頂與門都流露出自然的氣息。'], picks:[['按門鈴', '', '門鈴', [.655, .66]]] },
+  門鈴:{ pic:'alley', dusk:.04, rainy:40, buzz:2, look:[.597, .69, 2.15, .5, .44], say:['對講機那頭傳來了一個聲音：「哪位啊？」', '你張開嘴巴，卻說不出自己是誰。', '過了一會兒，門自己打開了。'], picks:[['走進去', '', '涼亭']] },
   涼亭:{ pic:'garden_in', dusk:.06, rainy:36, look:[.5, .42, 1.12, .5, .4], say:['首先映入眼簾的是小橋與假山水，你沒想到裡面竟然這樣寬敞。'], picks:[['走過小橋', '', '坐下']] },
   坐下:{ pic:'garden', dusk:.12, rainy:24, 家:1, say:['一位年輕女子領著你到涼亭坐下：「請稍坐，桌上的茶跟甜點都能隨意使用。」', '有一位客人戴著新的面具走了出來，她拿出鏡子摸著自己的臉，看了很久很久。'], picks:[['喝一口茶', '', '鶯仙']] },
   鶯仙:{ pic:'garden', 備:1, dusk:.18, rainy:24, 家:1, say:['一位素雅的女子搧著扇子走來，她的眼眸讓人聯想到湛藍的海洋。', '「要做什麼樣的？」她問。'], ask:'', picks:[['讓人喜歡的面具', '', '喜歡'], ['讓人害怕的面具', '', '害怕'], ['讓人看不見我的面具', '', '看不見'], ['不換面具，只想聽清楚自己的名字', '', '聽名字']] },
@@ -4138,14 +4181,14 @@ PLACES['鶯仙廟'] = { scene:1, pic:'city', src:'assets/city.webp', wide:[.5, .
 /* ───── 第四幕：光丘獎。兩張圖是 Codex 照小麻糬的靈光燈籠和小說第三章畫的（12/27），玩家是混進去的其中一員 ───── */
 PLACES['光丘獎'] = { scene:1, pic:'city', src:'assets/city.webp', wide:[.5, .5], rain:120, dusk:.3, sound:'rain', steps:{
   開始:{ look:[.495, .47, 1.5, .5, .4], say:['又到了一年一度的光丘獎，面具師協會找了許多臨時端茶的人。', '你混在他們裡面，跟著大家走過了石橋。', '「需拿下面具是對整個協會的尊重。」門口的人說。'], picks:[['拿下面具，走進去', '', '調茶']] },
-  調茶:{ act:'調茶', pic:'hall_way', look:() => innerHeight > innerWidth ? [.62, .4, 1.12, .5, .42] : [.6, .42, 1.12, .5, .44], dusk:.38, rainy:1 },
+  調茶:{ act:'調茶', pic:'hall_way', look:() => innerHeight > innerWidth ? [.62, .4, 1.12, .5, .42] : [.6, .42, 1.12, .5, .44], dusk:.12, rainy:1 },
   大廳:{ act:'大廳', pic:'hall_stage', look:[.51, .33, 1.16, .5, .36], dusk:.06, rainy:1, say:['在中泱，你第一次看見這麼多人露出自己的臉。', '燈暗了下來，金銀翅膀的吊燈慢慢亮起，和諧且溫暖。', '安睦言走到台上，他拿著講稿的手微微顫抖著。', '原來人人都羨慕的銀面具師，也會害怕。'], picks:[['繼續端茶', '', '端茶']] },
   端茶:{ act:'動手', pic:'hall_stage', dusk:.06, rainy:1, do:{ way:'遞', how:'把茶端過去，慢一點才不會灑出來', gentle:1, to:[.685, .74], cam:[[.68, .7, 1.7, .5, .42], [.685, .7, 1.8, .5, .42]] }, after:() => [(hero.茶 === '好' ? '客人喝了一口，又把杯子遞過來要你再倒，' : hero.茶 === '壞' ? '客人喝了一口就皺起眉頭，' : '客人接過茶杯，') + '你認出他是那天黑色轎車上的男人。', hero.記得他 ? '他的左手少了一截小指，一發現你在看，馬上用手帕遮住。' : hero.做過.第三層 === '換' ? '他也認出了你：「你就是那天向我低頭的人吧？」' : hero.做過.第三層 === '守' ? '他也認出了你：「你就是那天不肯低頭的人吧？」' : '他打量了你很久：「我好像在哪裡看過你。」', '「我缺一個人幫我看著工人，有房子住，也有新的面具。」他把一張名片放在茶盤上。'], ask:'你想怎麼做？', picks:[['低頭收下名片', '你會有房子，也有新的面具', '收下'], ['收下名片，什麼都不說', '', '不說'], ['把名片推回去', '', '不收'], ['問他，上一個人去哪裡了', '', '問他']] },
   收下:{ act:'動手', pic:'hall_stage', dusk:.06, rainy:1, mark:['光丘獎', '換', 0, '你低頭收下了有錢人的名片。'], set:{ 有錢:1 }, do:{ way:'蹲', how:'按住，低下頭', secs:3, cam:[[.685, .7, 1.8, .5, .42], [.685, .84, 2, .5, .42]] }, after:['你低下頭收下名片，從此有了房子和新的面具。', '後來你也有了自己的名片，上面把你的名字印錯了一個字，卻沒有人發現。'], picks:[['收拾茶杯', '', '走廊']] },
   不說:{ act:'動手', pic:'hall_stage', dusk:.06, rainy:1, mark:['光丘獎', '走', 0, '你收下名片，什麼都沒有說。'], do:{ way:'走', how:'按住，端著茶盤離開', secs:3, cam:[[.685, .7, 1.8, .5, .42], [.53, .4, 1.25, .5, .42]] }, after:['你把名片收進口袋，沒有答應也沒有拒絕。', '那張名片在你口袋裡放了很久，邊角都被雨水泡爛了。'], picks:[['收拾茶杯', '', '走廊']] },
   不收:{ act:'動手', pic:'hall_stage', dusk:.06, rainy:1, mark:['光丘獎', '守', 0, '你把有錢人的名片推了回去。'], do:{ way:'站', how:'按住，把名片推回去', secs:3.6, cam:[[.685, .7, 1.8, .5, .42], [.53, .4, 1.25, .5, .42]] }, after:['你把名片推了回去，茶盤上只剩下一圈水漬。', '男人冷笑了一聲，再也沒有看你一眼。'], picks:[['收拾茶杯', '', '走廊']] },
   問他:{ act:'動手', pic:'hall_stage', dusk:.06, rainy:1, mark:() => ['光丘獎', '記', 0, hero.記得他 ? '你認出了有錢人的左手，問他上一個人去了哪裡。' : '你問有錢人，上一個人去了哪裡。'], do:{ way:'寫', how:'按住，在心裡記下來', text:() => hero.記得他 ? '上一個人的手，被機器壓傷了' : '他說，他們都回山上了', cam:[[.685, .7, 1.8, .5, .42], [.53, .4, 1.25, .5, .42]] }, after:() => hero.記得他 ? ['你一直看著他的左手，男人把手帕握得更緊了。', '「他的手被機器壓傷，我就叫他回山上了。」他小聲地說。'] : ['「他們都回山上了吧。」男人喝了一口茶，沒有看著你的眼睛。', '你想起了伍航，他說的卻是從山上走下來。'], picks:[['收拾茶杯', '', '走廊']] },
-  走廊:{ act:'大廳', pic:'hall_way', look:() => innerHeight > innerWidth ? [.62, .4, 1.12, .5, .42] : [.6, .42, 1.12, .5, .44], dusk:.1, rainy:1, 走廊:1, say:() => ['典禮結束後，你一個人走過懸掛得獎面具師相片的走廊。', '你在一件作品上，看見了跟伍航的舊面具一樣的花紋。', '那不是破爛的面具，是有人一刀一刀刻給家人的。', ...(hero.看過.includes('鶯仙廟') ? [] : ['你收拾茶盤的時候，發現底下壓著一張試魂卡。'])], picks:[['離開面具師協會', '', () => story.leaveScene()]] },
+  走廊:{ act:'大廳', pic:'hall_way', look:() => innerHeight > innerWidth ? [.25, .42, 1.06, .5, .42] : [.6, .42, 1.12, .5, .44], rainy:1, clear:true, 走廊:1, say:() => ['典禮結束後，你一個人走過懸掛得獎面具師相片的走廊。', '你在一件作品上，看見了跟伍航的舊面具一樣的花紋。', '那不是破爛的面具，是有人一刀一刀刻給家人的。', ...(hero.看過.includes('鶯仙廟') ? [] : ['你收拾茶盤的時候，發現底下壓著一張試魂卡。'])], picks:[['離開面具師協會', '', () => story.leaveScene()]] },
 } };
 
 /* ───── 第五幕：八個地方，同一件事。看＝四種人站在不同的位置（玩家還不知道自己是誰，是別人的反應先告訴他） ───── */
@@ -4280,7 +4323,7 @@ const GATE = {
 /* ───── 光丘獎：替客人調一壺茶。三種茶葉、七種花草（小說第三章）；聞＝碰一下會說的話 ───── */
 const TEA = {
   說:['走廊的桌上，擺著三種不同焙度的茶葉和七種花草。', '安睦言想喝的是：「淡雅一點的，但若有點苦味後能回甘就更好了。」', '年輕的製茶師忙不過來，要你照著他的話，替台下的客人也調一壺。'],
-  教:'碰一下聞一聞，再拖進杯子裡', 放:'放進杯子裡', 倒水:'倒進熱水', 倒:'按住，慢慢地倒', 先茶:'先挑一種茶葉', 滿:'杯子裡已經放滿了',
+  教:'一種茶葉，配上花草。碰一下聞一聞，再拖進杯子裡', 要:'淡雅、苦味、回甘，三樣都有了嗎？', 亮:'還缺的味道會發光，碰一下聞聞看', 有:'有', 缺:'沒有', 太重:'味道太重的是：', 放:'放進杯子裡', 倒水:'倒進熱水', 倒:'按住，慢慢地倒', 先茶:'先挑一種茶葉', 滿:'杯子裡已經放滿了',
   茶葉:{ 輕焙:'聞起來很淡，像清晨的霧。', 中焙:'聞起來像剛烘好的堅果。', 重焙:'聞起來很濃，像燒過的木頭。' },
   花草:{ 菊花:'淡淡的花香。', 艾草:'聞起來有一點苦。', 玫瑰:'香得蓋過了其他的味道。', 薄荷:'一股涼意衝進了鼻子。', 甘草:'放進嘴裡，過一會兒才覺得甜。', 桂花:'甜甜的香氣，很輕。', 迷迭香:'味道很重，像下過雨的松林。' },
   好:['淡雅的香氣夾雜一絲苦味，吞下後在喉間又飄出一絲甘美。', '年輕的製茶師嚐了一口，對你點了點頭。'],
@@ -4373,26 +4416,27 @@ acts.調茶 = () => {
   const tea = () => inside.find(o => o.leaf), herbs = () => inside.filter(o => !o.leaf);
   function buttons(list) { pickBox.textContent = ''; for (const [t, what] of list) { const b = make('', pickBox, t, 'button'); b.type = 'button'; b.addEventListener('click', e => { e.stopPropagation(); what(); }); } pickBox.classList.toggle('on', !!list.length); layout(); }
   const pourBtn = () => tea() && herbs().length ? [[TEA.倒水, pour]] : [];
-  function ask(text) { phase = 1; hint(text === undefined ? TEA.教 : text); buttons(pourBtn()); size(); }
+  function ask(text = TEA.教) { phase = 1; hint(text); buttons(pourBtn()); size(); }
   function sniff(o) { if (o.inCup) return; moved(); sniffed = o; all.forEach(q => q.b.classList.toggle('near', q === o)); au.tap(0); hint(`${o.n}：${smell(o.n)}`); buttons([[TEA.放, () => drop(o)], ...pourBtn()]); }
   function drop(o) {
     if (o.inCup || phase !== 1) return; if (o.leaf && tea()) { const old = tea(); inside.splice(inside.indexOf(old), 1); back(old); } if (!o.leaf && herbs().length > 2) { hint(TEA.滿); o.b.classList.remove('near'); buttons(pourBtn()); return; }
-    o.inCup = true; o.sink = 0; const c = cup(); o.fx = rnd(-.45, .45); o.fy = rnd(-.25, .25); o.x = c.x + o.fx * c.r; o.y = c.y; inside.push(o); o.b.classList.add('in'); o.b.classList.remove('near'); sniffed = null; moved(); sfxPlay('drop', SFX_VOL.drop * .32, 1.3); hint(tea() ? '' : TEA.先茶); buttons(pourBtn());
+    o.inCup = true; o.sink = 0; const c = cup(); o.fx = rnd(-.45, .45); o.fy = rnd(-.25, .25); o.x = c.x + o.fx * c.r; o.y = c.y; inside.push(o); o.b.classList.add('in'); o.b.classList.remove('near'); sniffed = null; moved(); sfxPlay('drop', SFX_VOL.drop * .32, 1.3); hint(tea() ? TEA.要 : TEA.先茶); buttons(pourBtn());
   }
   function back(o) { o.inCup = false; o.b.classList.remove('in', 'near'); }
   function pour() { if (phase !== 1) return; phase = 2; buttons([]); hint(TEA.倒); all.forEach(o => { o.b.classList.toggle('dim', !o.inCup); o.b.classList.remove('call', 'near'); }); idle = 0; }
   function taste() {
-    phase = 3; hand.down = false; au.stop('pour'); tries++; all.forEach(o => o.b.classList.remove('on')); const has = n => inside.some(o => o.n === n), strong = !has('輕焙') || has('玫瑰') || has('迷迭香') || has('薄荷'); lack = strong ? '濃' : !has('艾草') ? '艾草' : !has('甘草') ? '甘草' : '';
+    phase = 3; hand.down = false; au.stop('pour'); tries++; all.forEach(o => o.b.classList.remove('on')); const has = n => inside.some(o => o.n === n), strong = !has('輕焙') || has('玫瑰') || has('迷迭香'); lack = strong ? '濃' : !has('艾草') ? '艾草' : !has('甘草') ? '甘草' : '';
     me.skip = null; ease.hidden = true; hero.茶 = lack ? tries > 1 ? '普通' : '壞' : '好'; story.save(); if (!lack) { me.done = true; soon(500, () => au.clink()); speak(TEA.好, '', [[TEA.端, '', '大廳']]); return; }
-    speak([{ 濃:TEA.太濃, 艾草:TEA.不苦, 甘草:TEA.不甘 }[lack]], '', [[TEA.再, '', again2], [TEA.就這, '', '大廳']]);
+    const heavy = inside.filter(o => ['中焙', '重焙', '玫瑰', '迷迭香'].includes(o.n)).map(o => o.n).join('、'), got = b => b ? TEA.有 : TEA.缺; /* 三樣味道，哪樣有了、哪樣還沒有，直接說清楚 */
+    speak([{ 濃:TEA.太濃, 艾草:TEA.不苦, 甘草:TEA.不甘 }[lack]], `淡雅：${got(!strong)}　苦味：${got(has('艾草'))}　回甘：${got(has('甘草'))}${heavy ? '。' + TEA.太重 + heavy : ''}`, [[TEA.再, '', again2], [TEA.就這, '', '大廳']]);
   }
-  function again2() { inside.splice(0).forEach(back); full = 0; all.forEach(o => { o.b.classList.remove('dim'); o.b.classList.add('on'); }); me.skip = () => { hero.茶 = '普通'; story.save(); go('大廳'); }; ease.hidden = false; speak([], '', []); ask(); help(); }
+  function again2() { inside.splice(0).forEach(back); full = 0; all.forEach(o => { o.b.classList.remove('dim'); o.b.classList.add('on'); }); me.skip = () => { hero.茶 = '普通'; story.save(); go('大廳'); }; ease.hidden = false; speak([TEA.說[1]], TEA.亮, []); ask(TEA.亮); help(); }
   /* 調錯一次：缺的那一種會發光。調錯兩次：該放的三種都會發光 */
   function help() { const glow2 = tries > 1 ? ['輕焙', '艾草', '甘草'] : lack === '濃' ? ['輕焙'] : [lack]; all.forEach(o => o.b.classList.toggle('call', glow2.includes(o.n))); }
   const dried = (o, k, a) => { const c = TINT[o.n], r = (o.leaf ? 12 : 10) * k * Math.max(K, .62); pen.save(); pen.translate(o.x * K, (o.inCup ? o.y : o.y - 15) * K); pen.rotate(o.a); pen.scale(1, .82); pen.globalAlpha = a; pen.fillStyle = c;
     if (o.leaf) for (let i = 0; i < 6; i++) { pen.save(); pen.rotate(i * 1.1 + o.i); pen.beginPath(); pen.ellipse(r * .55, 0, r * .72, r * .2, .3, 0, TAU); pen.fill(); pen.restore(); }
     else { for (let i = 0; i < 5; i++) { pen.save(); pen.rotate(i / 5 * TAU); pen.beginPath(); pen.ellipse(0, -r * .82, r * (o.n === '迷迭香' || o.n === '艾草' ? .28 : .52), r * .84, 0, 0, TAU); pen.fill(); pen.restore(); } pen.fillStyle = 'rgba(120,88,44,.8)'; pen.beginPath(); pen.arc(0, 0, r * .28, 0, TAU); pen.fill(); } pen.restore(); pen.globalAlpha = 1; };
-  TEA.說.forEach(s => tell(s, '')); tell(null, undefined, () => { all.forEach((o, i) => soon(i * 70, () => o.b.classList.add('on'))); ask(); });
+  tell(TEA.說.slice(0, 2), ''); tell(TEA.說[2], ''); /* 客人要什麼味道，調的時候一直留在畫面上 */ tell(null, undefined, () => { speak([TEA.說[1]], TEA.教, []); all.forEach((o, i) => soon(i * 70, () => o.b.classList.add('on'))); ask(); }, '等');
   const me = {
     skip:() => { hero.茶 = '普通'; story.save(); go('大廳'); }, size, fit() { if (phase < 2) size(); },
     state:() => ({ phase, tries, lack, full, inside:inside.map(o => o.n), cup:cup(), jars:all.map(o => [o.n, o.x, o.y]) }),
@@ -4503,7 +4547,6 @@ const story = (() => {
 
 /* ───── 共用的小東西 ───── */
 /* 字還在一句一句說的時候，點一下就換下一句 */
-function rush() { if (busyTill > performance.now() + 80 && lines.length) { busyTill = performance.now() + 60; nextLine(); return true; } return hurry(); }
 /* 走過來的人：只有一個影子 */
 function shadow(n = 'p1') {
   const el = new Image(); el.src = prop(n); el.alt = ''; el.draggable = false; el.className = 'who'; el.style.opacity = 0; el.style.filter = 'brightness(.42)'; cast.append(el);
@@ -4570,17 +4613,20 @@ acts.動手 = () => {
   const start = () => { phase = 1; idle = 0; hint(D.how); };
   const before = val(mine.say) || []; before.forEach(s => tell(s, '')); if (before.length) tell(null, undefined, start); else soon(260, start);
   function won() {
-    if (phase > 1) return; phase = 2; p = 1; me.skip = null; ease.hidden = true; ease.classList.remove('on'); moved(); ghost.className = ''; if (hand.touch || !hand.down) hand.down = false; lines.length = 0; busyTill = 0; rest = performance.now();
+    if (phase > 1) return; phase = 2; p = 1; me.skip = null; ease.hidden = true; ease.classList.remove('on'); moved(); ghost.className = ''; if (hand.touch || !hand.down) hand.down = false; const till = busyTill, from = saidAt, early = before.length && !seen(); clearLines(); rest = performance.now();
     if (gift) { gift.style.opacity = 1; au.catch(); } if (way === '拉') au.catch(); if (D.clear) au.step(true, 0); if (way === '遞') { au.wood(.6); if (thing.el) thing.el.classList.add('gone'); }
     if (D.sound === 'clink') au.clink(); if (D.down) au.stop('machine');
-    if (D.face) hero.臉 = face[0]; story.did(mine); speak(val(mine.after) || [], val(mine.ask) || '', val(mine.picks));
+    if (D.face) hero.臉 = face[0]; story.did(mine);
+    const after = () => speak(val(mine.after) || [], val(mine.ask) || '', val(mine.picks));
+    /* 手太快，前面那句還沒看完：字先留著，點一下才換（小麻糬 12/28：「字都沒看完」） */
+    if (early) { hint(''); unread = true; busyTill = till; saidAt = from; tell(null, undefined, after, '等'); } else after();
   }
   if (D.down) au.loop('machine', { f:320, vol:.12, hum:61 });
   const me = {
     skip:won, walks:false, state:() => ({ way, phase, p, goal:goal(), thing:[thing.x, thing.y] }),
     size() { thing.set = 0; }, fit() {},
     down(e) {
-      if (phase === 0) { rush(); return; } if (phase === 2) { hurry(); return; } moved();
+      if (phase !== 1) { rush(); return; } moved();
       if (way === '敲') { taps++; tug = 1; p = taps / times; if (D.sound !== 'clink') au[D.sound || 'wood'](.7); else au.clink(); ripples.push({ x:hand.x, y:hand.y, r:0, a:.8 }); if (taps >= times) soon(260, won); }
       if (way === '拉') me.from = hand.y; if (way === '遞') { thing.held = 1; }
     },
@@ -4660,15 +4706,15 @@ acts.動手 = () => {
 acts.抓碎片 = () => {
   story.begin(); let held = null, got = null, p = 0, ready2 = false, miss = 0; const names = Object.keys(SHARD.片);
   const all = names.map((n, i) => { const b = make('shard', spotBox, '', 'button'); b.type = 'button'; b.dataset.grab = n; b.dataset.id = n; make('shard-light', b, '', 'i'); if (SHARD.圖 && SHARD.圖[n]) { const im = make('', b, '', 'img'); im.src = prop(SHARD.圖[n]); im.alt = ''; im.draggable = false; b.classList.add('drawn'); } make('', b, SHARD.片[n][0], 'span'); b.addEventListener('click', e => { e.stopPropagation(); if (!e.detail && ready2 && !got) take(o); }); const o = { n, b, i, x:0, y:0, s:rnd(0, 9), r:rnd(.8, 1.2) }; return o; });
-  SHARD.說.forEach(s => tell(s, '')); tell(null, SHARD.教, () => { ready2 = true; me.skip = () => take(all[1]); ease.hidden = false; all.forEach((o, i) => soon(i * 260, () => o.b.classList.add('on'))); });
+  SHARD.說.forEach(s => tell(s, '')); tell(null, SHARD.教, () => { ready2 = true; me.skip = () => take(all[1]); ease.hidden = false; all.forEach((o, i) => soon(i * 260, () => o.b.classList.add('on'))); }, '等'); /* 「轉瞬即逝」那句看完、點一下，記憶才飄出來；字還留著 */
   function take(o) {
-    if (got) return; got = o; held = null; hero.碎片 = o.n; story.save(); me.skip = null; ease.hidden = true; ghost.className = ''; au.catch(); all.forEach(q => q.b.classList.add(q === o ? 'taken' : 'leave')); hand.down = false; busyTill = 0; lines.length = 0;
-    tell(SHARD.片[o.n][1], ''); tell(SHARD.名, '', () => { au.horn(.4); soon(1500, () => { me.done = true; speak([SHARD.片[o.n][1], SHARD.名], '', [['往前走', '', '上岸']]); }); });
+    if (got) return; got = o; held = null; hero.碎片 = o.n; story.save(); me.skip = null; ease.hidden = true; ghost.className = ''; au.catch(); all.forEach(q => q.b.classList.add(q === o ? 'taken' : 'leave')); hand.down = false; clearLines();
+    me.done = true; soon(900, () => au.horn(.4)); speak([SHARD.片[o.n][1], SHARD.名], '', [['往前走', '', '上岸']]);
   }
   const me = {
     skip:null, state:() => ({ ready:ready2, got:got && got.n, all:all.map(o => [o.n, o.x, o.y]) }),
     down(e, grab) { if (got || !ready2) { rush(); return; } const o = grab && all.find(q => q.n === grab.dataset.grab); if (o) { held = o; p = 0; moved(); au.breath(); } },
-    up() { if (held && !got) { held = null; p = 0; hint(SHARD.滑); if (++miss > 2) ease.classList.add('on'); } },
+    up() { if (held && !got) { held = null; p = 0; hint([SHARD.滑, SHARD.教].join('。')); /* 滑掉了，玩法也要還在 */ if (++miss > 2) ease.classList.add('on'); } },
     frame(dt, t) {
       const top = roof(), low = Math.max(top + 190, (words.offsetTop || H * .74) - 10), mid = (top + low) / 2, wide = tall() ? W * .25 : Math.min(W * .22, 300), size2 = clamp(Math.min(tall() ? W * .4 : W * .2, (low - top) / (tall() ? 2.15 : 1.25)), 92, 250);
       for (const o of all) {
@@ -4695,7 +4741,7 @@ acts.撿面具 = () => {
   function pick(m) {
     if (m.gone || over) return; m.gone = true; phase = 2; moved(); ghost.className = ''; pickBox.textContent = ''; pickBox.classList.remove('on'); hint(''); au.splash(m.side * .3); hero[m.id] = got[m.id] = 1; story.save(); m.b.classList.add('up'); size();
     if (m.id === '亮') soon(950, () => { m.b.classList.add('on-face'); soon(420, () => { veil = { kind:'紫杉', y:.5, ty:0, dx:0, dy:0, jx:0, jy:0 }; au.wood(.6); apart = .001; m.b.remove(); }); }); else soon(3200, () => m.b.classList.add('tuck'));
-    const say = PUDDLE[m.id][1]; busyTill = 0; soon(m.id === '亮' ? 1700 : 900, () => { say.forEach(s => tell(s, '')); tell(null, undefined, () => { if (got.舊 && got.亮) leave(); else ask(); }); });
+    const say = PUDDLE[m.id][1]; clearLines(); soon(m.id === '亮' ? 1700 : 900, () => { tell(say, ''); tell(null, undefined, () => { if (got.舊 && got.亮) leave(); else ask(); }); });
   }
   function leave() {
     if (over) return; over = true; phase = 3; me.skip = null; ease.hidden = true; me.done = true; ghost.className = ''; masks.forEach(m => { if (!m.gone) m.b.classList.add('leave'); });
@@ -4726,8 +4772,8 @@ acts.撿面具 = () => {
 acts.有錢人 = () => {
   let lamp = 0, came = 0, goal = 0, phase = 0, foot = 0; const mine = step, man = shadow(), umb = new Image(); umb.src = prop('night_umbrella'); umb.alt = ''; umb.draggable = false; umb.className = 'umb'; cast.append(umb); let fly = 0;
   const say = [...RICH.說, ...(hero.亮 ? [RICH.認] : [])]; au.loop('car', { f:210, vol:.14, hum:52 });
-  tell(say[0], '', () => { goal = .34; soon(1900, () => { au.brake(); au.stop('car'); }); }); tell(say[1], '', () => { fly = .001; au.catch(); }); tell(say[2], '', () => { soon(300, () => { au.thud(.8); au.splash(.1); const a = scr(.508, .72); for (let i = 0; i < 4; i++) ripples.push({ x:a.x + i * 6, y:a.y, r:-i * 26, a:1 }); }); }); tell(say[3], '', () => { goal = 1; }); if (say[4]) tell(say[4], '');
-  tell(null, undefined, () => { phase = 1; me.done = true; speak(say.slice(3), val(mine.ask), val(mine.picks)); });
+  tell(say[0], '', () => { goal = .34; soon(1900, () => { au.brake(); au.stop('car'); }); }); tell(say[1], '', () => { fly = .001; au.catch(); }); tell(say[2], '', () => { soon(300, () => { au.thud(.8); au.splash(.1); const a = scr(.508, .72); for (let i = 0; i < 4; i++) ripples.push({ x:a.x + i * 6, y:a.y, r:-i * 26, a:1 }); }); }); 
+  tell(null, undefined, () => { goal = 1; phase = 1; me.done = true; speak(say.slice(3), val(mine.ask), val(mine.picks)); }, '等');
   const me = {
     skip:null, state:() => ({ phase, came }), down() { if (!phase) rush(); else hurry(); }, key(k, on) { if (k === ' ' && on && !phase) { rush(); return true; } },
     frame(dt) {
@@ -4746,13 +4792,13 @@ acts.有錢人 = () => {
 /* ───── 在巴士上、在大廳裡：字一句一句說，點一下就換下一句 ───── */
 function talk(view, extra = {}) {
   const mine = step, say = val(mine.say), many = say.length, keep3 = say.slice(-2); let phase = 0;
-  if (many <= 2) soon(60, last2); else { say.slice(0, -2).forEach(s => tell(s, '')); tell(null, undefined, last2); }
+  if (many <= 2) soon(60, last2); else { say.slice(0, -2).forEach(s => tell(s, '')); tell(null, undefined, last2, '等'); }
   function last2() { phase = 1; me.done = true; if (mine.停) { me.stop = true; au.brake(); soon(900, () => au.stop('bus')); } speak(keep3, val(mine.ask) || '', val(mine.picks)); }
   const me = { skip:null, stop:false, state:() => ({ phase }), down() { phase ? hurry() : rush(); }, key(k, on) { if (k === ' ' && on) { phase ? hurry() : rush(); return true; } }, ...extra }; view(me); return me;
 }
 acts.說話 = () => talk(me => {});
 acts.車上 = () => { au.loop('bus', { f:150, vol:.16, hum:47 }); return talk(me => { me.under = (dt, t) => rideView(dt, t, me.stop); }); };
-acts.大廳 = () => { let lit = step.走廊 ? .55 : 0; return talk(me => { me.over = (dt, t) => { lit = Math.min(1, lit + dt / 7); hallView(lit); }; }); };
+acts.大廳 = () => { let lit = step.走廊 ? 1 : 0; return talk(me => { me.over = (dt, t) => { lit = Math.min(1, lit + dt / 7); hallView(lit); }; }); };
 
 /* ───── 往沒有貓頭鷹路燈的那一邊走 ─────
    一邊的貓頭鷹路燈亮著、照著路；另一邊的燈沒亮。走對兩次就到。走錯會退回同一個路口，燈不會換邊；
@@ -4809,12 +4855,12 @@ acts.寫名字 = () => {
 };
 /* ───── 做過的事，一件一件放給他看；然後才說他是誰 ───── */
 acts.回想 = () => {
-  const list = hero.順.map(k => hero.句[k]).filter(Boolean), box = make('recall', spotBox), end = story.ending(), who = story.who(); let n = -1, wait = 0, phase = 0; hero.終 = '完'; hero.完 = 1; hero.得 = end; hero.是 = who; story.save(); if (trip.mode !== 'free') Object.assign(trip, { mode:'free', order:[], at:0 }); keep(); paintTrip();
+  const list = hero.順.map(k => hero.句[k]).filter(Boolean), box = make('recall', spotBox), end = story.ending(), who = story.who(); let n = -1, phase = 0; hero.終 = '完'; hero.完 = 1; hero.得 = end; hero.是 = who; story.save(); if (trip.mode !== 'free') Object.assign(trip, { mode:'free', order:[], at:0 }); keep(); paintTrip();
   make('recall-name', box, hero.名, 'b'); const line = make('recall-line', box, '', 'p');
-  function next() { if (phase) return; n++; if (n >= list.length) { finale(); return; } line.classList.remove('on'); soon(n ? 420 : 60, () => { line.textContent = ''; lay(line, list[n]); line.classList.add('on'); au.tap(rnd(-.4, .4)); }); wait = 1.5 + list[n].length * .1; }
-  function finale() { phase = 1; line.classList.remove('on'); soon(700, () => { line.textContent = ''; lay(line, WHO[who]()); line.classList.add('on'); au.bells(.5); }); soon(5200, () => { phase = 2; line.classList.remove('on'); box.classList.add('last'); soon(500, () => { line.textContent = end; line.classList.add('on', 'title'); }); want.dark = .4; me.done = true; soon(1500, () => speak([...ENDING[end], STORYSAY.結束], '', [[STORYSAY.回, '', () => toMap()], [STORYSAY.再, '', () => { close(true); again.click(); }]])); }); }
+  function next() { if (phase) return; n++; if (n >= list.length) { finale(); return; } line.classList.remove('on'); soon(n ? 420 : 60, () => { line.textContent = ''; lay(line, list[n]); line.classList.add('on'); au.tap(rnd(-.4, .4)); }); wait4(list[n]); tell(null, undefined, next, '等'); }
+  function finale() { phase = 1; line.classList.remove('on'); soon(700, () => { line.textContent = ''; lay(line, WHO[who]()); line.classList.add('on'); au.bells(.5); }); wait4(WHO[who]()); saidAt += 700; tell(null, undefined, () => { phase = 2; line.classList.remove('on'); box.classList.add('last'); soon(500, () => { line.textContent = end; line.classList.add('on', 'title'); }); want.dark = .4; me.done = true; soon(1500, () => speak([...ENDING[end], STORYSAY.結束], '', [[STORYSAY.回, '', () => toMap()], [STORYSAY.再, '', () => { close(true); again.click(); }]])); }, '等'); }
   soon(900, next);
-  const me = { skip:null, state:() => ({ phase, n, all:list.length, end, who }), down() { if (!phase && n >= 0) wait = 0; else hurry(); }, key(k, on) { if (k === ' ' && on) { me.down(); return true; } }, frame(dt) { if (!phase && n >= 0) { wait -= dt; if (wait < 0) next(); } } };
+  const me = { skip:null, state:() => ({ phase, n, all:list.length, end, who }), down() { rush(); }, key(k, on) { if (k === ' ' && on) { me.down(); return true; } }, frame() {} };
   return me;
 };
 
@@ -4822,7 +4868,7 @@ acts.回想 = () => {
 const call2 = document.createElement('button'); call2.id = 'trip-end'; call2.type = 'button'; call2.textContent = STORYSAY.終; $('map-title').append(call2); call2.hidden = true; storyOn = true;
 call2.addEventListener('click', e => { e.stopPropagation(); if (here || trip.moving) return; closeZone(); open('藥草浴'); });
 paintTrip();
-addEventListener('keydown', e => { if (act && act.key && !(e.key === ' ' && e.target.closest && e.target.closest('button') && e.target.id !== 'place-back') && act.key(e.key, true)) e.preventDefault(); });
+addEventListener('keydown', e => { if (act && here && (e.key === ' ' || e.key === 'Enter') && !(e.target.closest && e.target.closest('button,input')) && skim()) { e.preventDefault(); return; } if (act && act.key && !(e.key === ' ' && e.target.closest && e.target.closest('button') && e.target.id !== 'place-back') && act.key(e.key, true)) e.preventDefault(); });
 addEventListener('keyup', e => { if (act && act.key) act.key(e.key, false); });
 /* ▲引擎 */
 })();
@@ -5153,19 +5199,19 @@ function lay() {
   add('p', SAY.說);
   for (const kind of ['短句', '地理', '鑑定', '羊皮']) {
     const mine = CARDS.filter(c => c[1] === kind); if (!mine.length) continue; add('h3', SAY[kind]); const row = add('div', '', all); row.className = 'cards-row';
-    for (const c of mine) { const b = add('button', '', row), i = new Image(); b.type = 'button'; b.dataset.card = c[0]; b.setAttribute('aria-label', label(c)); i.loading = 'lazy'; i.width = 432; i.height = 540; i.alt = ''; i.src = `cards/${c[0]}.webp`; b.append(i); b.addEventListener('click', () => { list = mine; at = mine.indexOf(c); show(); }); }
+    for (const c of mine) { const b = add('button', '', row), i = new Image(); b.type = 'button'; b.dataset.card = c[0]; b.setAttribute('aria-label', label(c)); i.loading = 'lazy'; i.width = 432; i.height = 540; i.alt = ''; i.src = `cards/${c[0]}.webp?v=57b43a52`; b.append(i); b.addEventListener('click', () => { list = mine; at = mine.indexOf(c); show(); }); }
   }
 }
 function show() {
   const c = list[at], name = c[0], n = ++turn; box.classList.remove('asking'); img.classList.remove('mist'); if (c[1] === '試魂') return showMine(c, n); box.classList.add('one'); blob = null; tell.textContent = finger ? SAY.長按 : '';
-  img.style.background = `#0b1418 url("cards/${name}.webp") center/cover`; img.src = `cards/${name}.jpg`; img.alt = label(c); act('last').hidden = act('next').hidden = list.length < 2;
-  fetch(`cards/${name}.jpg`).then(r => r.ok ? r.blob() : null).then(b => { if (list[at] === c) blob = b; }).catch(() => {}); /* 先拿好，按下去才能馬上存 */
+  img.style.background = `#0b1418 url("cards/${name}.webp?v=57b43a52") center/cover`; img.src = `cards/${name}.jpg?v=57b43a52`; img.alt = label(c); act('last').hidden = act('next').hidden = list.length < 2;
+  fetch(`cards/${name}.jpg?v=57b43a52`).then(r => r.ok ? r.blob() : null).then(b => { if (list[at] === c) blob = b; }).catch(() => {}); /* 先拿好，按下去才能馬上存 */
 }
 async function save() {
   const c = list[at], name = c[1] === '試魂' ? `靡獸國_${soul().say.名}_${c[2]}.jpg` : `靡獸國_${SAY[c[1]]}_${c[2]}_${c[0]}.jpg`, got = blob; if (!got && c[1] === '試魂') return;
   /* 手機：打開分享，選「儲存影像」就進相簿；電腦：直接下載 */
   if (finger && got && navigator.canShare) { const file = new File([got], name, { type:'image/jpeg' }); if (navigator.canShare({ files:[file] })) { try { await navigator.share({ files:[file] }); return; } catch (e) { if (e.name === 'AbortError') return; } } }
-  const a = document.createElement('a'); a.href = got ? URL.createObjectURL(got) : `cards/${c[0]}.jpg`; a.download = name; document.body.append(a); a.click(); a.remove(); if (got) setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+  const a = document.createElement('a'); a.href = got ? URL.createObjectURL(got) : `cards/${c[0]}.jpg?v=57b43a52`; a.download = name; document.body.append(a); a.click(); a.remove(); if (got) setTimeout(() => URL.revokeObjectURL(a.href), 8000);
   tell.textContent = finger ? SAY.長按 : SAY.好了;
 }
 function open() { back = document.activeElement; box.classList.add('open'); box.setAttribute('aria-hidden', 'false'); if (cur) cur.style.display = 'none'; }
