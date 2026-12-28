@@ -25,8 +25,8 @@ concurrency:
 
 jobs:
   exam:
-    if: inputs.what != '找原因'
-    name: ${{ matrix.computer }} ${{ matrix.browser }} ${{ matrix.screens }}
+    if: inputs.what != '找原因' && github.ref != 'refs/heads/main'
+    name: ${{ matrix.computer }} ${{ matrix.browser }} ${{ matrix.screens }} ${{ matrix.part }}
     runs-on: ${{ matrix.computer }}
     timeout-minutes: 40
     strategy:
@@ -35,9 +35,15 @@ jobs:
         computer: [windows-latest]
         # 小麻糬 12/28 晚上：先只考 Windows＋Chrome，其他都先停。要恢復：改回 [chrome, msedge, firefox]，下面蘋果那幾行的 # 拿掉
         browser: [chrome]
-        # 每台只考兩種螢幕，大家同時考（小麻糬 12/28：快轉＋多分幾台）。考的東西跟以前一樣多
-        screens: [phone-small phone-bar, phone phone-wide, tablet laptop, tablet-wide desktop]
-        # include:
+        # 三分鐘上線（小麻糬 12/28 說「妄想三分鐘」）：20 台同時考。手機一台考完一種；平板和電腦慢，一種拆四段給四台考
+        screens: [tablet, tablet-wide, laptop, desktop]
+        part: [1, 2, 3, 4]
+        include:
+          - { computer: windows-latest, browser: chrome, screens: phone-small, part: 0 }
+          - { computer: windows-latest, browser: chrome, screens: phone-bar, part: 0 }
+          - { computer: windows-latest, browser: chrome, screens: phone, part: 0 }
+          - { computer: windows-latest, browser: chrome, screens: phone-wide, part: 0 }
+        # 下面是先停掉的（要恢復就把 # 拿掉）
         #   # 新款蘋果電腦很難排到，等 15 分鐘排不到就會被取消（12/28 遇到兩台），所以少排幾台、一台多考幾種
         #   - { computer: macos-latest, browser: webkit, screens: phone-small phone-bar phone phone-wide }
         #   - { computer: macos-latest, browser: webkit, screens: tablet tablet-wide laptop desktop }
@@ -54,7 +60,7 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.13"
-      - run: pip install -q playwright==1.62.0 pillow selenium
+      - run: pip install -q --no-compile playwright==1.62.0 pillow ${{ matrix.browser != 'chrome' && 'selenium' || '' }}
       - name: 準備瀏覽器
         if: matrix.browser == 'firefox' || matrix.browser == 'webkit'
         run: playwright install ${{ matrix.browser }}
@@ -64,13 +70,43 @@ jobs:
       - name: 考試
         run: |
           bad=0
-          for b in ${{ matrix.browser }}; do python -W ignore .github/exam/exam.py $b ${{ matrix.screens }} || bad=1; done
+          for b in ${{ matrix.browser }}; do python -W ignore .github/exam/exam.py $b ${{ matrix.screens }} --part ${{ matrix.part || 0 }} || bad=1; done
           exit $bad
       - name: 留下考卷照片
         if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
           name: ${{ matrix.computer }}-${{ strategy.job-index }}
+          path: exam-result
+          retention-days: 14
+
+  # 上線以後的保險：平板和電腦從頭到尾連著考一次，不拆段（拆開考看不到「前面留下的東西影響後面」）
+  whole:
+    if: inputs.what != '找原因' && github.ref == 'refs/heads/main'
+    name: 連著考 ${{ matrix.screens }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        screens: [tablet, tablet-wide, laptop, desktop]
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -q --no-compile playwright==1.62.0 pillow
+      - name: 考試
+        run: python -W ignore .github/exam/exam.py chrome ${{ matrix.screens }}
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: whole-${{ matrix.screens }}
           path: exam-result
           retention-days: 14
 
@@ -102,7 +138,7 @@ jobs:
 
   publish:
     name: 考過了，換上新官網
-    needs: exam
+    needs: whole
     # 「考過才上線」的開關還沒打開：現在 main 一推就由 GitHub 直接上線。
     # 要打開：先把 Pages 的來源改成 GitHub Actions，再到倉庫的 Variables 新增 EXAM_GATE = on
     if: github.ref == 'refs/heads/main' && vars.EXAM_GATE == 'on'
