@@ -75,7 +75,9 @@ class Playwright:
         kind = {"chrome": "chromium", "msedge": "chromium"}.get(name, name)
         # GitHub 的 Windows 沒有顯示卡：用 Windows 自己的軟體畫法（warp），比瀏覽器內建的快很多，大螢幕才考得完
         warp = ["--use-angle=d3d11-warp"] if sys.platform == "win32" and os.environ.get("GITHUB_ACTIONS") else []
-        opts = {"channel": name, "args": ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", *warp]} if kind == "chromium" else {}
+        gpu = ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", *warp]
+        if warp and PART in (1, 2, 3): gpu = ["--disable-gpu"]   # 只有打鬥要立體畫面。假的顯示卡會把大螢幕的雨和霧塞爆，整個瀏覽器停十幾秒（12/28 量到）
+        opts = {"channel": name, "args": gpu} if kind == "chromium" else {}
         if kind == "firefox": opts = {"firefox_user_prefs": {"webgl.force-enabled": True, "webgl.disabled": False, "webgl.angle.force-warp": sys.platform == "win32", "webgl.disable-fail-if-major-performance-caveat": True}}  # 考場沒有顯示卡，讓它用軟體畫
         self.browser = getattr(self.pw, kind).launch(**opts)
         ctx = {"viewport": {"width": self.w, "height": self.h}, "has_touch": self.touch}
@@ -169,6 +171,7 @@ class Exam:
         while time.time() < end or real.time() < least:
             if self.b.run(js): return True
             real.sleep(0.15 if time.speed == 1 else 0.03)
+        if self.b.run(js): return True   # 考場卡住很久才醒來的時候，時間到了也要再看最後一眼
         self.bad.append(f"等不到：{what}"); raise TimeoutError(what)
 
     def photo(self, tag, quality=80, names=None):
