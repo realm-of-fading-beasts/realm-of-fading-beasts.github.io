@@ -34,12 +34,16 @@ jobs:
       matrix:
         computer: [windows-latest]
         browser: [chrome, msedge, firefox]
-        # 1920x1080 自己一台：考場沒有顯示卡，排在別的後面常常拍照等到逾時
-        screens: [phone-small phone-bar phone, phone-wide tablet, tablet-wide laptop, desktop]
+        # 每台只考兩種螢幕，大家同時考（小麻糬 12/28：快轉＋多分幾台）。考的東西跟以前一樣多
+        screens: [phone-small phone-bar, phone phone-wide, tablet laptop, tablet-wide desktop]
         include:
-          # 蘋果電腦名額少、要排隊，所以分散到三種機器。Safari 的核心考全部螢幕，其他考手機、平板、電腦各一種
-          - { computer: macos-latest, browser: webkit, screens: "" }
-          - { computer: macos-15, browser: safari iphone ipad, screens: "" }
+          # 蘋果電腦一次最多大約五台，多的要排隊。Safari 的核心考全部螢幕，其他考手機、平板、電腦各一種
+          - { computer: macos-latest, browser: webkit, screens: phone-small phone-bar phone }
+          - { computer: macos-latest, browser: webkit, screens: phone-wide tablet tablet-wide }
+          - { computer: macos-latest, browser: webkit, screens: laptop desktop }
+          - { computer: macos-15, browser: safari, screens: "" }
+          - { computer: macos-15, browser: iphone, screens: "" }
+          - { computer: macos-15, browser: ipad, screens: "" }
           - { computer: macos-15-intel, browser: chrome, screens: phone-bar tablet laptop }
           - { computer: macos-15-intel, browser: firefox, screens: phone-bar tablet laptop }
     defaults:
@@ -57,16 +61,11 @@ jobs:
         if: matrix.browser == 'firefox' || matrix.browser == 'webkit'
         run: playwright install ${{ matrix.browser }}
       - name: 準備真的 Safari
-        if: startsWith(matrix.browser, 'safari')
+        if: contains(fromJSON('["safari","iphone","ipad"]'), matrix.browser)
         run: sudo safaridriver --enable
       - name: 考試
         run: |
-          bad=0
-          case "${{ matrix.browser }}" in
-            safari*) for b in ${{ matrix.browser }}; do python -W ignore .github/exam/exam.py $b || bad=1; done ;;
-            *) python -W ignore .github/exam/exam.py ${{ matrix.browser }} ${{ matrix.screens }} || bad=1 ;;
-          esac
-          exit $bad
+          python -W ignore .github/exam/exam.py ${{ matrix.browser }} ${{ matrix.screens }}
       - name: 留下考卷照片
         if: always()
         uses: actions/upload-artifact@v7.0.2

@@ -1,10 +1,11 @@
 """靡獸國官網的小考：像客人一樣從第一頁走到遊戲，檢查每種瀏覽器、每種螢幕是不是長得一樣。
 
-用法：python exam.py 瀏覽器 [裝置…] [--url 網址] [--remember]
+用法：python exam.py 瀏覽器 [裝置…] [--url 網址] [--remember] [--speed 倍數]
 瀏覽器：chrome msedge firefox webkit（蘋果 Safari 的核心） safari（真的 Safari） iphone ipad（模擬器裡的 Safari）
+--speed：遊戲的時鐘走幾倍快（不寫＝8，1＝正常速度）。考的東西一樣；打鬥和闇島的警鈴永遠用正常速度
 --remember：把這次的樣子記成標準答案（只在 Chrome 上做）
 """
-import base64, functools, http.server, io, json, os, re, sys, threading, time
+import base64, functools, http.server, io, json, os, re, sys, threading, time as real
 from pathlib import Path
 from PIL import Image
 
@@ -19,6 +20,29 @@ DEVICES = {  # 名字: (寬, 高, 是不是用手指)
 }
 SPOT = 0.03      # 位置和大小，最多可以差螢幕的百分之三
 PICTURE = 14     # 遊戲畫面，平均每一點最多差多少（0 到 255）
+
+SPEED = 8        # 遊戲的時鐘走幾倍快
+
+
+class Clock:
+    """考卷裡說的「等幾秒」都是遊戲裡的秒數：遊戲快轉，考卷就跟著快轉"""
+    b = None; speed = 1
+
+    def set(self, k):
+        if self.b: self.speed = k; self.b.run("k => __speed(k)", k)
+
+    def time(self): return real.time() if not self.b else self.b.run("__V()")
+
+    def sleep(self, s):
+        if not self.b or self.speed == 1: return real.sleep(s)
+        start, end = self.time(), real.time() + s + 3
+        while self.time() - start < s and real.time() < end: real.sleep(.01)
+        if s < .7: return
+        drawn, end = self.b.run("__frames"), real.time() + 10   # 要拍照、量位置之前：真的畫過幾張、滑動都停了才算
+        while real.time() < end and (self.b.run("__frames") < drawn + 3 or self.b.run("s => __sliding(s)", s)): real.sleep(.02)
+
+
+time = Clock()
 
 BOXES = """names => { const o = {}; for (const [k, q] of Object.entries(names)) { const onlyText = q.startsWith('字 '), s = onlyText ? q.slice(2) : q, e = document.querySelector(s); if (!e) { o[k] = null; continue; }
   const r = document.createRange(); r.selectNodeContents(e); const b = !onlyText && e.matches('button,img,#ts-data,.blbl') ? e.getBoundingClientRect() : r.getBoundingClientRect();
@@ -120,16 +144,24 @@ class Exam:
         self.answer = json.loads(path.read_text(encoding="utf-8")) if path.exists() and not remember else {}
 
     def until(self, js, seconds, what):
-        end = time.time() + seconds
-        while time.time() < end:
+        end, least = time.time() + seconds, real.time() + min(seconds, 5)
+        while time.time() < end or real.time() < least:
             if self.b.run(js): return True
-            time.sleep(0.15)
+            real.sleep(0.15 if time.speed == 1 else 0.03)
         self.bad.append(f"等不到：{what}"); raise TimeoutError(what)
+
+    def photo(self, tag, quality=80, names=None):
+        """拍照的時候讓時鐘停住：考場沒有顯示卡，邊動邊拍會等不到。有 names 就在同一刻量位置"""
+        k = time.speed
+        if k != 1: time.set(0)
+        try: self.b.shot().save(OUT / f"{self.name}_{self.device}_{tag}.jpg", quality=quality); return names and self.b.run(BOXES, names)
+        finally:
+            if k != 1: time.set(k)
 
     def look(self, page, names, apart=(), same=None):
         """東西都在螢幕裡、沒有疊在一起、位置跟標準答案一樣（same：只有這幾樣要跟答案比，其他會跟著故事動）"""
-        self.b.shot().save(OUT / f"{self.name}_{self.device}_{page}.jpg", quality=85)
-        got = self.b.run(BOXES, names); w, h = got["size"]; box = got["boxes"]; self.seen[page] = got
+        self.until("!(document.getElementById('p3').getAnimations || (() => [])).call(document.getElementById('p3')).some(a => a.animationName === 'mapPeek' && a.playState === 'running')", 10, "地圖自己動一下的提示停下來")
+        got = self.photo(page, 85, names); w, h = got["size"]; box = got["boxes"]; self.seen[page] = got
         if got["scroll"] > w + 1: self.bad.append(f"{page}：畫面比螢幕寬")
         for k, r in box.items():
             if r is None or r[2] < 1: self.bad.append(f"{page}：找不到 {k}"); continue
@@ -216,7 +248,7 @@ class Exam:
         self.press('.offer.on[data-id="報紙"]', 40)
         for n, article in enumerate(("小角落", "文字", "日期")):
             self.until(f"""document.querySelector('.news.ready .news-leaf:not(.turn) .news-item[data-id="{article}"]') !== null""", 30, f"報紙第 {n + 1} 頁"); time.sleep(1.2)
-            b.shot().save(OUT / f"{self.name}_{self.device}_3d-news{n + 1}.jpg", quality=80)
+            self.photo(f"3d-news{n + 1}")
             self.press(f'.news-leaf:not(.turn) .news-item[data-id="{article}"]'); self.pick("收起報紙" if n == 2 else "翻到下一頁")
         self.walk(ON_MAP, "讀完報紙走到地圖"); time.sleep(1.5)
         if b.run("mishouTrip()")["mode"] != "free": self.bad.append("有鑰匙，應該可以自由走")
@@ -239,47 +271,25 @@ class Exam:
         self.walk(f"document.querySelector('{way}') !== null && !document.querySelector('#place-more.on')", f"{zone}可以往下走", stuck=45); time.sleep(1.4)
         self.look(f"6-{name}", {"回地圖": "#place-back", "話": "#place-say p", "往下走": f":is({way})"}, [("回地圖", "話"), ("話", "往下走"), ("回地圖", "往下走")], same=("回地圖",))
         if zone != "霏煙":   # 霏煙的森林只有一句話，說完就是回地圖
-            old = b.run(words); b.run(f"() => {{ document.querySelector('{way}').click(); return 1; }}")
+            old = b.run(words); b.run(f"() => {{ const again = [...document.querySelectorAll('#place-picks.on button')].find(x => x.textContent === '再走一次'); (again || document.querySelector('{way}')).click(); return 1; }}")   # 走太快、已經到最後一句的，就按「再走一次」
             fresh = f"({words}.length > 4 && {words} !== {json.dumps(old)})"
             self.walk(fresh, f"{zone}往下走以後的話", stuck=60)   # 按了要有反應；要點畫面就點，要用手玩的就按「繼續」
         time.sleep(1)
-        b.shot().save(OUT / f"{self.name}_{self.device}_7-{name}.jpg", quality=80)
+        self.photo(f"7-{name}")
         b.click("#place-back"); time.sleep(1.4)
         if b.run("document.querySelector('#place.open') !== null"): self.bad.append(f"{zone}：按回地圖沒有回去")
 
     def far(self, css):
         """闇島：按下去馬上警鈴大作、變黑、忘記，回到第一頁（小麻糬 12/28）"""
-        b = self.b; b.click(css); self.until("document.getElementById('border-warning').classList.contains('show')", 3, "按闇島，警鈴馬上響")
+        b = self.b; k = time.speed; time.set(1); b.click(css); self.until("document.getElementById('border-warning').classList.contains('show')", 3, "按闇島，警鈴馬上響"); time.set(k)
         if b.run("document.getElementById('textscape').classList.contains('open') || document.querySelector('#place.open') !== null"): self.bad.append("闇島：不應該打開介紹卡或走進去")
-        self.until("document.getElementById('border-warning').classList.contains('forgot')", 20, "闇島：變黑、忘記"); b.shot().save(OUT / f"{self.name}_{self.device}_12-andao.jpg", quality=80)
+        self.until("document.getElementById('border-warning').classList.contains('forgot')", 20, "闇島：變黑、忘記"); self.photo("12-andao")
         self.until("!document.getElementById('border-warning').classList.contains('show') && !document.getElementById('p3').classList.contains('in')", 40, "闇島：忘記以後離開地圖")
 
-    def take(self):
-        b = self.b; b.open(self.url); b.run(WATCH); time.sleep(1.5)
-        self.until("document.getElementById('beast-svg').naturalWidth > 0", 30, "第一頁的狼"); self.look("1-start", {"提示": "#hint1"})
-        b.click("#hint1"); self.until("document.getElementById('enter1').classList.contains('show')", 60, "踏入靡獸國的按鈕"); time.sleep(1.5)
-        self.look("2-legend", {"第一段": "#para0", "第二段": "#para1", "第三段": "#para2", "踏入": "#enter1", "踏入的字": "字 #enter1"}, [("第三段", "踏入的字"), ("第一段", "第二段"), ("第二段", "第三段")])
-        b.click("#enter1"); time.sleep(4.5)
-        self.look("3-city", {"按鈕": "#city-btn"})
-        self.night()
-        zones = {z: f'.hot[data-zone="{z}"]' for z in ("中泱", "遺窠", "霏煙", "衛霓", "汎托", "古奔", "霧桑", "闇島")}
-        self.look("4-map", {"標題": "#map-title .mt1", **zones})
-        self.notes.append(f"官網最久停 {b.run('Math.round(GAP)')} 毫秒")
-        self.cards()
-        card = {"地名": "#ts-name", "地形": "#ts-terrain", "引文": "#ts-quote", "比例": "#ts-data", "關閉": "#ts-close"}
-        PLACES = {"中泱": "zhongyang", "遺窠": "yike", "衛霓": "weini", "汎托": "fantuo", "古奔": "guben", "霧桑": "wusang", "霏煙": "feiyan"}
-        for z in PLACES:
-            if z == "闇島": continue   # 一按就警鈴，放到最後考
-            b.click(zones[z]); time.sleep(3 if z in ("中泱", "霏煙") else 2)
-            apart = [("地名", "標題"), ("標題", "關閉"), ("地形", "引文"), ("引文", "比例"), ("地名", "關閉")]; more = {"標題": "#map-title .mt1"}
-            if z == "霏煙": more |= {"走進去": "#place-door button", "守住": '#feiyan-door [data-way="開打"]', "從頭": '#feiyan-door [data-way="從頭"]'}; apart += [("守住", "比例"), ("從頭", "關閉"), ("守住", "標題"), ("守住", "引文"), ("守住", "從頭"), ("守住", "地名"), ("守住", "地形"), ("從頭", "地形")] + [("走進去", k) for k in ("守住", "從頭", "地名", "地形", "引文", "比例", "標題", "關閉")]   # 12/27 起，霏煙也走得進去
-            else:
-                more |= {"走進去": "#place-door button"}; apart += [("走進去", k) for k in ("地名", "地形", "引文", "比例", "標題", "關閉")]
-                if b.run("document.querySelector('#feiyan-door.show') !== null"): self.bad.append("別的地方也出現遊戲按鈕")
-            self.look(f"5-card-{PLACES[z]}", card | more, apart)
-            self.visit(z, PLACES[z])
-            if z != "霏煙": b.click("#ts-close"); time.sleep(1.2)
-        # 走進遊戲
+    def fight(self):
+        """走進遊戲，出一招，再回地圖"""
+        b = self.b
+        time.set(1)   # 打鬥照正常速度
         b.click('#feiyan-door [data-way="開打"]'); self.until("window.mishouSeconds", 150, "遊戲開打"); time.sleep(2)
         self.notes.append(f"按下到開打 {b.run('mishouSeconds'):.1f} 秒")
         now = self.game_picture("8-fight")
@@ -295,8 +305,42 @@ class Exam:
         b.run(nap, True); time.sleep(.5)
         self.look("10-in-game", {"回地圖": "#game-back"})
         b.run(nap, False)
-        b.click("#game-back"); time.sleep(1.5)
+        b.click("#game-back"); time.set(SPEED if time.b else 1); time.sleep(1.5)
         if b.run("document.querySelector('#game-room.open') !== null"): self.bad.append("按回地圖沒有回去")
+
+    def take(self):
+        b = self.b; b.open(self.url); b.run(WATCH)
+        if b.run("typeof __speed === 'function'"): time.b = b; time.set(SPEED)
+        time.sleep(1.5)
+        self.until("document.getElementById('beast-svg').naturalWidth > 0", 30, "第一頁的狼"); self.look("1-start", {"提示": "#hint1"})
+        b.click("#hint1"); self.until("document.getElementById('enter1').classList.contains('show')", 60, "踏入靡獸國的按鈕"); time.sleep(1.5)
+        self.look("2-legend", {"第一段": "#para0", "第二段": "#para1", "第三段": "#para2", "踏入": "#enter1", "踏入的字": "字 #enter1"}, [("第三段", "踏入的字"), ("第一段", "第二段"), ("第二段", "第三段")])
+        b.click("#enter1"); time.sleep(4.5)
+        self.look("3-city", {"按鈕": "#city-btn"})
+        self.night()
+        zones = {z: f'.hot[data-zone="{z}"]' for z in ("中泱", "遺窠", "霏煙", "衛霓", "汎托", "古奔", "霧桑", "闇島")}
+        self.look("4-map", {"標題": "#map-title .mt1", **zones})
+        if time.speed == 1: self.notes.append(f"官網最久停 {b.run('Math.round(GAP)')} 毫秒")   # 快轉的時候量不準，不寫
+        self.cards()
+        card = {"地名": "#ts-name", "地形": "#ts-terrain", "引文": "#ts-quote", "比例": "#ts-data", "關閉": "#ts-close"}
+        PLACES = {"中泱": "zhongyang", "遺窠": "yike", "衛霓": "weini", "汎托": "fantuo", "古奔": "guben", "霧桑": "wusang", "霏煙": "feiyan"}
+        for z in PLACES:
+            if z == "闇島": continue   # 一按就警鈴，放到最後考
+            b.click(zones[z]); time.sleep(3 if z in ("中泱", "霏煙") else 2)
+            apart = [("地名", "標題"), ("標題", "關閉"), ("地形", "引文"), ("引文", "比例"), ("地名", "關閉")]; more = {"標題": "#map-title .mt1"}
+            if z == "霏煙": more |= {"走進去": "#place-door button", "守住": '#feiyan-door [data-way="開打"]', "從頭": '#feiyan-door [data-way="從頭"]'}; apart += [("守住", "比例"), ("從頭", "關閉"), ("守住", "標題"), ("守住", "引文"), ("守住", "從頭"), ("守住", "地名"), ("守住", "地形"), ("從頭", "地形")] + [("走進去", k) for k in ("守住", "從頭", "地名", "地形", "引文", "比例", "標題", "關閉")]   # 12/27 起，霏煙也走得進去
+            else:
+                more |= {"走進去": "#place-door button"}; apart += [("走進去", k) for k in ("地名", "地形", "引文", "比例", "標題", "關閉")]
+                if b.run("document.querySelector('#feiyan-door.show') !== null"): self.bad.append("別的地方也出現遊戲按鈕")
+            self.look(f"5-card-{PLACES[z]}", card | more, apart)
+            self.visit(z, PLACES[z])
+            if z != "霏煙": b.click("#ts-close"); time.sleep(1.2)
+        try: self.fight()
+        except Exception as e:
+            # 雲端的真 Safari、假 iPhone、假 iPad 沒有顯示卡，連空白的遊戲都打不開（12/26 用 probe.py 對照過）。照樣算沒過，但後面的繼續考
+            if not isinstance(b, RealSafari): raise
+            self.bad.append(f"打鬥沒有考到（這台考場打不開立體畫面）：{type(e).__name__} {str(e)[:120]}")
+            b.run("() => { document.querySelector('#game-back').click(); return 1; }"); time.set(SPEED if time.b else 1); time.sleep(1.5)
         b.click("#ts-close"); time.sleep(1.2)
         self.look("11-back", {"標題": "#map-title .mt1", **zones})
         self.far(zones["闇島"])
@@ -304,9 +348,10 @@ class Exam:
 
     def go(self):
         try: self.take()
-        except Exception as e: self.bad.append(f"考到一半停了：{type(e).__name__} {str(e)[:200]}"); self.bad += [f"程式錯誤：{x[:200]}" for x in self.b.errors[:5]]
-        try: self.b.shot().save(OUT / f"{self.name}_{self.device}_last.jpg", quality=85)
+        except Exception as e: self.bad.append(f"考到一半停了：{type(e).__name__} {re.sub(chr(10) + ' *', ' ', str(e))[:900]}"); self.bad += [f"程式錯誤：{x[:200]}" for x in self.b.errors[:5]]
+        try: self.photo("last", 85)
         except Exception: pass
+        time.b = None; time.speed = 1
         try: self.b.close()
         except Exception: pass
         (OUT / f"{self.name}_{self.device}.json").write_text(json.dumps(self.seen, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -324,6 +369,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         if self.path.split("?")[0] not in ("/", "/index.html"): return super().do_GET()
         # 真的 Safari 不會告訴我們開頁時的錯，所以在最前面放一個小本子記下來
         catch = "<script>window.ERR=[];addEventListener('error',e=>ERR.push(e.message+' 第'+e.lineno+'行 '+(e.error&&e.error.stack||'').slice(0,300)))</script>"
+        if SPEED != 1: catch += "<script>" + (HERE / "clock.js").read_text(encoding="utf-8") + "</script>"
         page = (SITE / "index.html").read_text(encoding="utf-8").replace("<head>", "<head>" + catch, 1).encode("utf-8")
         self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(page))); self.end_headers(); self.wfile.write(page)
 
@@ -331,11 +377,13 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     args = sys.argv[1:]; remember = "--remember" in args; url = args[args.index("--url") + 1] if "--url" in args else None
+    if "--speed" in args: i = args.index("--speed"); SPEED = int(args[i + 1]); del args[i:i + 2]
     plain = [a for a in args if not a.startswith("--") and a != url]
     OUT.mkdir(exist_ok=True); ANSWER.mkdir(exist_ok=True)
     if not url:
         s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(SITE)))
         threading.Thread(target=s.serve_forever, daemon=True).start(); url = f"http://localhost:{s.server_address[1]}/"
     devices = plain[1:] or (["laptop"] if plain[0] in ("safari", "iphone", "ipad") else list(DEVICES))
-    ok = [Exam(plain[0], d, url, remember).go() for d in devices]
+    ok = []
+    for d in devices: t = real.time(); ok.append(Exam(plain[0], d, url, remember).go()); print(f"    {d}：{(real.time() - t) / 60:.1f} 分鐘", flush=True)
     print(f"{sum(ok)} / {len(ok)} 通過"); sys.exit(0 if all(ok) else 1)
