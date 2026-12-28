@@ -144,7 +144,7 @@ class Exam:
         self.answer = json.loads(path.read_text(encoding="utf-8")) if path.exists() and not remember else {}
 
     def until(self, js, seconds, what):
-        end, least = time.time() + seconds, real.time() + min(seconds, 5)
+        end, least = time.time() + seconds, real.time() + min(seconds, 20)   # 考場的電腦有快有慢：遊戲裡和真的時間都過了才算等太久
         while time.time() < end or real.time() < least:
             if self.b.run(js): return True
             real.sleep(0.15 if time.speed == 1 else 0.03)
@@ -214,12 +214,12 @@ class Exam:
     def walk(self, goal, what, like=(), stuck=60, seconds=420):
         """像玩家一樣往下走，走到 goal 為止：有字就點畫面看下一句，有選擇就選（like 裡的優先），要動手又不會動的就按「繼續」。
         同一個畫面停太久就是卡住了，不會一直等"""
-        b = self.b; last = None; since = idle = time.time(); end = since + seconds
-        while time.time() < end:
+        b = self.b; last = None; since = idle = time.time(); began = moved = real.time()
+        while real.time() - began < seconds:
             if b.run(goal): return
             t = b.run(self.NOW); key = (t["say"], tuple(t["picks"]))
-            if key != last: last = key; since = idle = time.time()
-            if time.time() - since > stuck: break
+            if key != last: last = key; since = idle = time.time(); moved = real.time()
+            if time.time() - since > stuck and real.time() - moved > 20: break   # 遊戲裡停了 60 秒，真的也停了 20 秒，才算卡住
             can = [x for x in t["picks"] if not any(n in x for n in self.NOT)]
             if t["more"]: w, h = b.run("[innerWidth, innerHeight]"); b.point(w * .5, h * .3); idle = time.time()
             elif can:
@@ -362,7 +362,14 @@ class Exam:
         return not self.bad
 
 
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 128   # 原本只讓 5 個人排隊，圖一次來太多就「連不到」
+
+    def handle_error(self, *a): pass   # 瀏覽器自己先掛斷的，不用印
+
+
 class Quiet(http.server.SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"   # 同一條線可以一直用，不用每張圖都重新連
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".wasm": "application/wasm", ".js": "text/javascript", ".webp": "image/webp"}
     def log_message(self, *a): pass
     def do_GET(self):
@@ -381,7 +388,7 @@ if __name__ == "__main__":
     plain = [a for a in args if not a.startswith("--") and a != url]
     OUT.mkdir(exist_ok=True); ANSWER.mkdir(exist_ok=True)
     if not url:
-        s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(SITE)))
+        s = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=str(SITE)))
         threading.Thread(target=s.serve_forever, daemon=True).start(); url = f"http://localhost:{s.server_address[1]}/"
     devices = plain[1:] or (["laptop"] if plain[0] in ("safari", "iphone", "ipad") else list(DEVICES))
     ok = []
