@@ -9,11 +9,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=1">
 <link rel="shortcut icon" type="image/png" href="assets/favicon-32x32.png?v=1">
 <meta name="theme-color" content="#020307">
-<link rel="preload" href="hands/NotoSerifTC-hands.woff2?v=7211ce5f" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="hands/NotoSerifTC-hands.woff2?v=2a196ec5" as="font" type="font/woff2" crossorigin>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 /* 只包官網用到的字。改了官網的字，要重做這個字型檔（做官網字型.py） */
-@font-face{font-family:'Noto Serif TC';src:url('hands/NotoSerifTC-hands.woff2?v=7211ce5f') format('woff2');font-weight:300 500;font-display:swap}
+@font-face{font-family:'Noto Serif TC';src:url('hands/NotoSerifTC-hands.woff2?v=2a196ec5') format('woff2');font-weight:300 500;font-display:swap}
 @font-face{font-family:'Cormorant Garamond';src:url('assets/Cormorant-numbers.woff2') format('woff2');font-weight:300;font-display:swap}
 :root{
   --mist:rgba(205,225,235,.84);
@@ -2208,6 +2208,12 @@ html.on-story #feiyan-door{display:none!important}
 /* 玩法說明：要看得到才知道怎麼玩（小麻糬 2026-12-27：「完全不知道怎麼玩下去」） */
 #place.acting #place-ask{font-size:15.5px;letter-spacing:.1em;color:rgba(255,238,204,.96)}
 @media (min-width:1500px){#place.acting #place-ask{font-size:17px}}
+/* 忘記那句話下面的「點一下畫面，繼續」（12/29） */
+#bw-forgot{bottom:max(12vh,82px)}
+#bw-more{position:absolute;left:0;right:0;bottom:calc(max(12vh,82px) - 48px);text-align:center;font-size:14px;letter-spacing:.14em;color:rgba(255,226,170,.92);opacity:0;pointer-events:none;transition:opacity .6s}
+#bw-more::after{content:'';display:inline-block;width:7px;height:7px;margin:0 0 3px 11px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+#border-warning.wait #bw-more{opacity:1}#border-warning.wait{cursor:pointer}
+#border-warning.leave #bw-more{opacity:0}#border-warning.leave.forgot #bw-forgot{color:rgba(190,215,225,0);transition:color .6s ease}
 /* ───── 順一遍畫面（小麻糬 1225 晚上：適應性、互動性；毛玻璃只是舉例，適合的地方才做）─────
    原則：說話的字後面不放框（放了就變回對話框）。圖在字的後面慢慢失焦、變暗，字多就多一點、字少就少一點。
    玻璃只用在畫面裡的小標籤和按鈕。闇島是巨大的黑暗，什麼都不放。
@@ -3304,8 +3310,8 @@ acts.聽霧 = () => {
   function wake() { if (phase) return; phase = 1; moved(); sfxPlay('bird', SFX_VOL.bird * 2, .82); soon(260, () => { au.eyes(); owls = .01; sweep = 1; }); hint(''); const e = scr(...eye); pool.x = e.x; pool.y = e.y; soon(900, () => { if (seen()) clearLines(); /* 前一句還沒看完，就等玩家點一下 */ tell(step.say[1], '', () => { shot = shots.找[0]; soon(1500, next); }); }); }
   function next() { at++; age = stay = went = 0; phase = 2; shot = shots.找[at]; const s = spec[at]; if (s.sing) { au.stop('truck'); rainLoud(.12); voice = sing('eagle', { vol:.3, f:900, echo:.5, from:9.8 }); want.fog = .7; tell(s.lead, HOW.歌聲); } else tell(null, s.hint); }
   function reach() {
-    if (phase !== 2) return; phase = 3; const s = spec[at], q = target(); moved(); lit.push({ at:s.at, r:0, to:s.r }); sfxPlay('drop', SFX_VOL.drop * .5); want.fog = [.8, .72, .6][at]; if (seen()) clearLines(); soul.hear(s.name);
-    if (!s.sing) { tell(s.say, ''); if (spec[at + 1].sing) tell(null, undefined, next, '等'); else soon(900, next); return; }
+    if (phase !== 2) return; phase = 3; const s = spec[at], q = target(); moved(); lit.push({ at:s.at, r:0, to:s.r }); sfxPlay('drop', SFX_VOL.drop * .5); want.fog = [.8, .72, .6][at]; if (seen() && went > 40) clearLines(); /* 玩家沒有動、光自己走過去的，字要等玩家點才換 */ soul.hear(s.name);
+    if (!s.sing) { tell(s.say, ''); if (spec[at + 1].sing) tell(null, undefined, next, '等'); else tell(null, undefined, () => soon(900, next)); return; }
     shot = shots.人; if (voice) voice.to({ vol:.66, f:9000 }, 1);
     tell(s.say[0], ''); tell(null, undefined, choose, '等');
   }
@@ -3350,7 +3356,7 @@ acts.聽霧 = () => {
       for (const r of rings) { const q = scr(r.x, r.y), k = r.a / 2.4; pen.lineWidth = 1.7; for (let i = 0; i < 2; i++) { const rr = (full * (.02 + .15 * k) - i * 13) * K; if (rr <= 1) continue; pen.strokeStyle = `rgba(255,246,222,${(1 - k) * .42 * (i ? .5 : 1)})`; pen.beginPath(); pen.arc(q.x * K, q.y * K, rr, 0, TAU); pen.stroke(); } }
     },
     teach() { if (!phase) { const e = scr(...eye); return ['tap', e.x, e.y]; } if (phase === 2 && age > 5) { const q = target(); return ['tap', q.x, q.y]; } return ['', -99, -99]; },
-    skip() { if (!phase) wake(); else if (phase === 2) { const q = target(); hand.fresh = true; hand.x = q.x; hand.y = q.y; stay = 1; pool.x = q.x; pool.y = q.y; } } };
+    skip() { if (!phase) wake(); else if (phase === 2) { const q = target(); hand.fresh = true; hand.x = q.x; hand.y = q.y; stay = 1; went = 99; pool.x = q.x; pool.y = q.y; } } };
   /* 貓頭鷹眼睛到光圈的那一長束光 */
   function cone(e, a2, how) {
     const q = scr(...e), x = q.x * K, y = q.y * K, px = pool.x * K, py = pool.y * K, d = Math.hypot(px - x, py - y); if (d < 8) return; const nx = -(py - y) / d, ny = (px - x) / d, r = Math.max(air.width, air.height) * .13 * pool.k, r0 = 3 * K;
@@ -3710,14 +3716,32 @@ addEventListener('keydown', e => { if (here && e.key === 'Escape') close(); });
 if (/^(localhost|127\.)/.test(location.hostname)) window.mishouTest = { places:PLACES, go, at:() => act, hand, spots:() => spots.map(q => [q.x, q.y, q.found]), scr, lake, step:() => step, get hero() { return hero; }, get story() { return story; }, who:() => story.who(), end:() => story.ending(), open, get trip() { return trip; } };
 
 /* ───── 越過邊境：警鈴大作、失去記憶、回到第一頁（小麻糬原本的設計，闇島和手機都接到這裡） ───── */
+/* 「你已忘了自己為何而來。」留在畫面上，等玩家點一下才走。字先淡掉，下一段才出來，不會疊在一起（12/29） */
+let wakeTo = null; /* 醒來以後接到哪一幕；沒有就回第一頁 */
+{
+  const bw = $('border-warning'), warn0 = window.previewBorderWarning, m = document.createElement('div'); m.id = 'bw-more'; m.textContent = more.textContent; bw.append(m); let ready4 = false;
+  window.previewBorderWarning = () => {
+    if (bw.classList.contains('show')) return; wakeTo = null; ready4 = false; bw.classList.remove('leave', 'wait'); warn0();
+    setTimeout(() => { clearBorderWarningTimers(); bw.classList.add('forgot'); }, 3600); /* 原本會自己回第一頁，改成等玩家點 */
+    setTimeout(() => { ready4 = true; bw.classList.add('wait'); }, 5900);
+  };
+  const go4 = e => {
+    if (!bw.classList.contains('show')) return; e.stopPropagation(); if (e.type === 'keydown') { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); } if (!ready4) return; ready4 = false; bw.classList.add('leave');
+    setTimeout(() => {
+      if (wakeTo) open(wakeTo); else resetToStart();
+      setTimeout(() => { bw.classList.remove('show'); bw.setAttribute('aria-hidden', 'true'); }, wakeTo ? 500 : 0);
+      setTimeout(() => { bw.classList.remove('forgot', 'wait', 'leave'); $('bw-count').textContent = '3'; $('bw-count').classList.remove('thump'); }, 1900);
+    }, 700);
+  };
+  bw.addEventListener('click', go4); addEventListener('keydown', go4, true);
+}
 function alarm(far) { /* far＝在地圖上直接按了闇島 */
   if ($('border-warning').classList.contains('show')) return;
   let after = null;
   if (far || here && place.getAttribute('aria-label') === FAR) { if (far) window.mishouSoul.visit(FAR); if (story.on()) story.visited(FAR); if (stopNow() === FAR && (far || story.on())) { Object.assign(trip, { mode:'free', order:[], at:0, played:null }); keep(); setTimeout(paintTrip, 3700); } if (story.on()) after = story.due(); } /* 走到最後一站，在黑暗裡把一切都忘了：醒來的時候，有人牽著他的手 */
-  window.previewBorderWarning();
+  window.previewBorderWarning(); wakeTo = after;
   if (navigator.vibrate) navigator.vibrate([420, 160, 420, 160, 420, 160, 420, 160, 420, 160, 300]); /* 會震動的手機就跟著震 */
   setTimeout(() => { if (here) close(true); }, 3700); /* 畫面全黑的時候，悄悄離開闇島 */
-  if (after) setTimeout(() => { const bw = $('border-warning'); clearBorderWarningTimers(); open(after); setTimeout(() => { bw.classList.remove('show'); bw.setAttribute('aria-hidden', 'true'); }, 500); setTimeout(() => { bw.classList.remove('forgot'); $('bw-count').textContent = '3'; $('bw-count').classList.remove('thump'); }, 1900); }, 8000);
 }
 
 /* ───── 手機：把地圖往外拉，會看見國界外面是黑的。越拉，地名一個一個忘掉；拉過頭，警鈴大作 ───── */
@@ -4001,7 +4025,7 @@ road.id = 'trip-road'; road.setAttribute('aria-hidden', 'true'); bus.id = 'trip-
 $('map-title').append(stopLine, again); map3.append(road, bus, mapSay);
 const spotOf = z => { const b = hotOf(z); return [b.offsetLeft / map3.clientWidth * 100, b.offsetTop / map3.clientHeight * 100]; };
 function paintTrip(hold) {
-  const on = trip.mode === 'route', now3 = stopNow(); document.documentElement.classList.toggle('on-trip', on); again.hidden = !trip.mode; if (storyOn) { document.documentElement.classList.toggle('on-story', story.on() && !story.done('霏煙')); call2.hidden = !story.ready4(); }
+  const on = trip.mode === 'route', now3 = stopNow(); document.documentElement.classList.toggle('on-trip', on); again.hidden = !trip.mode; if (storyOn) { document.documentElement.classList.toggle('on-story', story.on() && !story.done('霏煙')); call2.hidden = !(story.ready4() || story.late()); }
   map3.querySelectorAll('.hot').forEach(b => { const n = trip.order.indexOf(b.dataset.zone), z = on ? (n < trip.at ? 'done' : n === trip.at && !hold ? 'now' : 'far') : ''; b.classList.remove('stop-done', 'stop-now', 'stop-far'); if (z) b.classList.add('stop-' + z); b.setAttribute('aria-disabled', z && z !== 'now' ? 'true' : 'false'); });
   stopLine.textContent = on ? `${TRIP.第幾站[trip.at]}・${now3}` : '';
   const line = on ? trip.order.slice(0, trip.at + (hold ? 0 : 1)).map(spotOf) : []; road.setAttribute('viewBox', '0 0 100 100'); road.setAttribute('preserveAspectRatio', 'none');
@@ -4022,9 +4046,11 @@ function ride(from, to2) {
 /* 這一站玩過了。離開的時候，巴士才往下一站開 */
 function playedStop() { if (here && !here.night && stopNow() === place.getAttribute('aria-label')) { trip.played = stopNow(); keep(); return true; } return false; }
 var storyOn; /* 故事那一段（8.js）準備好了沒 */
+let refused = ''; /* 玩家自己按「回地圖」離開的那一幕：不要馬上把他拉回去（12/29） */
 function leftStop() {
-  if (trip.mode === 'free') { paintTrip(); if (story.due()) setTimeout(story.resume, 1100); return; }
-  if (!trip.played || trip.played !== stopNow()) return; const was = trip.played; trip.played = null; trip.at++; closeZone();
+  const at = place.getAttribute('aria-label'), due = story.due(); if (story.late() && due === at) refused = at;
+  if (trip.mode === 'free') { paintTrip(); if (due && due !== at && due !== refused) setTimeout(story.resume, 1100); return; }
+  if (!trip.played || trip.played !== stopNow()) { if (trip.ride && !trip.moving && stopNow()) { const from = trip.ride; trip.ride = null; keep(); setTimeout(() => ride(from, stopNow()), 650); } return; } const was = trip.played; trip.played = null; trip.at++; closeZone();
   if (trip.at > 7) { Object.assign(trip, { mode:'free', order:[], at:0 }); keep(); paintTrip(); if (story.due()) setTimeout(story.resume, 1100); else setTimeout(() => sayMap(TRIP.走完, 14000), 700); return; }
   if (story.due()) { trip.ride = was; keep(); trip.moving = true; paintTrip(true); setTimeout(() => { trip.moving = false; story.resume(); }, 1100); return; }
   keep(); setTimeout(() => ride(was, stopNow()), 650);
@@ -4514,6 +4540,7 @@ const story = (() => {
     if (n >= (free ? 2 : 3) && !was('階梯')) return '階梯'; if (n >= (free ? 3 : 5) && !was('大石旁')) return '大石旁'; return null;
   }
   const ready4 = () => on() && !!hero.鑰匙 && seen() >= 4 && !due();
+  const late = () => on() && ['藥草浴', '大石前'].includes(due()); /* 八個地方都走完了，只剩最後這一段 */
   function saw(z) { if (!hero.看過.includes(z)) hero.看過.push(z); save(); }
   function visited(z) { if (on() && EIGHT.includes(z)) saw(z); }
   function backToMap() { close(true); birdStart(); setTimeout(resume, 650); }
@@ -4549,7 +4576,7 @@ const story = (() => {
     if (e.後) s.事件後 = { ...base, look:near2, say:e.後, picks:'完' };
   }
   const event = z => on() && EVENTS[z] && !done(z) ? EVENTS[z] : null;
-  return { save, begin, echo, who, short, ending, did, on, done, due, ready4, saw, visited, seen, resume, backToMap, leaveNight, leaveScene, leaveTemple, askMask, guilty, grip, father, battle, event, afterFight, harm, fighting:() => fighting };
+  return { save, begin, echo, who, short, ending, did, on, done, due, ready4, late, saw, visited, seen, resume, backToMap, leaveNight, leaveScene, leaveTemple, askMask, guilty, grip, father, battle, event, afterFight, harm, fighting:() => fighting };
 })();
 
 /* ───── 共用的小東西 ───── */
@@ -4873,7 +4900,7 @@ acts.回想 = () => {
 
 /* 地圖上：走過四個地方以後，隨時可以去找烏依雅 */
 const call2 = document.createElement('button'); call2.id = 'trip-end'; call2.type = 'button'; call2.textContent = STORYSAY.終; $('map-title').append(call2); call2.hidden = true; storyOn = true;
-call2.addEventListener('click', e => { e.stopPropagation(); if (here || trip.moving) return; closeZone(); open('藥草浴'); });
+call2.addEventListener('click', e => { e.stopPropagation(); if (here || trip.moving) return; closeZone(); open(story.late() ? story.due() : '藥草浴'); });
 paintTrip();
 addEventListener('keydown', e => { if (act && here && (e.key === ' ' || e.key === 'Enter') && !(e.target.closest && e.target.closest('button,input')) && skim()) { e.preventDefault(); return; } if (act && act.key && !(e.key === ' ' && e.target.closest && e.target.closest('button') && e.target.id !== 'place-back') && act.key(e.key, true)) e.preventDefault(); });
 addEventListener('keyup', e => { if (act && act.key) act.key(e.key, false); });

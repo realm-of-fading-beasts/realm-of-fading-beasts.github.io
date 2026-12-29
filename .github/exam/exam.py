@@ -314,6 +314,10 @@ class Exam:
         b = self.b; k = time.speed; time.set(1); b.click(css); self.until("document.getElementById('border-warning').classList.contains('show')", 3, "按闇島，警鈴馬上響"); time.set(k)
         if b.run("document.getElementById('textscape').classList.contains('open') || document.querySelector('#place.open') !== null"): self.bad.append("闇島：不應該打開介紹卡或走進去")
         self.until("document.getElementById('border-warning').classList.contains('forgot')", 20, "闇島：變黑、忘記"); self.photo("12-andao")
+        # 那句話要留著等玩家點（12/29 Claude Duet 回報：字太快不見、跟下一段疊在一起）。沒點以前不准自己走
+        self.until("getComputedStyle(document.getElementById('bw-more')).opacity > .5", 20, "闇島：出現「點一下畫面，繼續」"); time.sleep(5)
+        if b.run("!document.getElementById('border-warning').classList.contains('show')"): self.bad.append("闇島：忘記那句話還沒點就自己不見了")
+        b.click("#border-warning")
         self.until("!document.getElementById('border-warning').classList.contains('show') && !document.getElementById('p3').classList.contains('in')", 40, "闇島：忘記以後離開地圖")
 
     def fight(self):
