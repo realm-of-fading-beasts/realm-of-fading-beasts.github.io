@@ -2590,7 +2590,7 @@ door.id = 'place-door';
 door.innerHTML = '<button type="button"></button>';
 $('ts-quote').after(door);
 const picture = p => p.src || `assets/places/${p.pic}.webp`;
-const PROPS = ['p1', 'p2', 'p3', 'p4', 'crate', 'crate2', 'fish', 'owl', 'singer', 'mask_banyan', 'mask_yew'], prop = n => `hands/${({'mask_yew': 'mask_yew2', 'singer': 'singer2', 'news_owl': 'news2_owl', 'news_mask': 'news2_mask', 'news_dancers': 'news2_dancers', 'news_lantern': 'news2_lantern', 'hall_way': 'hall_way4', 'alley': 'alley2'})[n] || n}.webp`;
+const PROPS = ['p1', 'p2', 'p3', 'p4', 'crate', 'crate2', 'fish', 'owl', 'singer', 'mask_banyan', 'mask_yew'], prop = n => `hands/${({'mask_yew': 'mask_yew2', 'singer': 'singer2', 'news_owl': 'news2_owl', 'news_mask': 'news2_mask', 'news_dancers': 'news2_dancers', 'news_lantern': 'news2_lantern', 'hall_way': 'hall_way5', 'alley': 'alley2'})[n] || n}.webp`;
 /* 直接畫在畫布上的小圖（Codex 畫的）：拿到了才用，拿不到就用程式畫的頂著 */
 const ART = {}, art = n => { const i = ART[n] || (ART[n] = Object.assign(new Image(), { src:prop(n) })); return i.complete && i.naturalWidth ? i : null; };
 document.querySelectorAll('.hot').forEach(b => b.addEventListener('click', () => {
@@ -4362,11 +4362,11 @@ const GATE = {
 /* ───── 光丘獎：替客人調一壺茶。三種茶葉、七種花草（小說第三章）；聞＝碰一下會說的話 ───── */
 const TEA = {
   說:['走廊的桌上，擺著三種不同焙度的茶葉和七種花草。', '安睦言想喝的是：「淡雅一點的，但若有點苦味後能回甘就更好了。」', '年輕的製茶師忙不過來，要你照著他的話，替台下的客人也調一壺。'],
-  教:'一種茶葉，配上花草。碰一下聞一聞，再拖進杯子裡', 要:'淡雅、苦味、回甘，三樣都有了嗎？', 亮:'還缺的味道會發光，碰一下聞聞看', 有:'有', 缺:'沒有', 太重:'味道太重的是：', 放:'放進杯子裡', 倒水:'倒進熱水', 倒:'按住，慢慢地倒', 先茶:'先挑一種茶葉', 滿:'杯子裡已經放滿了',
+  教:'一種茶葉，配上花草。碰一下聞一聞，再拖進杯子裡', 要:'挑的都是味道淡一點的嗎？', 亮:'味道淡的會發光，碰一下聞聞看', 太重:'味道太重的是：', 放:'放進杯子裡', 倒水:'倒進熱水', 倒:'按住，慢慢地倒', 先茶:'先挑一種茶葉', 滿:'杯子裡已經放滿了',
   茶葉:{ 輕焙:'聞起來很淡，像清晨的霧。', 中焙:'聞起來像剛烘好的堅果。', 重焙:'聞起來很濃，像燒過的木頭。' },
   花草:{ 菊花:'淡淡的花香。', 艾草:'聞起來有一點苦。', 玫瑰:'香得蓋過了其他的味道。', 薄荷:'一股涼意衝進了鼻子。', 甘草:'放進嘴裡，過一會兒才覺得甜。', 桂花:'甜甜的香氣，很輕。', 迷迭香:'味道很重，像下過雨的松林。' },
-  好:['淡雅的香氣夾雜一絲苦味，吞下後在喉間又飄出一絲甘美。', '年輕的製茶師嚐了一口，對你點了點頭。'],
-  太濃:'你嚐了一口，味道太濃了，一點也不淡雅。', 不苦:'你嚐了一口，香氣很淡雅，卻少了一點苦味。', 不甘:'你嚐了一口，苦味一直留在舌頭上，沒有回甘。',
+  正好:'淡雅的香氣夾雜一絲苦味，吞下後在喉間又飄出一絲甘美。', 好:['淡雅的香氣，吞下後在喉間又飄出一絲甘美。', '年輕的製茶師嚐了一口，對你點了點頭。'],
+  太濃:'你嚐了一口，味道太濃了，一點也不淡雅。',
   再:'倒掉，重新調一壺', 就這:'就端這一壺', 端:'把茶端出去',
 };
 /* ▲伍航的故事 */
@@ -4443,6 +4443,7 @@ const sense = (() => {
 /* ───── 光丘獎：替客人調一壺茶。碰一下聞一聞，拖進杯子裡，再倒進熱水。調錯了可以重來，越錯提示越清楚 ───── */
 acts.調茶 = () => {
   let phase = 0, full = 0, stream = 0, tries = 0, held = null, sniffed = null, lack = '', shade = 0; const inside = [], TINT = { 輕焙:'#a9b08a', 中焙:'#9a7d55', 重焙:'#5d4331', 菊花:'#cfc6a0', 艾草:'#8a9a86', 玫瑰:'#a98a8c', 薄荷:'#9db5a4', 甘草:'#b99a6a', 桂花:'#c9ab6a', 迷迭香:'#8f95ac' };
+  const LIGHT = ['輕焙', '菊花', '艾草', '薄荷', '甘草', '桂花'];
   const names = [...Object.keys(TEA.茶葉), ...Object.keys(TEA.花草)], smell = n => TEA.茶葉[n] || TEA.花草[n];
   const all = names.map((n, i) => { const leaf = i < 3, b = make('jar', spotBox, '', 'button'); b.type = 'button'; b.dataset.grab = n; b.dataset.id = n; make('', b, n, 'span'); const o = { n, i, leaf, b, x:0, y:0, hx:0, hy:0, sx:0, sy:0, far:0, inCup:false, a:rnd(0, TAU), sink:0, fx:0, fy:0 }; b.addEventListener('click', e => { e.stopPropagation(); if (!e.detail && phase === 1) sniff(o); }); return o; });
   const cup = () => ({ x:W * .5, y:mix(roof(), low(), tall() ? .27 : W < 900 ? .5 : .42), r:Math.min(W * (tall() ? .17 : .13), (low() - roof()) * (tall() ? .16 : .27), 130) }), low = () => clamp((words.offsetTop || H * .72), roof() + 150, H * .78);
@@ -4464,16 +4465,15 @@ acts.調茶 = () => {
   function back(o) { o.inCup = false; o.b.classList.remove('in', 'near'); }
   function pour() { if (phase !== 1) return; phase = 2; buttons([]); hint(TEA.倒); all.forEach(o => { o.b.classList.toggle('dim', !o.inCup); o.b.classList.remove('call', 'near'); }); idle = 0; }
   function taste() {
-    phase = 3; hand.down = false; au.stop('pour'); tries++; all.forEach(o => o.b.classList.remove('on')); const has = n => inside.some(o => o.n === n), strong = !has('輕焙') || has('玫瑰') || has('迷迭香'); lack = strong ? '濃' : !has('艾草') ? '艾草' : !has('甘草') ? '甘草' : '';
-    me.skip = null; ease.hidden = true; hero.茶 = lack ? tries > 1 ? '普通' : '壞' : '好'; story.save(); if (!lack) { me.done = true; soon(500, () => au.clink()); speak(TEA.好, '', [[TEA.端, '', '大廳']]); return; }
-    const heavy = inside.filter(o => ['中焙', '重焙', '玫瑰', '迷迭香'].includes(o.n)).map(o => o.n).join('、'), got = b => b ? TEA.有 : TEA.缺; /* 三樣味道，哪樣有了、哪樣還沒有，直接說清楚 */
-    speak([{ 濃:TEA.太濃, 艾草:TEA.不苦, 甘草:TEA.不甘 }[lack]], `淡雅：${got(!strong)}　苦味：${got(has('艾草'))}　回甘：${got(has('甘草'))}${heavy ? '。' + TEA.太重 + heavy : ''}`, [[TEA.再, '', again2], [TEA.就這, '', '大廳']]);
+    phase = 3; hand.down = false; au.stop('pour'); tries++; all.forEach(o => o.b.classList.remove('on')); const has = n => inside.some(o => o.n === n), heavy = inside.filter(o => !LIGHT.includes(o.n)).map(o => o.n).join('、'); lack = heavy ? '濃' : ''; /* 沒看過小說的人也過得去：挑的都是淡的就算好茶 */
+    me.skip = null; ease.hidden = true; hero.茶 = lack ? tries > 1 ? '普通' : '壞' : '好'; story.save(); if (!lack) { me.done = true; soon(500, () => au.clink()); speak(has('艾草') && has('甘草') ? [TEA.正好, TEA.好[1]] : TEA.好, '', [[TEA.端, '', '大廳']]); return; }
+    speak([TEA.太濃], TEA.太重 + heavy, [[TEA.再, '', again2], [TEA.就這, '', '大廳']]);
   }
   function again2() { inside.splice(0).forEach(back); full = 0; all.forEach(o => { o.b.classList.remove('dim'); o.b.classList.add('on'); }); me.skip = () => { hero.茶 = '普通'; story.save(); go('大廳'); }; ease.hidden = false; speak([TEA.說[1]], TEA.亮, []); ask(TEA.亮); help(); }
-  /* 調錯一次：缺的那一種會發光。調錯兩次：該放的三種都會發光 */
-  function help() { const glow2 = tries > 1 ? ['輕焙', '艾草', '甘草'] : lack === '濃' ? ['輕焙'] : [lack]; all.forEach(o => o.b.classList.toggle('call', glow2.includes(o.n))); }
-  const FILE = { 輕焙:'tea_light', 中焙:'tea_mid', 重焙:'tea_dark', 菊花:'herb_mum', 艾草:'herb_mugwort', 玫瑰:'herb_rose', 薄荷:'herb_mint', 甘草:'herb_licorice', 桂花:'herb_osmanthus', 迷迭香:'herb_rosemary' }; names.forEach(n => art(FILE[n]));
-  const dried = (o, k, a) => { const own = art(FILE[o.n]); if (own) { const size = o.inCup ? Math.max(40, cup().r * .56) : W > H && H > 620 ? 74 : 54, d = size * k * Math.max(K, .62), g = d / Math.max(own.naturalWidth, own.naturalHeight), w = own.naturalWidth * g, h = own.naturalHeight * g; if (!o.inCup) glow(o.x, o.y + 12 - size / 2, size * .95, '8,13,16', .62 * a); /* 底下墊一點影子，不會被牆上的相片搶走 */ pen.save(); pen.translate(o.x * K, (o.inCup ? o.y : o.y + 12 - size / 2) * K); pen.rotate(o.inCup ? o.a : 0); pen.globalAlpha = a; pen.drawImage(own, -w / 2, -h / 2, w, h); pen.restore(); pen.globalAlpha = 1; return; }
+  /* 調錯了：味道淡的都會發光 */
+  function help() { all.forEach(o => o.b.classList.toggle('call', LIGHT.includes(o.n))); }
+  const FILE = { 輕焙:'tea_light', 中焙:'tea_mid', 重焙:'tea_dark', 菊花:'herb_mum', 艾草:'herb_mugwort', 玫瑰:'herb_rose', 薄荷:'herb_mint', 甘草:'herb_licorice', 桂花:'herb_osmanthus', 迷迭香:'herb_rosemary' }; names.forEach(n => art(FILE[n])); art('teacup');
+  const dried = (o, k, a) => { const own = art(FILE[o.n]); if (own) { const size = o.inCup ? Math.max(40, cup().r * .56) : W > H && H > 620 ? 74 : 54, d = size * k * Math.max(K, .62), g = d / Math.max(own.naturalWidth, own.naturalHeight), w = own.naturalWidth * g, h = own.naturalHeight * g; if (!o.inCup && !o.b.classList.contains('call')) glow(o.x, o.y + 12 - size / 2, size * .95, '8,13,16', .62 * a); /* 底下墊一點影子，不會被牆上的相片搶走 */ pen.save(); pen.translate(o.x * K, (o.inCup ? o.y : o.y + 12 - size / 2) * K); pen.rotate(o.inCup ? o.a : 0); pen.globalAlpha = a; pen.drawImage(own, -w / 2, -h / 2, w, h); pen.restore(); pen.globalAlpha = 1; return; }
     const c = TINT[o.n], r = (o.leaf ? 12 : 10) * k * Math.max(K, .62); pen.save(); pen.translate(o.x * K, (o.inCup ? o.y : o.y - 15) * K); pen.rotate(o.a); pen.scale(1, .82); pen.globalAlpha = a; pen.fillStyle = c;
     if (o.leaf) for (let i = 0; i < 6; i++) { pen.save(); pen.rotate(i * 1.1 + o.i); pen.beginPath(); pen.ellipse(r * .55, 0, r * .72, r * .2, .3, 0, TAU); pen.fill(); pen.restore(); }
     else { for (let i = 0; i < 5; i++) { pen.save(); pen.rotate(i / 5 * TAU); pen.beginPath(); pen.ellipse(0, -r * .82, r * (o.n === '迷迭香' || o.n === '艾草' ? .28 : .52), r * .84, 0, 0, TAU); pen.fill(); pen.restore(); } pen.fillStyle = 'rgba(120,88,44,.8)'; pen.beginPath(); pen.arc(0, 0, r * .28, 0, TAU); pen.fill(); } pen.restore(); pen.globalAlpha = 1; };
@@ -4495,15 +4495,15 @@ acts.調茶 = () => {
     },
     over(dt, t) {
       if (phase < 1) return; const c = cup(), R = c.r * K, X = c.x * K, Y = c.y * K, color = k => `rgb(${Math.round(mix(182, 62, k))},${Math.round(mix(172, 34, k))},${Math.round(mix(118, 18, k))})`, el = (x, y, a, b) => { pen.beginPath(); pen.ellipse(x, y, Math.max(.1, a), Math.max(.1, b), 0, 0, TAU); };
-      let g = pen.createRadialGradient(X, Y + R * .25, R * .2, X, Y + R * .25, R * 1.75); g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); pen.fillStyle = g; el(X, Y + R * .28, R * 1.75, R * 1.1); pen.fill();
-      g = pen.createLinearGradient(X - R * 1.4, 0, X + R * 1.4, 0); g.addColorStop(0, '#5b4a3a'); g.addColorStop(.4, '#7a644d'); g.addColorStop(1, '#2f251c'); pen.fillStyle = g; el(X, Y + R * .3, R * 1.38, R * .8); pen.fill(); cloth(); pen.strokeStyle = 'rgba(214,190,150,.24)'; pen.lineWidth = 1.4; pen.stroke();
-      g = pen.createLinearGradient(X - R, 0, X + R, 0); g.addColorStop(0, '#6f8580'); g.addColorStop(.32, '#a9bab2'); g.addColorStop(.7, '#5f736f'); g.addColorStop(1, '#33433f'); pen.fillStyle = g; pen.beginPath(); pen.ellipse(X, Y, R, R * .62, 0, 0, PI); pen.bezierCurveTo(X - R * .96, Y + R * .5, X - R * .5, Y + R * .84, X, Y + R * .84); pen.bezierCurveTo(X + R * .5, Y + R * .84, X + R * .96, Y + R * .5, X + R, Y); pen.fill(); cloth(); el(X, Y, R, R * .62); pen.fillStyle = '#a3b1a9'; pen.fill(); cloth();
-      g = pen.createLinearGradient(X - R, 0, X + R, 0); g.addColorStop(0, '#27332f'); g.addColorStop(.6, '#566963'); g.addColorStop(1, '#83968e'); pen.fillStyle = g; el(X, Y + R * .01, R * .93, R * .56); pen.fill(); cloth();
-      pen.save(); el(X, Y + R * .01, R * .93, R * .56); pen.clip(); const lv = mix(.62, .9, Math.sqrt(full)), ty = Y + R * mix(.2, .03, full); if (full > .005) { g = pen.createRadialGradient(X - R * .2, ty - R * .1, 1, X, ty, R); g.addColorStop(0, color(Math.max(0, shade - .1))); g.addColorStop(1, color(Math.min(1, shade + .2))); pen.fillStyle = g; pen.globalAlpha = clamp(full * 9, 0, .96); el(X, ty, R * lv, R * lv * .6); pen.fill(); cloth(.6 * clamp(full * 9, 0, 1)); pen.globalAlpha = 1; pen.strokeStyle = 'rgba(255,240,206,.22)'; pen.lineWidth = 1.2; pen.stroke();
-        pen.fillStyle = 'rgba(255,248,226,.13)'; el(X - R * .34, ty - R * .16, R * .26, R * .07); pen.fill(); if (stream > .1) for (let i = 0; i < 3; i++) { const q = (t / 500 + i / 3) % 1; pen.strokeStyle = `rgba(255,240,210,${.3 * (1 - q) * stream})`; el(X + R * .1, ty, R * q * .7, R * q * .4); pen.stroke(); } }
-      for (const o of inside) { o.sink += dt; o.a += dt * .12 * (full > 0 ? 1 : 0); o.x = c.x + (o.fx + (full ? Math.sin(t / 1700 + o.i) * .05 : 0)) * c.r; o.y = c.y + (o.fy * .9 + .05) * c.r; dried(o, mix(.8, 1.15, clamp(o.sink / 2.5, 0, 1)), full > .1 ? .8 : 1); } pen.restore();
+      const CX = X, CY = Y - R * .16, U = R / 400, own = art('teacup'), px = (x, y) => [CX + (x - 505) * U, CY + (y - 412) * U]; /* 杯子是一張圖（1024 見方），杯口中心在 (505,412)，杯底在 (497,530) */
+      let g = pen.createRadialGradient(X, CY + R * .7, R * .3, X, CY + R * .7, R * 1.5); g.addColorStop(0, 'rgba(12,8,5,.55)'); g.addColorStop(1, 'rgba(12,8,5,0)'); pen.fillStyle = g; el(X, CY + R * .7, R * 1.5, R * 1.15); pen.fill();
+      if (own) pen.drawImage(own, CX - 505 * U, CY - 412 * U, 1024 * U, 1024 * U); else { pen.fillStyle = '#b09a82'; el(CX, CY, R, R * .9); pen.fill(); }
+      const lv = Math.sqrt(full), at2 = px(mix(497, 503, lv), mix(530, 446, lv)), tx = at2[0], ty = at2[1], ra = mix(250, 332, lv) * U, rb = mix(228, 292, lv) * U;
+      pen.save(); { const a = px(505, 410); el(a[0], a[1], 376 * U, 344 * U); pen.clip(); } if (full > .005) { const wet = clamp(full * 9, 0, 1); /* 茶水用自己的顏色，只透一點點杯底的筆觸；用相乘的話，綠杯子會把茶變混濁 */ g = pen.createRadialGradient(tx - ra * .2, ty - rb * .2, 1, tx, ty, ra); g.addColorStop(0, color(Math.max(0, shade - .12))); g.addColorStop(1, color(Math.min(1, shade + .22))); pen.fillStyle = g; pen.globalAlpha = wet * .84; el(tx, ty, ra, rb); pen.fill(); pen.globalAlpha = wet; pen.strokeStyle = 'rgba(255,240,206,.3)'; pen.lineWidth = 1.2; pen.stroke();
+        pen.fillStyle = 'rgba(255,248,226,.13)'; el(tx - ra * .38, ty - rb * .5, ra * .3, rb * .1); pen.fill(); pen.globalAlpha = 1; if (stream > .1) for (let i = 0; i < 3; i++) { const q = (t / 500 + i / 3) % 1; pen.strokeStyle = `rgba(255,240,210,${.3 * (1 - q) * stream})`; el(tx + R * .1, ty, ra * q * .8, rb * q * .8); pen.stroke(); } }
+      for (const o of inside) { o.sink += dt; o.a += dt * .12 * (full > 0 ? 1 : 0); o.x = c.x + (o.fx + (full ? Math.sin(t / 1700 + o.i) * .05 : 0)) * c.r; o.y = c.y + (o.fy * 1.1 + mix(.13, -.06, Math.sqrt(full))) * c.r; dried(o, mix(.8, 1.15, clamp(o.sink / 2.5, 0, 1)), full > .1 ? .8 : 1); } pen.restore();
       if (stream > .02) { g = pen.createLinearGradient(0, 0, 0, ty); g.addColorStop(0, 'rgba(196,186,150,0)'); g.addColorStop(.3, 'rgba(206,196,160,.55)'); g.addColorStop(1, 'rgba(220,210,176,.8)'); pen.strokeStyle = g; pen.lineWidth = (3.4 + Math.sin(t / 60) * .7) * Math.max(K, .6) * stream; pen.lineCap = 'round'; pen.beginPath(); pen.moveTo(X + R * .34, 0); pen.quadraticCurveTo(X + R * .13, Y * .4, X + R * .1, ty); pen.stroke(); }
-      for (const o of all) if (!o.inCup && o.b.classList.contains('on') && phase < 3) { if (o.b.classList.contains('call')) { pen.globalCompositeOperation = 'lighter'; glow(o.x, o.y - 8, 52, '255,214,150', .4 + Math.sin(t / 420) * .14); pen.globalCompositeOperation = 'source-over'; } dried(o, o === held ? 1.25 : 1, phase === 2 ? .3 : .96); }
+      for (const o of all) if (!o.inCup && o.b.classList.contains('on') && phase < 3) { if (o.b.classList.contains('call')) { pen.globalCompositeOperation = 'lighter'; glow(o.x, o.y - 16, W > H && H > 620 ? 74 : 54, '255,206,130', .85 + Math.sin(t / 420) * .15); pen.globalCompositeOperation = 'source-over'; } dried(o, o === held ? 1.25 : 1, phase === 2 ? .3 : .96); }
       if (full > .06) for (let i = 0; i < 5; i++) { const q = (t / 5200 + i / 5) % 1; pen.globalAlpha = .15 * Math.sin(q * PI) * Math.min(1, full * 3); const s = R * (.5 + q); pen.drawImage(puff, X - s / 2 + Math.sin(q * 5 + i * 2) * R * .3, Y - R * .2 - q * R * 1.9 - s / 2, s, s * 1.2); } pen.globalAlpha = 1;
     },
     teach:() => phase === 2 ? ['press', cup().x, cup().y] : phase === 1 && !inside.length ? ['press', all[0].x, all[0].y] : ['', -99, -99],
