@@ -9,11 +9,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=1">
 <link rel="shortcut icon" type="image/png" href="assets/favicon-32x32.png?v=1">
 <meta name="theme-color" content="#020307">
-<link rel="preload" href="hands/NotoSerifTC-hands.woff2?v=2a196ec5" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="hands/NotoSerifTC-hands.woff2?v=2151ab5c" as="font" type="font/woff2" crossorigin>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 /* 只包官網用到的字。改了官網的字，要重做這個字型檔（做官網字型.py） */
-@font-face{font-family:'Noto Serif TC';src:url('hands/NotoSerifTC-hands.woff2?v=2a196ec5') format('woff2');font-weight:300 500;font-display:swap}
+@font-face{font-family:'Noto Serif TC';src:url('hands/NotoSerifTC-hands.woff2?v=2151ab5c') format('woff2');font-weight:300 500;font-display:swap}
 @font-face{font-family:'Cormorant Garamond';src:url('assets/Cormorant-numbers.woff2') format('woff2');font-weight:300;font-display:swap}
 :root{
   --mist:rgba(205,225,235,.84);
@@ -2214,6 +2214,9 @@ html.on-story #feiyan-door{display:none!important}
 #bw-more::after{content:'';display:inline-block;width:7px;height:7px;margin:0 0 3px 11px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 #border-warning.wait #bw-more{opacity:1}#border-warning.wait{cursor:pointer}
 #border-warning.leave #bw-more{opacity:0}#border-warning.leave.forgot #bw-forgot{color:rgba(190,215,225,0);transition:color .6s ease}
+/* 遺窠暗處的微光：一小簇閃爍的粉晶和白水晶（Codex 畫的） */
+.spot.gleam::before{inset:13px;border-radius:0;background:url(hands/gleam.webp) center/contain no-repeat;box-shadow:none;filter:brightness(.82) drop-shadow(0 0 10px rgba(255,214,180,.6))}
+.spot.gleam:hover::before,.spot.gleam:focus-visible::before{background:url(hands/gleam.webp) center/contain no-repeat;filter:drop-shadow(0 0 14px rgba(255,226,176,.85))}
 /* ───── 順一遍畫面（小麻糬 1225 晚上：適應性、互動性；毛玻璃只是舉例，適合的地方才做）─────
    原則：說話的字後面不放框（放了就變回對話框）。圖在字的後面慢慢失焦、變暗，字多就多一點、字少就少一點。
    玻璃只用在畫面裡的小標籤和按鈕。闇島是巨大的黑暗，什麼都不放。
@@ -2587,7 +2590,9 @@ door.id = 'place-door';
 door.innerHTML = '<button type="button"></button>';
 $('ts-quote').after(door);
 const picture = p => p.src || `assets/places/${p.pic}.webp`;
-const PROPS = ['p1', 'p2', 'p3', 'p4', 'crate', 'crate2', 'fish', 'owl', 'singer', 'mask_banyan', 'mask_yew'], prop = n => `hands/${({'mask_yew': 'mask_yew2', 'singer': 'singer2', 'news_owl': 'news2_owl', 'news_mask': 'news2_mask', 'news_dancers': 'news2_dancers', 'news_lantern': 'news2_lantern', 'hall_way': 'hall_way_b', 'alley': 'alley_b'})[n] || n}.webp`;
+const PROPS = ['p1', 'p2', 'p3', 'p4', 'crate', 'crate2', 'fish', 'owl', 'singer', 'mask_banyan', 'mask_yew'], prop = n => `hands/${({'mask_yew': 'mask_yew2', 'singer': 'singer2', 'news_owl': 'news2_owl', 'news_mask': 'news2_mask', 'news_dancers': 'news2_dancers', 'news_lantern': 'news2_lantern', 'hall_way': 'hall_way2', 'alley': 'alley2'})[n] || n}.webp`;
+/* 直接畫在畫布上的小圖（Codex 畫的）：拿到了才用，拿不到就用程式畫的頂著 */
+const ART = {}, art = n => { const i = ART[n] || (ART[n] = Object.assign(new Image(), { src:prop(n) })); return i.complete && i.naturalWidth ? i : null; };
 document.querySelectorAll('.hot').forEach(b => b.addEventListener('click', () => {
   const p = PLACES[b.dataset.zone];
   door.classList.toggle('show', !!p);
@@ -2595,7 +2600,7 @@ document.querySelectorAll('.hot').forEach(b => b.addEventListener('click', () =>
   door.dataset.zone = b.dataset.zone;
   door.firstChild.textContent = p.door;
   if (p.pic) new Image().src = picture(p); /* 先把圖拿好，按下去就看得到 */
-  PROPS.forEach(n => { new Image().src = prop(n); });
+  PROPS.forEach(n => { new Image().src = prop(n); }); ['flame', 'gleam', 'bird_sit', 'bird_fly'].forEach(art);
 }));
 door.firstChild.addEventListener('click', () => open(door.dataset.zone));
 
@@ -3014,16 +3019,16 @@ acts.巷子 = () => {
   const off = () => { if (phase !== 0) return; phase = .5; veil.ty = 1.2; au.wood(.5); hint(''); soon(560, () => { veil = null; enter(SAY.摘下); }); };
   if (veil) tell(null, HOW.摘); else enter(SAY.窄巷);
   const ring = () => { if (phase !== 2) return; phase = 3; untag(bell); au.buzz(0); au.buzz(.78); clearLines(); tell(SAY.門鈴, ''); finish(); };
-  const arrive = () => { phase = 2; hint(''); bell = tag('按門鈴', '', [.655, .66], ring, true); };
+  const arrive = () => { phase = 2; hint(''); bell = tag('按門鈴', '', [.597, .55], ring, true); };
   return { down() { sy = hand.y; moved(); }, up() { if (phase === 0 && veil) { if (veil.ty > .3) off(); else veil.ty = 0; } },
     frame(dt, t) {
       if (phase === 0 && hand.down && veil) { veil.ty = clamp((hand.y - sy) / (H * .55), 0, 1); if (veil.ty > 0) moved(); if (veil.ty > .62) off(); }
       const on = phase === 1 && hand.down ? 1 : 0; v += (on - v) * Math.min(1, dt * (on ? 2.6 : 5)); if (on) moved(); p = Math.min(1, p + v * dt / 6.5);
       const b0 = Math.floor(beat); beat += v * dt * 1.45; if (Math.floor(beat) !== b0) au.step(true, b0 % 2 ? 1 : -1);
       want.dark = mix(.1, .04, p); if (phase === 1 && p > .62) arrive();
-      hold(mix(.56, .597, p), mix(.62, .69, p), (tall() ? 1 : 1) * mix(1.32, 2.15, p), .5, .44, Math.sin(beat * PI) * W * .003 * v, Math.abs(Math.sin(beat * PI)) * H * .008 * v);
+      hold(mix(.27, .5, smooth(Math.min(1, p / .55))), mix(.56, .53, p), mix(1.03, 1.26, p), .5, .44, Math.sin(beat * PI) * W * .003 * v, Math.abs(Math.sin(beat * PI)) * H * .008 * v);
     },
-    over(dt, t) { lamp += ((phase >= 1 ? .25 + p * .75 : 0) - lamp) * Math.min(1, dt * 2); if (lamp > .01) { pen.globalCompositeOperation = 'lighter'; { const g = scr(.655, .655); glow(g.x, g.y, mix(40, 170, p), '255,206,140', .4 * lamp * (1 + Math.sin(t / 400) * .05)); } pen.globalCompositeOperation = 'source-over'; } },
+    over(dt, t) { lamp += ((phase >= 1 ? .25 + p * .75 : 0) - lamp) * Math.min(1, dt * 2); if (lamp > .01) { pen.globalCompositeOperation = 'lighter'; for (const x of [.355, .645]) { const g = scr(x, .405); glow(g.x, g.y, mix(40, 110, p), '255,206,140', .26 * lamp * (1 + Math.sin(t / 400) * .05)); } /* 門兩邊的燈 */ pen.globalCompositeOperation = 'source-over'; } },
     teach:() => phase === 0 ? ['down', centre().x, centre().y] : phase === 1 ? ['press', centre().x, centre().y] : ['', -99, -99], skip() { if (phase === 0) off(); else if (phase === 1) { p = Math.max(p, .63); } else ring(); } };
 };
 
@@ -3033,7 +3038,7 @@ function flameAt() { return { x:W * .5, y:H * .6, gx:W * .5, gy:H * .6, sp:0, li
   aim(e) { this.gx = clamp(hand.x, 10, W - 10); this.gy = clamp(hand.y - (hand.touch ? 52 : 0), 20, H - 30); },
   paint(t, wind = 0) { const x = this.x * K, y = this.y * K, s = (9 + 13 * this.life) * Math.max(K, .62) * (1 + Math.sin(t / 70) * .05), l = this.lean * 1.1 + wind + Math.sin(t / 130) * .06;
     pen.globalCompositeOperation = 'lighter'; glow(this.x, this.y - 6, 50 + 170 * this.life, '255,170,84', .3 * (.35 + this.life * .65)); glow(this.x, this.y - 10, 34 + 26 * this.life, '255,196,120', .5);
-    pen.save(); pen.translate(x, y + s * .95); pen.transform(1, 0, -l * .95, 1, 0, 0); const h = s * 4.5 * (1 + Math.sin(t / 95) * .05), w = s * 2.5; pen.drawImage(fire, -w / 2, -h, w, h); pen.drawImage(fire, -w * .3, -h * .62, w * .6, h * .62); pen.restore();
+    pen.save(); pen.translate(x, y + s * .95); pen.transform(1, 0, -l * .95, 1, 0, 0); const h = s * 4.5 * (1 + Math.sin(t / 95) * .05), w = s * 2.5, own = art('flame'); if (own) { const fw = h * own.naturalWidth / own.naturalHeight * (1 + Math.sin(t / 160) * .04); pen.globalCompositeOperation = 'source-over'; pen.drawImage(own, -fw / 2, -h, fw, h); } else { pen.drawImage(fire, -w / 2, -h, w, h); pen.drawImage(fire, -w * .3, -h * .62, w * .6, h * .62); } pen.restore();
     pen.globalCompositeOperation = 'source-over'; } }; }
 /* 火苗：中間亮、邊緣化開，沒有硬邊 */
 const fire = (() => { const w = 96, h = 172, c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d'), d = q.createImageData(w, h), soft = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
@@ -3042,7 +3047,7 @@ const fire = (() => { const w = 96, h = 172, c = document.createElement('canvas'
 acts.護火 = () => {
   const f = flameAt(); let gust = 0, weak = false, cup = 0, wind = 0, first = true;
   tell(SAY.護火, HOW.護火);
-  step.find.forEach(hide); left = step.find.length; layout();
+  step.find.forEach(hide); if (art('gleam')) spots.forEach(s => s.b.classList.add('gleam')); left = step.find.length; layout();
   function light(s) {
     s.found = true; s.b.remove(); left--; lights.push({ s, r:0, to:s.thing.r }); au.catch(); f.life = 1; moved(); weak = false;
     tell(s.thing.say, left ? HOW.護火 : '', null, '自');
@@ -3097,6 +3102,7 @@ acts.屋簷 = () => {
   const leave = () => { if (fly) return; fly = .001; for (let i = 0; i < 5; i++) soon(i * 90, () => au.step(false, .5)); tell(SAY.屋簷[1], '', null, '自'); finish(); }; soon(6400, leave);
   return { frame(dt) { if (!fly) { idle = 0; sing -= dt; if (sing < 0) { sing = rnd(1.5, 2.3); sfxPlay('bird', SFX_VOL.bird * 1.5, rnd(1.2, 1.35)); } if (hand.fresh && hand.speed > 900) leave(); } else fly += dt; },
     over(dt, t) { const p = scr(.505, .185), q = fly * fly; x = p.x - q * W * .3 - fly * 30; y = p.y - q * H * .34 - fly * 26; if (y < -60) return; const s = (tall() ? 15 : 19) * K, X = x * K, Y = y * K + (fly ? 0 : Math.sin(t / 260) * .6); flap = fly ? Math.sin(t / 42) : 0;
+      { const b = art(fly ? 'bird_fly' : 'bird_sit'); if (b) { const w = s * (fly ? 5.2 : 4.2), h = w * b.naturalHeight / b.naturalWidth; pen.save(); pen.translate(X, fly ? Y : Y + s * 1.05); if (fly) { pen.rotate(.1); pen.scale(1, 1 + flap * .16); pen.drawImage(b, -w / 2, -h / 2, w, h); } else { pen.scale(1, 1 + Math.sin(t / 260) * .012); pen.drawImage(b, -w / 2, -h, w, h); } pen.restore(); return; } }
       pen.fillStyle = '#17120d'; pen.strokeStyle = '#17120d'; pen.beginPath(); pen.ellipse(X, Y, s, s * .66, -.25, 0, TAU); pen.fill(); pen.beginPath(); pen.arc(X - s * .85, Y - s * .62, s * .46, 0, TAU); pen.fill(); pen.beginPath(); pen.moveTo(X - s * 1.24, Y - s * .7); pen.lineTo(X - s * 1.66, Y - s * (fly ? .5 : .56 + .1 * Math.sin(t / 90))); pen.lineTo(X - s * 1.2, Y - s * .46); pen.fill(); pen.beginPath(); pen.moveTo(X + s * .7, Y - s * .1); pen.lineTo(X + s * 2.1, Y + s * .5); pen.lineTo(X + s * 1.9, Y + s * .82); pen.lineTo(X + s * .5, Y + s * .4); pen.fill();
       if (fly) { pen.beginPath(); pen.moveTo(X - s * .4, Y - s * .1); pen.quadraticCurveTo(X + s * .4, Y - s * 2.4 * flap, X + s * 1.7, Y - s * 2 * flap); pen.quadraticCurveTo(X + s * 1.1, Y - s * .3, X + s * .5, Y + s * .1); pen.fill(); } else { pen.lineWidth = 1.4 * K; for (const o of [-.1, .25]) { pen.beginPath(); pen.moveTo(X + s * o, Y + s * .5); pen.lineTo(X + s * o, Y + s * 1.05); pen.stroke(); } }
       pen.fillStyle = 'rgba(255,220,160,.8)'; pen.beginPath(); pen.arc(X - s * .95, Y - s * .7, s * .07, 0, TAU); pen.fill(); } };
@@ -4196,8 +4202,8 @@ OFFER.問 = '雨太大了，你只護得住一樣。';
 PLACES['鶯仙廟'] = { scene:1, pic:'city', src:'assets/city.webp', wide:[.5, .5], rain:110, dusk:.42, sound:'rain', steps:{
   開始:{ say:['叫你名字的聲音越來越小，你就快要聽不見了。', '試魂卡的背面有一條銀色的魚尾，跟馬尾女子手上的刺青一模一樣。', '魚尾的下面寫著一行小字：「鶯仙廟，在貓頭鷹路燈照不到的地方。」'], picks:[['往前走', '', '岔路']] },
   岔路:{ act:'岔路', dusk:.5, 說:['前面有兩條路，你想走哪一邊？', '街上的人越來越少，也越來越安靜，你又走到了另一個路口。'], 錯:['貓頭鷹路燈照在你的臉上，你趕緊退回了原本的路口。', '你又被貓頭鷹路燈照到了，卡片上寫的應該不是這條路。', '你退回了原本的路口，發現另一條路隱隱透著綠光。'], 左:'走左邊', 右:'走右邊' },
-  窄巷:{ pic:'alley', dusk:.04, rainy:40, act:'動手', do:{ way:'走', how:'按住，往前走', secs:6, clear:1, cam:[[.56, .62, 1.32, .5, .44], [.597, .69, 2.15, .5, .44]] }, say:['窄巷兩旁種滿了綠樹，這裡竟然連一隻貓頭鷹都沒有。'], after:['眼前的門牌相當別緻，牆面、屋頂與門都流露出自然的氣息。'], picks:[['按門鈴', '', '門鈴', [.655, .66]]] },
-  門鈴:{ pic:'alley', dusk:.04, rainy:40, buzz:2, look:[.597, .69, 2.15, .5, .44], say:['對講機那頭傳來了一個聲音：「哪位啊？」', '你張開嘴巴，卻說不出自己是誰。', '過了一會兒，門自己打開了。'], picks:[['走進去', '', '涼亭']] },
+  窄巷:{ pic:'alley', dusk:.04, rainy:40, act:'動手', do:{ way:'走', how:'按住，往前走', secs:6, clear:1, cam:[[.27, .56, 1.03, .5, .46], [.5, .53, 1.26, .5, .44]] }, say:['窄巷兩旁種滿了綠樹，這裡竟然連一隻貓頭鷹都沒有。'], after:['眼前的門牌相當別緻，牆面、屋頂與門都流露出自然的氣息。'], picks:[['按門鈴', '', '門鈴', [.655, .66]]] },
+  門鈴:{ pic:'alley', dusk:.04, rainy:40, buzz:2, look:[.5, .53, 1.26, .5, .44], say:['對講機那頭傳來了一個聲音：「哪位啊？」', '你張開嘴巴，卻說不出自己是誰。', '過了一會兒，門自己打開了。'], picks:[['走進去', '', '涼亭']] },
   涼亭:{ pic:'garden_in', dusk:.06, rainy:36, look:[.5, .42, 1.12, .5, .4], say:['首先映入眼簾的是小橋與假山水，你沒想到裡面竟然這樣寬敞。'], picks:[['走過小橋', '', '坐下']] },
   坐下:{ pic:'garden', dusk:.12, rainy:24, 家:1, say:['一位年輕女子領著你到涼亭坐下：「請稍坐，桌上的茶跟甜點都能隨意使用。」', '有一位客人戴著新的面具走了出來，她拿出鏡子摸著自己的臉，看了很久很久。'], picks:[['喝一口茶', '', '鶯仙']] },
   鶯仙:{ pic:'garden', 備:1, dusk:.18, rainy:24, 家:1, say:['一位素雅的女子搧著扇子走來，她的眼眸讓人聯想到湛藍的海洋。', '「要做什麼樣的？」她問。'], ask:'', picks:[['讓人喜歡的面具', '', '喜歡'], ['讓人害怕的面具', '', '害怕'], ['讓人看不見我的面具', '', '看不見'], ['不換面具，只想聽清楚自己的名字', '', '聽名字']] },
@@ -4214,14 +4220,14 @@ PLACES['鶯仙廟'] = { scene:1, pic:'city', src:'assets/city.webp', wide:[.5, .
 /* ───── 第四幕：光丘獎。兩張圖是 Codex 照小麻糬的靈光燈籠和小說第三章畫的（12/27），玩家是混進去的其中一員 ───── */
 PLACES['光丘獎'] = { scene:1, pic:'city', src:'assets/city.webp', wide:[.5, .5], rain:120, dusk:.3, sound:'rain', steps:{
   開始:{ look:[.495, .47, 1.5, .5, .4], say:['又到了一年一度的光丘獎，面具師協會找了許多臨時端茶的人。', '你混在他們裡面，跟著大家走過了石橋。', '「需拿下面具是對整個協會的尊重。」門口的人說。'], picks:[['拿下面具，走進去', '', '調茶']] },
-  調茶:{ act:'調茶', pic:'hall_way', look:() => innerHeight > innerWidth ? [.62, .4, 1.12, .5, .42] : [.6, .42, 1.12, .5, .44], dusk:.12, rainy:1 },
+  調茶:{ act:'調茶', pic:'hall_way', look:[.5, .46, 1.03, .5, .45], dusk:.12, rainy:1 },
   大廳:{ act:'大廳', pic:'hall_stage', look:[.51, .33, 1.16, .5, .36], dusk:.06, rainy:1, say:['在中泱，你第一次看見這麼多人露出自己的臉。', '燈暗了下來，金銀翅膀的吊燈慢慢亮起，和諧且溫暖。', '安睦言走到台上，他拿著講稿的手微微顫抖著。', '原來人人都羨慕的銀面具師，也會害怕。'], picks:[['繼續端茶', '', '端茶']] },
   端茶:{ act:'動手', pic:'hall_stage', dusk:.06, rainy:1, do:{ way:'遞', how:'把茶端過去，慢一點才不會灑出來', gentle:1, to:[.685, .74], cam:[[.68, .7, 1.7, .5, .42], [.685, .7, 1.8, .5, .42]] }, after:() => [(hero.茶 === '好' ? '客人喝了一口，又把杯子遞過來要你再倒，' : hero.茶 === '壞' ? '客人喝了一口就皺起眉頭，' : '客人接過茶杯，') + '你認出他是那天黑色轎車上的男人。', hero.記得他 ? '他的左手少了一截小指，一發現你在看，馬上用手帕遮住。' : hero.做過.第三層 === '換' ? '他也認出了你：「你就是那天向我低頭的人吧？」' : hero.做過.第三層 === '守' ? '他也認出了你：「你就是那天不肯低頭的人吧？」' : '他打量了你很久：「我好像在哪裡看過你。」', '「我缺一個人幫我看著工人，有房子住，也有新的面具。」他把一張名片放在茶盤上。'], ask:'你想怎麼做？', picks:[['低頭收下名片', '你會有房子，也有新的面具', '收下'], ['收下名片，什麼都不說', '', '不說'], ['把名片推回去', '', '不收'], ['問他，上一個人去哪裡了', '', '問他']] },
   收下:{ act:'動手', pic:'hall_stage', dusk:.06, rainy:1, mark:['光丘獎', '換', 0, '你低頭收下了有錢人的名片。'], set:{ 有錢:1 }, do:{ way:'蹲', how:'按住，低下頭', secs:3, cam:[[.685, .7, 1.8, .5, .42], [.685, .84, 2, .5, .42]] }, after:['你低下頭收下名片，從此有了房子和新的面具。', '後來你也有了自己的名片，上面把你的名字印錯了一個字，卻沒有人發現。'], picks:[['收拾茶杯', '', '走廊']] },
   不說:{ act:'動手', pic:'hall_stage', dusk:.06, rainy:1, mark:['光丘獎', '走', 0, '你收下名片，什麼都沒有說。'], do:{ way:'走', how:'按住，端著茶盤離開', secs:3, cam:[[.685, .7, 1.8, .5, .42], [.53, .4, 1.25, .5, .42]] }, after:['你把名片收進口袋，沒有答應也沒有拒絕。', '那張名片在你口袋裡放了很久，邊角都被雨水泡爛了。'], picks:[['收拾茶杯', '', '走廊']] },
   不收:{ act:'動手', pic:'hall_stage', dusk:.06, rainy:1, mark:['光丘獎', '守', 0, '你把有錢人的名片推了回去。'], do:{ way:'站', how:'按住，把名片推回去', secs:3.6, cam:[[.685, .7, 1.8, .5, .42], [.53, .4, 1.25, .5, .42]] }, after:['你把名片推了回去，茶盤上只剩下一圈水漬。', '男人冷笑了一聲，再也沒有看你一眼。'], picks:[['收拾茶杯', '', '走廊']] },
   問他:{ act:'動手', pic:'hall_stage', dusk:.06, rainy:1, mark:() => ['光丘獎', '記', 0, hero.記得他 ? '你認出了有錢人的左手，問他上一個人去了哪裡。' : '你問有錢人，上一個人去了哪裡。'], do:{ way:'寫', how:'按住，在心裡記下來', text:() => hero.記得他 ? '上一個人的手，被機器壓傷了' : '他說，他們都回山上了', cam:[[.685, .7, 1.8, .5, .42], [.53, .4, 1.25, .5, .42]] }, after:() => hero.記得他 ? ['你一直看著他的左手，男人把手帕握得更緊了。', '「他的手被機器壓傷，我就叫他回山上了。」他小聲地說。'] : ['「他們都回山上了吧。」男人喝了一口茶，沒有看著你的眼睛。', '你想起了伍航，他說的卻是從山上走下來。'], picks:[['收拾茶杯', '', '走廊']] },
-  走廊:{ act:'大廳', pic:'hall_way', look:() => innerHeight > innerWidth ? [.25, .42, 1.06, .5, .42] : [.6, .42, 1.12, .5, .44], rainy:1, clear:true, 走廊:1, say:() => ['典禮結束後，你一個人走過懸掛得獎面具師相片的走廊。', '你在一件作品上，看見了跟伍航的舊面具一樣的花紋。', '那不是破爛的面具，是有人一刀一刀刻給家人的。', ...(hero.看過.includes('鶯仙廟') ? [] : ['你收拾茶盤的時候，發現底下壓著一張試魂卡。'])], picks:[['離開面具師協會', '', () => story.leaveScene()]] },
+  走廊:{ act:'大廳', pic:'hall_way', look:() => innerHeight > innerWidth ? [.2, .42, 1.03, .5, .42] : [.5, .46, 1.03, .5, .45], rainy:1, clear:true, 走廊:1, say:() => ['典禮結束後，你一個人走過懸掛得獎面具師相片的走廊。', '你在一件作品上，看見了跟伍航的舊面具一樣的花紋。', '那不是破爛的面具，是有人一刀一刀刻給家人的。', ...(hero.看過.includes('鶯仙廟') ? [] : ['你收拾茶盤的時候，發現底下壓著一張試魂卡。'])], picks:[['離開面具師協會', '', () => story.leaveScene()]] },
 } };
 
 /* ───── 第五幕：八個地方，同一件事。看＝四種人站在不同的位置（玩家還不知道自己是誰，是別人的反應先告訴他） ───── */
@@ -4466,7 +4472,9 @@ acts.調茶 = () => {
   function again2() { inside.splice(0).forEach(back); full = 0; all.forEach(o => { o.b.classList.remove('dim'); o.b.classList.add('on'); }); me.skip = () => { hero.茶 = '普通'; story.save(); go('大廳'); }; ease.hidden = false; speak([TEA.說[1]], TEA.亮, []); ask(TEA.亮); help(); }
   /* 調錯一次：缺的那一種會發光。調錯兩次：該放的三種都會發光 */
   function help() { const glow2 = tries > 1 ? ['輕焙', '艾草', '甘草'] : lack === '濃' ? ['輕焙'] : [lack]; all.forEach(o => o.b.classList.toggle('call', glow2.includes(o.n))); }
-  const dried = (o, k, a) => { const c = TINT[o.n], r = (o.leaf ? 12 : 10) * k * Math.max(K, .62); pen.save(); pen.translate(o.x * K, (o.inCup ? o.y : o.y - 15) * K); pen.rotate(o.a); pen.scale(1, .82); pen.globalAlpha = a; pen.fillStyle = c;
+  const FILE = { 輕焙:'tea_light', 中焙:'tea_mid', 重焙:'tea_dark', 菊花:'herb_mum', 艾草:'herb_mugwort', 玫瑰:'herb_rose', 薄荷:'herb_mint', 甘草:'herb_licorice', 桂花:'herb_osmanthus', 迷迭香:'herb_rosemary' }; names.forEach(n => art(FILE[n]));
+  const dried = (o, k, a) => { const own = art(FILE[o.n]); if (own) { const size = o.inCup ? Math.max(40, cup().r * .56) : W > H && H > 620 ? 74 : 54, d = size * k * Math.max(K, .62), g = d / Math.max(own.naturalWidth, own.naturalHeight), w = own.naturalWidth * g, h = own.naturalHeight * g; if (!o.inCup) glow(o.x, o.y + 12 - size / 2, size * .95, '8,13,16', .62 * a); /* 底下墊一點影子，不會被牆上的相片搶走 */ pen.save(); pen.translate(o.x * K, (o.inCup ? o.y : o.y + 12 - size / 2) * K); pen.rotate(o.inCup ? o.a : 0); pen.globalAlpha = a; pen.drawImage(own, -w / 2, -h / 2, w, h); pen.restore(); pen.globalAlpha = 1; return; }
+    const c = TINT[o.n], r = (o.leaf ? 12 : 10) * k * Math.max(K, .62); pen.save(); pen.translate(o.x * K, (o.inCup ? o.y : o.y - 15) * K); pen.rotate(o.a); pen.scale(1, .82); pen.globalAlpha = a; pen.fillStyle = c;
     if (o.leaf) for (let i = 0; i < 6; i++) { pen.save(); pen.rotate(i * 1.1 + o.i); pen.beginPath(); pen.ellipse(r * .55, 0, r * .72, r * .2, .3, 0, TAU); pen.fill(); pen.restore(); }
     else { for (let i = 0; i < 5; i++) { pen.save(); pen.rotate(i / 5 * TAU); pen.beginPath(); pen.ellipse(0, -r * .82, r * (o.n === '迷迭香' || o.n === '艾草' ? .28 : .52), r * .84, 0, 0, TAU); pen.fill(); pen.restore(); } pen.fillStyle = 'rgba(120,88,44,.8)'; pen.beginPath(); pen.arc(0, 0, r * .28, 0, TAU); pen.fill(); } pen.restore(); pen.globalAlpha = 1; };
   tell(TEA.說.slice(0, 2), ''); tell(TEA.說[2], ''); /* 客人要什麼味道，調的時候一直留在畫面上 */ tell(null, undefined, () => { speak([TEA.說[1]], TEA.教, []); all.forEach((o, i) => soon(i * 70, () => o.b.classList.add('on'))); ask(); }, '等');
