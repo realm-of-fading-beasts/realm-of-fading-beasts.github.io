@@ -35,20 +35,13 @@ jobs:
         computer: [windows-latest]
         # 小麻糬 12/28 晚上：先只考 Windows＋Chrome，其他都先停。要恢復：改回 [chrome, msedge, firefox]，下面蘋果那幾行的 # 拿掉
         browser: [chrome]
-        # 三分鐘上線（小麻糬 12/28 說「妄想三分鐘」）：20 台同時考，每種螢幕拆開給好幾台，加起來題目一樣多
-        screens: [phone-small, phone-bar, phone, phone-wide, tablet, tablet-wide, laptop, desktop]
+        # 火車接力（小麻糬 12/29）：上線前只考電腦和手機兩種大小，拆成 5 台同時考。其他六種大小沒有刪，改在上線後補考（下面的 whole）
+        screens: [phone]
         part: ["12", "34"]
-        # 平板和電腦的打鬥慢，自己一台：34 再拆成 3 和 4
-        exclude: [{ screens: tablet, part: "34" }, { screens: tablet-wide, part: "34" }, { screens: laptop, part: "34" }, { screens: desktop, part: "34" }]
         include:
-          - { computer: windows-latest, browser: chrome, screens: tablet, part: "3" }
-          - { computer: windows-latest, browser: chrome, screens: tablet, part: "4" }
-          - { computer: windows-latest, browser: chrome, screens: tablet-wide, part: "3" }
-          - { computer: windows-latest, browser: chrome, screens: tablet-wide, part: "4" }
+          - { computer: windows-latest, browser: chrome, screens: laptop, part: "12" }
           - { computer: windows-latest, browser: chrome, screens: laptop, part: "3" }
           - { computer: windows-latest, browser: chrome, screens: laptop, part: "4" }
-          - { computer: windows-latest, browser: chrome, screens: desktop, part: "3" }
-          - { computer: windows-latest, browser: chrome, screens: desktop, part: "4" }
         # 下面是先停掉的（要恢復就把 # 拿掉）
         #   # 新款蘋果電腦很難排到，等 15 分鐘排不到就會被取消（12/28 遇到兩台），所以少排幾台、一台多考幾種
         #   - { computer: macos-latest, browser: webkit, screens: phone-small phone-bar phone phone-wide }
@@ -86,7 +79,41 @@ jobs:
           path: exam-result
           retention-days: 14
 
-  # 上線以後的保險：平板和電腦從頭到尾連著考一次，不拆段（拆開考看不到「前面留下的東西影響後面」）
+  # 試考：Safari 的核心、手機大小。iPhone 上不管哪個瀏覽器，裡面都是 Safari 的核心，所以比 Chrome 假裝的手機更像。
+  # 還在試，紅了不擋上線；穩了再搬到上面擋門。它不是真的 iPhone
+  safari-core:
+    if: inputs.what != '找原因' && github.ref != 'refs/heads/main'
+    name: 試考 webkit phone ${{ matrix.part }}
+    runs-on: windows-latest
+    timeout-minutes: 12
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["12", "3", "4"]
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -q --no-compile playwright==1.62.0 pillow
+      - name: 準備瀏覽器
+        run: playwright install webkit
+      - name: 考試
+        run: python -W ignore .github/exam/exam.py webkit phone --part ${{ matrix.part }}
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: safari-core-${{ matrix.part }}
+          path: exam-result
+          retention-days: 14
+
+  # 上線以後的補考：上線前沒考的六種大小，加上筆電，從頭到尾連著考，不拆段（拆開考看不到「前面留下的東西影響後面」）
   whole:
     if: inputs.what != '找原因' && github.ref == 'refs/heads/main'
     name: 連著考 ${{ matrix.screens }}
@@ -95,7 +122,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        screens: [tablet, tablet-wide, laptop, desktop]
+        screens: [phone-small, phone-bar, phone-wide, tablet, tablet-wide, laptop, desktop]
     defaults:
       run:
         shell: bash
