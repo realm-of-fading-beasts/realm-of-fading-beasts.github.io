@@ -108,7 +108,10 @@ jobs:
           python-version: "3.13"
       - run: pip install -q --no-compile playwright==1.62.0 pillow
       - name: 考試
-        run: python -W ignore .github/exam/exam.py chrome ${{ matrix.screens }}
+        # 雨夜到六個地方一口氣考完，不開假顯示卡（大螢幕的雨和霧會把它塞爆，12/29 電腦大小因此紅燈）；再用這次真的走出來的存檔接著考打鬥
+        run: |
+          SAVE_NIGHT=1 python -W ignore .github/exam/exam.py chrome ${{ matrix.screens }} --part 123
+          python -W ignore .github/exam/exam.py chrome ${{ matrix.screens }} --part 4
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
