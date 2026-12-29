@@ -2590,7 +2590,7 @@ door.id = 'place-door';
 door.innerHTML = '<button type="button"></button>';
 $('ts-quote').after(door);
 const picture = p => p.src || `assets/places/${p.pic}.webp`;
-const PROPS = ['p1', 'p2', 'p3', 'p4', 'crate', 'crate2', 'fish', 'owl', 'singer', 'mask_banyan', 'mask_yew'], prop = n => `hands/${({'mask_yew': 'mask_yew2', 'singer': 'singer2', 'news_owl': 'news2_owl', 'news_mask': 'news2_mask', 'news_dancers': 'news2_dancers', 'news_lantern': 'news2_lantern', 'hall_way': 'hall_way3', 'alley': 'alley2'})[n] || n}.webp`;
+const PROPS = ['p1', 'p2', 'p3', 'p4', 'crate', 'crate2', 'fish', 'owl', 'singer', 'mask_banyan', 'mask_yew'], prop = n => `hands/${({'mask_yew': 'mask_yew2', 'singer': 'singer2', 'news_owl': 'news2_owl', 'news_mask': 'news2_mask', 'news_dancers': 'news2_dancers', 'news_lantern': 'news2_lantern', 'hall_way': 'hall_way4', 'alley': 'alley2'})[n] || n}.webp`;
 /* 直接畫在畫布上的小圖（Codex 畫的）：拿到了才用，拿不到就用程式畫的頂著 */
 const ART = {}, art = n => { const i = ART[n] || (ART[n] = Object.assign(new Image(), { src:prop(n) })); return i.complete && i.naturalWidth ? i : null; };
 document.querySelectorAll('.hot').forEach(b => b.addEventListener('click', () => {
