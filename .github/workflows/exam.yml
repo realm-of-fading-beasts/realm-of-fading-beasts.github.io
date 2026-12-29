@@ -84,8 +84,8 @@ jobs:
   safari-core:
     if: inputs.what != '找原因' && github.ref != 'refs/heads/main'
     name: 試考 webkit phone ${{ matrix.part }}
-    runs-on: windows-latest
-    timeout-minutes: 12
+    runs-on: ubuntu-latest   # Windows 的考場打不開 Safari 核心：第一頁就停住（12/29 三台都這樣）
+    timeout-minutes: 8
     continue-on-error: true
     strategy:
       fail-fast: false
@@ -103,7 +103,7 @@ jobs:
           python-version: "3.13"
       - run: pip install -q --no-compile playwright==1.62.0 pillow
       - name: 準備瀏覽器
-        run: playwright install webkit
+        run: playwright install --with-deps webkit
       - name: 考試
         run: python -W ignore .github/exam/exam.py webkit phone --part ${{ matrix.part }}
       - uses: actions/upload-artifact@v7.0.2
