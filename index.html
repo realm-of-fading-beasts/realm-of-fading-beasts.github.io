@@ -9,11 +9,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=1">
 <link rel="shortcut icon" type="image/png" href="assets/favicon-32x32.png?v=1">
 <meta name="theme-color" content="#020307">
-<link rel="preload" href="hands/NotoSerifTC-hands.woff2?v=c5f4f190" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="hands/NotoSerifTC-hands.woff2?v=7211ce5f" as="font" type="font/woff2" crossorigin>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 /* 只包官網用到的字。改了官網的字，要重做這個字型檔（做官網字型.py） */
-@font-face{font-family:'Noto Serif TC';src:url('hands/NotoSerifTC-hands.woff2?v=c5f4f190') format('woff2');font-weight:300 500;font-display:swap}
+@font-face{font-family:'Noto Serif TC';src:url('hands/NotoSerifTC-hands.woff2?v=7211ce5f') format('woff2');font-weight:300 500;font-display:swap}
 @font-face{font-family:'Cormorant Garamond';src:url('assets/Cormorant-numbers.woff2') format('woff2');font-weight:300;font-display:swap}
 :root{
   --mist:rgba(205,225,235,.84);
@@ -2718,6 +2718,7 @@ const soon = (ms, what) => acting.push(setTimeout(what, ms)); /* 動手時用的
 
 /* ───── 走到某一段 ───── */
 function go(name) {
+  if (!here) return; /* 門已經關了，才又按到剛剛的按鈕：不理它 */
   if (name === '去地圖') { toMap(); return; }
   if (name === '打') { soul.keep(); const fight = window.mishouEnter; close(true); fight('衛霓'); return; }
   const next = here.steps[name], keepLit = next.lit ? lights : [], keepVeil = next.keepMask ? veil : null;
@@ -3300,10 +3301,10 @@ acts.聽霧 = () => {
   const target = () => scr(...spec[at].at), full = Math.max(W, H);
   loadSong('eagle');
   tell(step.say[0], HOW.貓頭鷹);
-  function wake() { if (phase) return; phase = 1; moved(); sfxPlay('bird', SFX_VOL.bird * 2, .82); soon(260, () => { au.eyes(); owls = .01; sweep = 1; }); hint(''); const e = scr(...eye); pool.x = e.x; pool.y = e.y; soon(900, () => { clearLines(); tell(step.say[1], '', () => { shot = shots.找[0]; soon(1500, next); }); }); }
+  function wake() { if (phase) return; phase = 1; moved(); sfxPlay('bird', SFX_VOL.bird * 2, .82); soon(260, () => { au.eyes(); owls = .01; sweep = 1; }); hint(''); const e = scr(...eye); pool.x = e.x; pool.y = e.y; soon(900, () => { if (seen()) clearLines(); /* 前一句還沒看完，就等玩家點一下 */ tell(step.say[1], '', () => { shot = shots.找[0]; soon(1500, next); }); }); }
   function next() { at++; age = stay = went = 0; phase = 2; shot = shots.找[at]; const s = spec[at]; if (s.sing) { au.stop('truck'); rainLoud(.12); voice = sing('eagle', { vol:.3, f:900, echo:.5, from:9.8 }); want.fog = .7; tell(s.lead, HOW.歌聲); } else tell(null, s.hint); }
   function reach() {
-    if (phase !== 2) return; phase = 3; const s = spec[at], q = target(); moved(); lit.push({ at:s.at, r:0, to:s.r }); sfxPlay('drop', SFX_VOL.drop * .5); want.fog = [.8, .72, .6][at]; clearLines(); soul.hear(s.name);
+    if (phase !== 2) return; phase = 3; const s = spec[at], q = target(); moved(); lit.push({ at:s.at, r:0, to:s.r }); sfxPlay('drop', SFX_VOL.drop * .5); want.fog = [.8, .72, .6][at]; if (seen()) clearLines(); soul.hear(s.name);
     if (!s.sing) { tell(s.say, ''); if (spec[at + 1].sing) tell(null, undefined, next, '等'); else soon(900, next); return; }
     shot = shots.人; if (voice) voice.to({ vol:.66, f:9000 }, 1);
     tell(s.say[0], ''); tell(null, undefined, choose, '等');
